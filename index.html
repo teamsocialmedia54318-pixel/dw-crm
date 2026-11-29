@@ -1132,7 +1132,7 @@ const DV = {
   'لاندسكيب': 'Landscape', 'نباتات الزينة': 'Ornamental plants', 'أشجار الزينة': 'Ornamental trees', 'الصوب الزراعية': 'Greenhouses', 'فاكهة': 'Fruit', 'خضار': 'Vegetables', 'محاصيل حقلية': 'Field crops',
   'أشجار الفاكهة': 'Fruit trees', 'الخضر': 'Vegetables', 'المحاصيل الحقلية': 'Field crops', 'النباتات الطبية والعطرية': 'Medicinal & aromatic plants', 'الزينة واللاندسكيب': 'Ornamentals & landscape', 'تصنيفات عامة': 'General categories', 'أخرى': 'Other',
   // الأجهزة وقائمة أسعار 2026
-  'موديل X1 - 2000 PPM': 'Model X1 - 2000 PPM', 'موديل X2 - 4000 PPM': 'Model X2 - 4000 PPM', 'موديل X3 - 6000 PPM': 'Model X3 - 6000 PPM', 'موديل X4 - 8000 PPM': 'Model X4 - 8000 PPM',
+  'موديل X1 - 2000 PPM': 'Model X1 - 2000 PPM', 'موديل X2 - 4000 PPM': 'Model X2 - 4000 PPM', 'موديل X3 - 6000 PPM': 'Model X3 - 6000 PPM', 'موديل X4 - 8000 PPM': 'Model X4 - 8000 PPM', 'موديل X2 - 3500 PPM': 'Model X2 - 3500 PPM',
   '5 بوصة': '5 inch', 'جهاز منزلي (30 سم)': 'Home unit (30 cm)', 'جهاز قياس الملوحة': 'Salinity meter', 'قطعة واحدة': 'Single unit',
   // تصنيف العميل والتحاليل
   'وكيل': 'Agent', 'موزع': 'Distributor', 'الخليج العربي': 'Arabian Gulf',
@@ -3456,9 +3456,13 @@ const EGYPT_PRICES_2026 = {
   '5 بوصة': [79000, 89000, 105000, 126000], '6 بوصة': [120000, 138000, 176000, 195000], '8 بوصة': [0, 250000, 0, 350000],
 };
 const EXPORT_PRICES_2026 = { '1 بوصة': 650, '2 بوصة': 1250, '3 بوصة': 2200, '4 بوصة': 2900, '5 بوصة': 4500, '6 بوصة': 6200, '8 بوصة': 9500 };
+// خارج مصر: أجهزة المياه العذبة والمتوسطة الملوحة حتى 3500 PPM بالدولار (قائمة أسعار 2026)
+const EXPORT_MODEL_3500 = 'موديل X2 - 3500 PPM';
+const EXPORT_PRICES_3500 = { '1 بوصة': 450, '2 بوصة': 850, '3 بوصة': 1550, '4 بوصة': 1950, '5 بوصة': 3000, '6 بوصة': 4500, '8 بوصة': 7050 };
 const PRICE_LIST_2026 = () => [
   ...DEVICE_MODELS.flatMap((type, i) => Object.entries(EGYPT_PRICES_2026).filter(([, p]) => p[i]).map(([size, p]) => ['egypt', type, size, p[i]])),
   ['egypt', 'جهاز منزلي (30 سم)', '1 بوصة', 6000], ['egypt', 'جهاز قياس الملوحة', 'قطعة واحدة', 3000],
+  ...Object.entries(EXPORT_PRICES_3500).map(([size, price]) => ['intl', EXPORT_MODEL_3500, size, price]),
   ...Object.entries(EXPORT_PRICES_2026).map(([size, price]) => ['intl', DEVICE_MODELS[3], size, price]),
 ];
 const DEFAULT_PRODUCTS = () => PRICE_LIST_2026().map(([market, type, size, price]) => ({ id: uid(), market, type, size, price, domainId: DEFAULT_DOMAIN_ID, active: true }));
@@ -3522,7 +3526,20 @@ function migrateDB(db) {
   const v12 = migrateV12(db);
   const v13 = migrateV13(db);
   const v14 = migrateV14(db);
-  return v2 || v3 || v4 || v5 || v6 || v7 || v8 || v9 || v10 || v11 || v12 || v13 || v14;
+  const v15 = migrateV15(db);
+  return v2 || v3 || v4 || v5 || v6 || v7 || v8 || v9 || v10 || v11 || v12 || v13 || v14 || v15;
+}
+// الإصدار 15: أجهزة خارج مصر حتى 3500 PPM بالدولار. تُضاف فقط ما لم تكن موجودة، ولا يتغير أي جهاز أو سعر حالي
+function migrateV15(db) {
+  if ((db.version || 1) >= 15) return false;
+  db.version = 15;
+  db.products = db.products || [];
+  const domainId = db.products.find(p => p.market === 'intl')?.domainId || DEFAULT_DOMAIN_ID;
+  Object.entries(EXPORT_PRICES_3500).forEach(([size, price]) => {
+    if (db.products.some(p => p.market === 'intl' && p.type === EXPORT_MODEL_3500 && p.size === size)) return;
+    db.products.push({ id: uid(), market: 'intl', type: EXPORT_MODEL_3500, size, price, domainId, active: true });
+  });
+  return true;
 }
 // الإصدار 14: فريق د. محمود جمعة بقى اسمه باسم الاتنين (لو لسه بالاسم القديم)
 function migrateV14(db) {
