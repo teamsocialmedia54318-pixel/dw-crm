@@ -822,6 +822,21 @@ button.stage-box:hover { transform: translateY(-2px); }
 /* زرار تحميل المحادثات الأقدم أسفل صندوق الرسائل */
 .soc-more { display: block; width: calc(100% - 24px); margin: 12px auto; }
 
+/* تحديد المحادثات والإجراءات الجماعية مثل صندوق ميتا */
+.soc-pick { flex: none; width: 18px; height: 18px; border: 2px solid #b8c0cc; border-radius: 4px; background: var(--card, #fff); position: relative; cursor: pointer; }
+.soc-pick:hover { border-color: #0866ff; }
+.soc-pick.on { background: #0866ff; border-color: #0866ff; }
+.soc-pick.on::after { content: ''; position: absolute; inset-inline-start: 4px; top: 0; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.soc-item.picked { background: var(--blue-bg); }
+.soc-star { color: #f5a623; font-size: 14px; }
+.soc-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; margin-top: 8px; }
+.soc-bulk[hidden] { display: none; }
+.soc-bulk-acts { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+.soc-bulk .inp.sm { width: auto; padding: 4px 8px; }
+
+/* شريط العمل دون اتصال */
+#offline-bar { position: fixed; inset-inline: 0; bottom: 0; z-index: 9999; background: #8a5a00; color: #fff; text-align: center; font-size: 13px; font-weight: 600; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); box-shadow: 0 -2px 8px rgba(0,0,0,.15); }
+
 </style>
 </head>
 <body>
@@ -2201,9 +2216,13 @@ async function pushDB() {
       serverRev = rev;
       pushWarned = false;
       storeBase();
+      // نجح الحفظ: لو كان يعمل دون اتصال يُزال الشريط
+      if (offlineMode && serverRev === DB.rev) { offlineMode = false; setOfflineBanner(false); window.toast && toast(t('عاد الاتصال، وحُفظت كل التعديلات'), 'ok'); }
     } while (pushDirty);
   } catch {
-    if (!pushWarned) { pushWarned = true; window.toast && toast(t(cloudMode ? 'تعذر الحفظ. تأكد من الاتصال بالإنترنت' : 'تعذر الحفظ في ملف البيانات. تأكد من تشغيل النظام من start.bat'), 'err'); }
+    // دون إنترنت: الشريط العلوي يوضح أن التعديلات محفوظة على الجهاز، فلا داعي لرسالة خطأ
+    if (cloudMode && (navigator.onLine === false || offlineMode)) { offlineMode = true; setOfflineBanner(true); }
+    else if (!pushWarned) { pushWarned = true; window.toast && toast(t(cloudMode ? 'تعذر الحفظ. تأكد من الاتصال بالإنترنت' : 'تعذر الحفظ في ملف البيانات. تأكد من تشغيل النظام من start.bat'), 'err'); }
     // التعديلات محفوظة على هذا الجهاز، وتُرفع تلقائيًا عند عودة الاتصال دون أن يفعل المستخدم شيئًا
     retryPushLater(10000);
   } finally { pushing = false; }
@@ -4023,6 +4042,51 @@ function seedDistributorsDemo(db) {
 
 // نسخة هذا الجهاز تُعتمد للدمج فقط إذا حُفظ فيها تعديل بعد آخر اتفاق مع الخادم (رقمها أكبر)،
 // فلا تُعاد قيم قديمة إذا تعذّر حفظ نسخة المتصفح يومًا
+// ------- وضع عدم الاتصال -------
+// يبدأ من آخر نسخة على الجهاز، ونسخة الاتفاق الأخيرة مع الخادم (من IndexedDB) تُستخدم للدمج عند عودة الاتصال،
+// فلا تُكتب تعديلات الجهاز فوق تعديلات الزملاء ولا العكس
+let offlineMode = false;
+async function startOffline(local) {
+  const b = await idbBase();
+  DB = local;
+  migrateDB(DB);
+  serverOn = true; offlineMode = true;
+  if (b?.snap) { baseSnap = b.snap; serverRev = b.rev || 0; }
+  else { setBase(local); serverRev = +localStorage.getItem(SYNC_KEY) || local.rev || 0; }
+  lastRev = Math.max(DB.rev || 0, serverRev);
+  try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch {}
+  setOfflineBanner(true);
+  retryOnline();
+}
+// محاولة الاتصال كل 30 ثانية ما دام يعمل دون اتصال: تُرفع التعديلات أو تُجلب أحدث البيانات، ثم يُزال الشريط
+function retryOnline() {
+  setTimeout(async () => {
+    if (!offlineMode) return;
+    try {
+      if (serverRev !== DB.rev) await pushDB();
+      else { const remote = await fetchRemote(); if (remote) { if (remote.rev !== serverRev) { applyRemote(remote.db, remote.rev); softRefresh(); } offlineMode = false; setOfflineBanner(false); } }
+    } catch {}
+    if (offlineMode) retryOnline();
+  }, 30000);
+}
+function setOfflineBanner(on) {
+  let el = document.getElementById('offline-bar');
+  if (!on) { el?.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'offline-bar'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  el.textContent = t('تعمل دون اتصال بالإنترنت. كل ما تسجله يُحفظ على هذا الجهاز ويُرفع تلقائيًا عند عودة الاتصال');
+}
+// عودة الشبكة: تُرفع التعديلات المحفوظة على الجهاز (وتُدمج مع تعديلات الزملاء إن وُجدت)، ثم تُجلب أحدث البيانات
+window.addEventListener('online', () => {
+  if (!DB || !cloudMode) return;
+  setTimeout(async () => {
+    try {
+      if (serverRev !== DB.rev) await pushDB();
+      else { const remote = await fetchRemote(); if (remote && remote.rev !== serverRev) { applyRemote(remote.db, remote.rev); softRefresh(); } }
+      if (serverRev === DB.rev) { offlineMode = false; setOfflineBanner(false); window.toast && toast(t('عاد الاتصال، وحُفظت كل التعديلات'), 'ok'); }
+    } catch {}
+  }, 1500);
+});
+window.addEventListener('offline', () => { if (DB && cloudMode) { offlineMode = true; setOfflineBanner(true); } });
 async function unsavedLocal() {
   let local = null;
   try { local = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch {}
@@ -4037,8 +4101,20 @@ async function loadDB() {
     const m = location.hash.match(/key=([^&]+)/);
     if (m) { localStorage.setItem(CLOUD_KEY_STORE, decodeURIComponent(m[1])); history.replaceState(null, '', location.pathname); }
     if (!localStorage.getItem(CLOUD_KEY_STORE)) throw new Error('needs-key');
-    // عند تعذر الوصول تتوقف الصفحة ولا تبدأ ببيانات جديدة قد تُكتب فوق المحفوظ
-    const out = await cloudCall('db');
+    // العمل دون إنترنت (رجال البيع في المزارع): لو على الجهاز نسخة سابقة، يبدأ النظام منها فورًا عند انقطاع الشبكة
+    // أو إذا تأخر الرد أكثر من 12 ثانية، وتُرفع التعديلات وتُدمج مع بيانات الفريق تلقائيًا عند عودة الاتصال.
+    // بدون نسخة على الجهاز (أول مرة) يلزم الإنترنت، ولا يبدأ ببيانات فارغة قد تُكتب فوق المحفوظ
+    let local0 = null;
+    try { const l = JSON.parse(localStorage.getItem(KEY) || 'null'); if (l?.users && l?.customers) local0 = l; } catch {}
+    let out;
+    try {
+      if (local0 && navigator.onLine === false) throw new Error('offline');
+      out = local0 ? await Promise.race([cloudCall('db'), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 12000))]) : await cloudCall('db');
+    } catch (err) {
+      if (!local0) throw err;
+      await startOffline(local0);
+      return;
+    }
     if (!out.ok) {
       if (out.error === 'suspended') throw new Error('suspended');
       if (out.error === 'unauthorized') { localStorage.removeItem(CLOUD_KEY_STORE); throw new Error('needs-key'); }
@@ -4852,7 +4928,7 @@ function openWizard(market = 'egypt', preset = {}, opts = {}) {
     const pre = `<div class="steps">${STEPS.map((s, i) => `<div class="step ${i === step ? 'on' : i < step ? 'done' : ''}">${i < step ? '✓ ' : `${i + 1}. `}${t(s)}</div>`).join('')}</div>`;
     const steps = [
       () => `<div class="grid2"><div class="field"><label>${t('اسم العميل')} <span class="req">*</span></label><input class="inp" data-f="name" value="${esc(d.name)}" autofocus></div>
-        ${can('customers.assign') ? `<div class="field"><label>${t('رجل البيع المسؤول')}</label><select class="inp" data-f="ownerId">${repOptions(d.ownerId, '')}</select></div>` : forLeader ? `<div class="field"><label>${t('يُسجَّل باسم')}</label><select class="inp" data-f="ownerId">${opts([[forLeader, userName(forLeader)], [ME.id, ME.name]], d.ownerId)}</select></div>` : '<div></div>'}
+        ${can('customers.assign') || (d.social && typeof socialMembers === 'function' && socialMembers().includes(ME.id)) ? `<div class="field"><label>${t('رجل البيع المسؤول')}</label><select class="inp" data-f="ownerId">${repOptions(d.ownerId, '')}</select>${d.social ? `<small class="muted">${t('من سيتابع العميل ويبيع له، وقد يختلف عن مسؤول المحادثة')}</small>` : ''}</div>` : forLeader ? `<div class="field"><label>${t('يُسجَّل باسم')}</label><select class="inp" data-f="ownerId">${opts([[forLeader, userName(forLeader)], [ME.id, ME.name]], d.ownerId)}</select></div>` : '<div></div>'}
         <div class="field"><label>${t('رقم الهاتف 1')} <span class="req">*</span></label><input class="inp" dir="ltr" data-f="phone1" id="ph1" value="${esc(d.phone1)}"><small id="ph1m"></small></div>
         <div class="field"><label>${t('رقم الهاتف 2')}</label><input class="inp" dir="ltr" data-f="phone2" value="${esc(d.phone2)}"></div>
         ${emailInputs(d)}
@@ -5063,7 +5139,7 @@ function openCustomer(id, tab = 'journey') {
         ${c.buyerClass ? kv(t('تصنيف العميل المشتري'), buyerClassPill(c.buyerClass)) : ''}${kv(t('تصنيف العميل'), c.category ?`${categoryPill(c.category)}${c.partnerId ? ` <span class="muted">${t('مسجل في قائمة الموزعين')}</span>` : ''}` : '')}${kv(t('عن طريق الوكيل أو الموزع'), esc(distName(c.viaDistributorId)))}${c.market === 'intl' ? kv(t('وكيل الدولة'), esc(territoryPartners(c).map(d => d.name).join('، '))) : ''}
         ${kv(t('رقم الهاتف 1'), phoneLink(c.phone1))}${kv(t('رقم الهاتف 2'), phoneLink(c.phone2))}${kv(t('أرقام إضافية'), [c.phone3, c.phone4].filter(Boolean).map(phoneLink).join('<br>'))}
         ${kv(t('البريد الإلكتروني'), [c.email1, c.email2].filter(Boolean).map(emailLink).join('<br>'))}
-        ${c.social ? kv(t('جاء من السوشيال'), `${esc(t(SOCIAL_CHANNELS[c.social.channel] || 'ماسنجر'))}${c.social.adTitle ? ` · ${t('إعلان')}: <b>${esc(c.social.adTitle)}</b>` : ` · ${t('رسالة مباشرة')}`}${c.social.convId && canSocial() ? ` · <a href="#/social/${encodeURIComponent(c.social.convId)}">${t('فتح المحادثة')}</a>` : ''}`) : ''}
+        ${c.social ? kv(t('جاء من السوشيال'), `${esc(t(SOCIAL_CHANNELS[c.social.channel] || 'ماسنجر'))}${c.social.adTitle ? ` · ${t('إعلان')}: <b>${esc(c.social.adTitle)}</b>` : ` · ${t('رسالة مباشرة')}`}${c.social.convId && canSocial() ? ` · <a href="#/social/${encodeURIComponent(c.social.convId)}">${t('فتح المحادثة')}</a>` : ''}${c.social.by ? `<div class="muted">${esc(t('حوّله {u} إلى رجل البيع {r} بتاريخ {d}', { u: userName(c.social.by), r: userName(c.social.toRep || c.ownerId), d: fmtDT(c.social.at) }))}</div>` : ''}`) : ''}
         ${kv(t('العنوان'), esc(custAddress(c)))}${kv(t('موقع المزرعة'), mapLinkHtml(c.mapLink))}${kv(t('كود المنطقة'), c.subCode || c.govCode ? `<span class="code-tag">${esc(c.subCode || c.govCode)}</span>` : '')}
         ${activeDomains().length > 1 ? kv(t('المجال'), esc(label(DB.domains.find(x => x.id === c.domainId)))) : ''}${kv(t('المرحلة'), stagePill(c))}
         ${kv(t('المساحة'), c.area === '' ? '' : `${esc(c.area)} ${t('فدان')}`)}${kv(t('نوع الري'), esc(tv(c.irrigation)))}
@@ -8997,7 +9073,7 @@ function openLeaderPick(tm, userId, onDone) {
 // كل التحليل هنا بقواعد ثابتة (أرقام، إيميلات، محافظات، محاصيل، ملوحة، مساحة، كلمات مفتاحية): مجاني ولا يعتمد على ذكاء اصطناعي.
 
 const SOCIAL_CHANNELS = { fb: 'ماسنجر', ig: 'إنستجرام', wa: 'واتساب' };
-const SOCIAL_STATUS = { new: 'غير مقروءة', open: 'مقروءة', converted: 'تحوّلت إلى عميل', ignored: 'متجاهَلة' };
+const SOCIAL_STATUS = { new: 'غير مقروءة', open: 'مقروءة', converted: 'تحوّلت إلى عميل', ignored: 'متجاهَلة', done: 'تم' };
 const SOCIAL_SOURCE = { fb: 'ماسنجر', ig: 'إنستجرام', wa: 'واتساب' };
 // مرحلة العميل زي ميتا. مسجل ومؤهل وتم التحويل بيتبعتوا لميتا (LeadSubmitted / QualifiedLead / Purchase) علشان الإعلان يجيب ناس شبههم
 const SOCIAL_STAGES = { followup: 'متابعة', lead: 'مسجل', qualified: 'مؤهل', unqualified: 'غير مؤهل', converted: 'تم التحويل', lost: 'مفقود', spam: 'سبام' };
@@ -9028,7 +9104,7 @@ async function socialApi(path, { method = 'GET', body } = {}) {
 }
 
 // ------- الذاكرة المحلية للمحادثات + التحديث كل 30 ثانية -------
-const socialState = { convs: new Map(), show: 300, counts: null, countsAt: 0, noOlder: '', at: 0, loaded: false, error: '', tab: 'active', channel: '', stage: '', q: '', sel: '', thread: null, stats: null, statsDay: '' };
+const socialState = { convs: new Map(), picked: new Set(), show: 300, counts: null, countsAt: 0, noOlder: '', at: 0, loaded: false, error: '', tab: 'active', channel: '', stage: '', q: '', sel: '', thread: null, stats: null, statsDay: '' };
 const SOCIAL_SEEN_KEY = () => `dw_social_seen_${ME?.id || ''}`;
 async function loadSocial() {
   const out = await socialApi(`convs${socialState.at ? `?since=${socialState.at}` : ''}`);
@@ -9193,10 +9269,11 @@ function viewSocial(root, sub) {
     ${!cfg.url ? `<div class="card empty">${canManageSocial() ? t('لم يتم ربط ميتا بعد. اضغط "إعدادات الربط والفريق" وأدخل رابط المستقبِل على Cloudflare بعد إعداده (الخطوات في ملف الإعداد).') : t('لم يتم ربط رسائل السوشيال بعد. تواصل مع الإدارة.')}</div>`
     : !cloudMode ? `<div class="card empty">${t('رسائل السوشيال تعمل من الرابط المنشور للنظام فقط.')}</div>`
     : `<div id="socialStats"></div>
-    <div class="filters mt"><div class="tabs" id="socTabs">${[['active', 'صندوق الوارد'], ['new', 'غير المقروءة'], ['mine', 'المحوّلة إليّ'], ['converted', 'تحوّلت إلى عملاء'], ['ignored', 'المتجاهلة'], ['all', 'الكل']].map(([k, l]) => `<button class="tab ${socialState.tab === k ? 'on' : ''}" data-st="${k}">${t(l)}</button>`).join('')}</div>
+    <div class="filters mt"><div class="tabs" id="socTabs">${[['active', 'صندوق الوارد'], ['new', 'غير المقروءة'], ['starred', '★ المتابعة'], ['done', 'تم'], ['mine', 'المحوّلة إليّ'], ['converted', 'تحوّلت إلى عملاء'], ['ignored', 'المتجاهلة'], ['all', 'الكل']].map(([k, l]) => `<button class="tab ${socialState.tab === k ? 'on' : ''}" data-st="${k}">${t(l)}</button>`).join('')}</div>
       <select class="inp" id="socStage" aria-label="${t('مرحلة العميل')}">${opts([['', t('كل المراحل')], ['none', t('دون مرحلة')], ...Object.entries(SOCIAL_STAGES).map(([k, v]) => [k, t(v)])], socialState.stage)}</select>
       <input class="inp search" id="socQ" type="search" placeholder="${t('بحث بالاسم أو رقم التليفون أو الإعلان')}" value="${esc(socialState.q)}"></div>
     <div class="soc-chtabs" id="socChTabs"></div>
+    <div class="soc-bulk card" id="socBulk" hidden></div>
     <div class="social-wrap mt"><div class="social-list card" id="socialList"><div class="muted" style="padding:12px">${t('جارٍ تحميل المحادثات...')}</div></div><div class="social-thread card" id="socialThread"></div></div>`}`;
   const set = $('#socSet', root);
   if (set) set.onclick = openSocialSettings;
@@ -9242,7 +9319,8 @@ const socialMatches = (c, ignoreChannel) => {
   if (st.stage && (st.stage === 'none' ? !!c.stage : c.stage !== st.stage)) return false;
   if (st.tab === 'active' && !['new', 'open'].includes(c.status)) return false;
   if (st.tab === 'mine' && c.assignee !== ME.id) return false;
-  if (!['active', 'mine', 'all'].includes(st.tab) && c.status !== st.tab) return false;
+  if (st.tab === 'starred' && !c.starred) return false;
+  if (!['active', 'mine', 'all', 'starred'].includes(st.tab) && c.status !== st.tab) return false;
   // كل عضو يرى المحادثات غير المسندة والمسندة إليه، والإدارة ترى الكل
   if (!canManageSocial() && c.assignee && c.assignee !== ME.id) return false;
   if (q && !socialPhoneHit(c, st.q) && ![c.name, c.username, c.ad_title, c.last_text, ...(c.phones || []).map(p => p.p), ...(c.emails || [])].some(v => normHeader(v || '').includes(q))) return false;
@@ -9326,20 +9404,67 @@ function drawSocialList() {
       c.stage ? chip('', STAGE_PILL[c.stage] || 'p-gray', t(SOCIAL_STAGES[c.stage] || c.stage)) : '',
       c.ad_title || c.ad_id ? chip('ad', 'p-red', c.ad_title || `${t('إعلان')} ${c.ad_id}`, c.ad_title || c.ad_id) : '',
       (c.phones || []).length ? chip('', '', `📞 ${c.phones.length}`) : '',
-      c.status === 'converted' ? chip('', 'p-green', t(SOCIAL_STATUS.converted)) : c.status === 'ignored' ? chip('', 'p-gray', t(SOCIAL_STATUS.ignored)) : '',
+      c.status === 'converted' ? chip('', 'p-green', t(SOCIAL_STATUS.converted)) : c.status === 'ignored' ? chip('', 'p-gray', t(SOCIAL_STATUS.ignored)) : c.status === 'done' ? chip('', 'p-gray', t(SOCIAL_STATUS.done)) : '',
       c.assignee ? chip('', '', userName(c.assignee)) : '',
     ].join('');
-    return `<button class="soc-item ${c.id === socialState.sel ? 'on' : ''} ${unread ? 'unread' : ''}" data-cv="${esc(c.id)}">
-      ${socialAvatar(c)}<div class="soc-main"><div class="soc-top"><b>${esc(c.name || t('عميل بدون اسم'))}</b></div>
+    const picked = socialState.picked.has(c.id);
+    return `<button class="soc-item ${c.id === socialState.sel ? 'on' : ''} ${unread ? 'unread' : ''} ${picked ? 'picked' : ''}" data-cv="${esc(c.id)}">
+      <span class="soc-pick ${picked ? 'on' : ''}" data-pick="${esc(c.id)}" role="checkbox" aria-checked="${picked}" aria-label="${esc(t('تحديد المحادثة'))}"></span>
+      ${socialAvatar(c)}<div class="soc-main"><div class="soc-top"><b>${esc(c.name || t('عميل بدون اسم'))}</b>${c.starred ? ' <span class="soc-star" title="' + esc(t('متابعة')) + '">★</span>' : ''}</div>
       <div class="soc-lastrow"><div class="soc-last">${c.last_dir === 'out' ? `${t('أنت')}: ` : ''}${esc(c.last_text || '')}</div><span class="soc-time">${socialTime(c.last_at)}</span>${unread ? `<i class="soc-unread" title="${esc(t('غير مقروءة'))}"></i>` : ''}</div>
       ${tags ? `<div class="soc-tags">${tags}</div>` : ''}</div></button>`;
   }).join('') + moreBtn
     : `<div class="empty" style="padding:20px">${t(socialState.loaded ? 'لا توجد محادثات هنا' : 'جارٍ تحميل المحادثات...')}</div>${moreBtn}`;
   const mb = $('#socMore', box); if (mb) mb.onclick = () => loadOlderSocial(mb);
-  $$('.soc-item', box).forEach(b => b.onclick = () => {
+  $$('.soc-item', box).forEach(b => b.onclick = e => {
+    // مربع التحديد مثل ميتا: يحدد المحادثة دون فتحها
+    if (e.target.closest('[data-pick]')) { const id = b.dataset.cv; socialState.picked.has(id) ? socialState.picked.delete(id) : socialState.picked.add(id); drawSocialList(); return; }
     history.replaceState(null, '', `#/social/${encodeURIComponent(b.dataset.cv)}`);
     openSocialThread(b.dataset.cv);
   });
+  drawSocialBulk(list.slice(0, show));
+}
+// شريط الإجراءات الجماعية بعد تحديد محادثة أو أكثر، مثل صندوق ميتا
+function drawSocialBulk(shown) {
+  const bar = $('#socBulk');
+  if (!bar) return;
+  const st = socialState;
+  [...st.picked].forEach(id => { if (!st.convs.has(id)) st.picked.delete(id); });
+  const n = st.picked.size;
+  bar.hidden = !n;
+  if (!n) { bar.innerHTML = ''; return; }
+  const members = socialMembers();
+  bar.innerHTML = `<b>${t('تم تحديد {n} محادثة', { n })}</b> <button type="button" class="btn sm" data-bk="all">${t('تحديد كل المحادثات المعروضة')}</button>
+    <div class="soc-bulk-acts">
+      <button type="button" class="btn sm" data-bk="read">✉ ${t('تمييز كمقروءة')}</button>
+      <button type="button" class="btn sm" data-bk="unread">● ${t('تمييز كغير مقروءة')}</button>
+      <button type="button" class="btn sm" data-bk="star">★ ${t('تمييز كمتابعة')}</button>
+      <button type="button" class="btn sm" data-bk="unstar">☆ ${t('إزالة من المتابعة')}</button>
+      <button type="button" class="btn sm" data-bk="done">✓ ${t('نقل إلى "تم"')}</button>
+      <button type="button" class="btn sm" data-bk="inbox">↩ ${t('إعادة إلى صندوق الوارد')}</button>
+      <button type="button" class="btn sm" data-bk="spam">⚠ ${t('نقل إلى المزعج')}</button>
+      <select class="inp sm" id="bkAssign" aria-label="${t('تعيين المحادثة')}"><option value="">👥 ${t('تعيين المحادثة...')}</option>${members.map(id => `<option value="${id}">${esc(userName(id))}</option>`).join('')}</select>
+      <button type="button" class="btn sm" data-bk="clear">✕ ${t('مسح')}</button></div>`;
+  const PATCH = { read: { status: 'open' }, unread: { status: 'new' }, star: { starred: true }, unstar: { starred: false }, done: { status: 'done' }, inbox: { status: 'open' }, spam: { stage: 'spam', status: 'ignored' } };
+  const run = async (patch, label) => {
+    const ids = [...st.picked];
+    $$('button, select', bar).forEach(x => x.disabled = true);
+    let ok = 0;
+    for (const id of ids) {
+      try { const out = await socialApi(`conv/${encodeURIComponent(id)}`, { method: 'POST', body: { ...patch, by: ME.id } }); st.convs.set(id, out.conv); ok++; } catch {}
+    }
+    audit('social', 'social', null, 'إجراء جماعي على محادثات السوشيال: {a} ({n})', { a: label, n: ok });
+    st.picked.clear();
+    toast(t('تم تطبيق "{a}" على {n} محادثة', { a: label, n: ok }), 'ok');
+    drawSocialList(); updateSocialBadge(); loadSocialCounts();
+  };
+  $$('[data-bk]', bar).forEach(b => b.onclick = () => {
+    const k = b.dataset.bk;
+    if (k === 'clear') { st.picked.clear(); drawSocialList(); return; }
+    if (k === 'all') { shown.forEach(c => st.picked.add(c.id)); drawSocialList(); return; }
+    run(PATCH[k], b.textContent.trim().replace(/^\S+\s/, ''));
+  });
+  $('#bkAssign', bar).onchange = e => { const to = e.target.value; if (to) run({ assignee: to }, t('تعيين إلى {u}', { u: userName(to) })); };
 }
 async function openSocialThread(id) {
   socialState.sel = id;
@@ -9436,6 +9561,13 @@ function drawSocialThread() {
   const members = socialMembers();
   const lastIn = Math.max(0, ...msgs.filter(m => m.dir === 'in').map(m => m.at));
   const windowOpen = lastIn && Date.now() - lastIn < 24 * 3600000;
+  // بعد 24 ساعة وحتى 7 أيام: ماسنجر وإنستجرام يسمحان برد الموظف بوسم HUMAN_AGENT (بعد موافقة ميتا على الميزة)
+  const humanWindow = !windowOpen && lastIn && c.channel !== 'wa' && Date.now() - lastIn < 7 * 24 * 3600000;
+  // أول رد على العميل ومن كتبه، وسجل تعيين المحادثة
+  const firstIn = msgs.find(m => m.dir === 'in'), firstOut = firstIn && msgs.find(m => m.dir === 'out' && m.at > firstIn.at);
+  const whoOut = m => m.by && m.by !== 'page' ? userName(m.by) : t('من تطبيقات ميتا');
+  const assignLog = (c.assign_log || []).slice().reverse();
+  const fmtWaitMs = ms => (typeof fmtWait === 'function' ? fmtWait(ms / 60000) : `${Math.round(ms / 60000)} min`);
   const templates = socialCfg().templates || [];
   const kv = (k, v) => v ? `<div><div class="k">${k}</div><div class="val">${v}</div></div>` : '';
   box.innerHTML = `<div class="soc-head"><button class="btn sm soc-back" id="socBack" aria-label="${t('رجوع')}">→</button>${socialAvatar(c)}<div><b>${esc(c.name || t('عميل بدون اسم'))}</b>${c.username ? ` <span class="muted" dir="ltr">@${esc(c.username)}</span>` : ''}<div class="muted" style="font-size:12px">${t(SOCIAL_CHANNELS[c.channel])} · ID: <span dir="ltr">${esc(c.user_id)}</span></div></div><span class="spacer"></span>${stagePillHtml(c)}<span class="pill ${c.status === 'new' ? 'p-orange' : c.status === 'converted' ? 'p-green' : 'p-gray'}">${t(SOCIAL_STATUS[c.status])}</span><button class="btn sm soc-side-btn" id="socSideBtn" type="button" aria-label="${t('بيانات العميل')}">ℹ <span class="lbl">${t('بيانات العميل')}</span></button></div>
@@ -9452,21 +9584,25 @@ function drawSocialThread() {
       ${kv(t('المساحة'), ins.area ? `${esc(ins.area)} ${t('فدان')}` : '')}
       ${kv(t('اهتمام العميل'), ins.intents.map(n => `<span class="pill p-after">${esc(t(n))}</span>`).join(' '))}
       ${kv(t('المسؤول عن المحادثة'), c.assignee ? esc(userName(c.assignee)) : '')}
+      ${kv(t('أول رد'), firstOut ? `${esc(whoOut(firstOut))} · ${esc(fmtDT(new Date(firstOut.at).toISOString()))} <span class="muted">(${esc(fmtWaitMs(firstOut.at - firstIn.at))})</span>` : '')}
+      ${kv(t('سجل تعيين المحادثة'), assignLog.length ? assignLog.map(x => `<div class="muted">${esc(fmtDT(new Date(x.at).toISOString()))} · ${x.auto ? esc(t('عُيّنت تلقائيًا إلى {u} عند أول رد له', { u: userName(x.to) })) : x.from ? esc(t('من {a} إلى {b}', { a: userName(x.from), b: userName(x.to) })) : esc(t('إلى {b}', { b: userName(x.to) }))}${!x.auto && x.by ? ` · ${esc(t('بواسطة {u}', { u: userName(x.by) }))}` : ''}</div>`).join('') : '')}
     </div>
-    ${linked ? `<div class="soc-note ok">✓ ${t('مرتبطة بالعميل')} <b>${esc(linked.name)}</b> (${esc(linked.code)}) <button class="btn sm" id="socOpenC">${t('فتح ملف العميل')}</button>${(() => { const imgs = chatImages(msgs), left = imgs.filter(im => !(linked.social?.savedMedia || []).includes(im.key)).length; return imgs.length ? left ? `<button class="btn sm" id="socSaveImgs">📷 ${t('حفظ صور المحادثة في ملف العميل ({n})', { n: left })}</button>` : `<span class="muted">📷 ${t('صور المحادثة محفوظة في ملفه')}</span>` : ''; })()}${socialCfg().capi ? `<span class="muted">· ${t('ميتا')}: ${linked.social?.capi?.Lead || linked.social?.capi?.LeadSubmitted ? `${t('عميل محتمل')} ✓` : `${t('عميل محتمل')} …`}${linked.social?.capi?.Purchase ? ` · ${t('شراء')} ✓` : ''}</span>` : ''}</div>`
+    ${linked ? `<div class="soc-note ok">✓ ${t('مرتبطة بالعميل')} <b>${esc(linked.name)}</b> (${esc(linked.code)}) <div class="muted">${linked.social?.by ? esc(t('حوّله {u} إلى رجل البيع {r} بتاريخ {d}', { u: userName(linked.social.by), r: userName(linked.social.toRep || linked.ownerId), d: fmtDT(linked.social.at) })) : esc(t('رجل البيع المسؤول: {r}', { r: userName(linked.ownerId) }))}</div> <button class="btn sm" id="socOpenC">${t('فتح ملف العميل')}</button>${(() => { const imgs = chatImages(msgs), left = imgs.filter(im => !(linked.social?.savedMedia || []).includes(im.key)).length; return imgs.length ? left ? `<button class="btn sm" id="socSaveImgs">📷 ${t('حفظ صور المحادثة في ملف العميل ({n})', { n: left })}</button>` : `<span class="muted">📷 ${t('صور المحادثة محفوظة في ملفه')}</span>` : ''; })()}${socialCfg().capi ? `<span class="muted">· ${t('ميتا')}: ${linked.social?.capi?.Lead || linked.social?.capi?.LeadSubmitted ? `${t('عميل محتمل')} ✓` : `${t('عميل محتمل')} …`}${linked.social?.capi?.Purchase ? ` · ${t('شراء')} ✓` : ''}</span>` : ''}</div>`
       : dup ? `<div class="soc-note">${t('هذا الرقم مسجل باسم "{name}" لدى {owner}', { name: esc(dup.name), owner: esc(userName(dup.ownerId)) })} ${customerVisible(dup) ? `<button class="btn sm" id="socOpenDup">${t('فتح ملف العميل')}</button>` : ''}<button class="btn sm" id="socLinkDup">${t('ربط المحادثة بهذا العميل')}</button></div>` : ''}
     <div class="soc-stage"><b>${t('مرحلة العميل')}:</b> <div class="chips" id="socStages">${Object.entries(SOCIAL_STAGES).map(([k, v]) => `<button type="button" class="chip ${c.stage === k ? 'on' : ''}" data-stg="${k}" title="${STAGE_META[k] ? esc(t('يُرسَل إلى الإعلانات بوصفه {e}', { e: STAGE_META[k] })) : esc(t('يُحفظ في النظام فقط'))}">${t(v)}${STAGE_META[k] ? ' ⓜ' : ''}</button>`).join('')}</div>
-      ${c.stage ? `<span class="muted">${c.stage_by === 'auto' ? t('حُدِّدت تلقائيًا') : esc(userName(c.stage_by))} · ${c.stage_at ? esc(fmtDT(new Date(c.stage_at).toISOString())) : ''}</span>` : ''}
+      ${c.stage ? `<span class="muted">${c.stage_by === 'auto' ? t('حُدِّدت تلقائيًا') : c.stage_by === 'meta' ? t('من صندوق ميتا') : esc(userName(c.stage_by))} · ${c.stage_at ? esc(fmtDT(new Date(c.stage_at).toISOString())) : ''}</span>` : ''}
       ${Object.keys(c.capi || {}).length ? `<div class="muted">${t('ميتا')}: ${Object.entries(c.capi).map(([e, r]) => `${esc({ LeadSubmitted: t('مسجل'), QualifiedLead: t('مؤهل'), Purchase: t('تم التحويل') }[e] || e)} ${r.at ? `<span title="${esc(r.note ? `${t('رُفضت الطريقة الأولى')}: ${r.note}` : '')}">✓${r.mode === 'phone' ? ` (${t('بالرقم فقط')})` : ''}</span>` : `✗ <span title="${esc(r.err || '')}">${esc(String(r.err || '').slice(0, 60))}</span>`}`).join(' · ')}</div>` : ''}</div>
     <div class="soc-actions">
       ${!linked && !dup ? `<button class="btn primary" id="socConvert">＋ ${t('تحويل لعميل في النظام')}</button>` : ''}
       <select class="inp" id="socAssign" aria-label="${t('تحويل لزميل في فريق السوشيال')}"><option value="">${t('تحويل لزميل...')}</option>${members.filter(id => id !== c.assignee).map(id => `<option value="${id}">${esc(userName(id))}</option>`).join('')}</select>
-      ${c.status === 'ignored' ? `<button class="btn" id="socReopen">${t('إعادة فتح')}</button>` : `<button class="btn" id="socIgnore">${t('تجاهل')}</button>`}
+      ${c.status === 'ignored' || c.status === 'done' ? `<button class="btn" id="socReopen">${t('إعادة إلى صندوق الوارد')}</button>` : `<button class="btn" id="socDone">✓ ${t('نقل إلى "تم"')}</button><button class="btn" id="socIgnore">${t('تجاهل')}</button>`}
+      <button class="btn" id="socStar">${c.starred ? `★ ${t('إزالة من المتابعة')}` : `☆ ${t('تمييز كمتابعة')}`}</button>
+      <button class="btn" id="socUnread">✉ ${t('تمييز كغير مقروءة')}</button>
       <button class="btn" id="socAddPhone">${t('إضافة رقم يدويًا')}</button>
     </div>
     </aside><div class="soc-chat">
     <div class="soc-msgs" id="socMsgs">${msgs.length ? msgs.map(m => `<div class="soc-msg ${m.dir}"><div class="bubble">${esc(msgText(m))}${m.attach ? socialAttach(m.attach) : ''}${m.reaction ? `<span class="soc-react" title="${esc(t('تفاعل'))}">${esc(m.reaction)}</span>` : ''}</div><div class="muted soc-meta">${socialTime(m.at)}${m.dir === 'out' && m.by && m.by !== 'page' ? ` · ${esc(userName(m.by))}` : ''}${m.edited_at ? ` · <span class="soc-edited" title="${esc(`${t('النص الأصلي')}: ${m.orig_text || ''}`)}">✎ ${t('معدّلة')}</span>` : ''}${msgTick(m, c)}</div></div>`).join('') : `<div class="muted" style="padding:12px">${t('لا توجد رسائل')}</div>`}</div>
-    <div class="soc-reply">${windowOpen ? `${typeof aiEnabled === 'function' && aiEnabled() ? `<button class="btn ai-btn" id="socAI" type="button" title="${t('يكتب Dropy ردًا مقترحًا من معلومات دلتا ووتر بدون أسعار، وتراجعه أنت قبل الإرسال')}">✨ ${t('اقترح رد')}</button>` : ''}${templates.length ? `<select class="inp" id="socTpl" aria-label="${t('رد جاهز')}"><option value="">${t('رد جاهز...')}</option>${templates.map((x, i) => `<option value="${i}">${esc(x.name)}</option>`).join('')}</select>` : ''}
+    <div class="soc-reply">${humanWindow ? `<div class="muted" style="width:100%">⏱ ${t('مرّ أكثر من 24 ساعة على آخر رسالة من العميل: يُرسَل الرد بوسم "رد موظف" المسموح حتى 7 أيام، ويتطلب موافقة ميتا على ميزة Human Agent.')}</div>` : ''}${windowOpen || humanWindow ? `${typeof aiEnabled === 'function' && aiEnabled() ? `<button class="btn ai-btn" id="socAI" type="button" title="${t('يكتب Dropy ردًا مقترحًا من معلومات دلتا ووتر بدون أسعار، وتراجعه أنت قبل الإرسال')}">✨ ${t('اقترح رد')}</button>` : ''}${templates.length ? `<select class="inp" id="socTpl" aria-label="${t('رد جاهز')}"><option value="">${t('رد جاهز...')}</option>${templates.map((x, i) => `<option value="${i}">${esc(x.name)}</option>`).join('')}</select>` : ''}
       <textarea class="inp" id="socText" rows="2" placeholder="${t('اكتب ردك هنا، ويصل للعميل على {ch}', { ch: t(SOCIAL_CHANNELS[c.channel]) })}"></textarea><button class="btn primary" id="socSend">${t('إرسال')}</button>`
       : `<div class="muted">${t('مرّ أكثر من 24 ساعة على آخر رسالة من العميل، وميتا لا تسمح بالرد من النظام بعدها. يمكن الرد من تطبيق ماسنجر أو إنستجرام، أو الاتصال بالعميل على رقمه.')}</div>`}</div></div></div>`;
   const m = $('#socMsgs', box);
@@ -9493,6 +9629,10 @@ function drawSocialThread() {
   on('#socConvert', () => convertConv(c, msgs, ins));
   on('#socIgnore', () => updateConv(c.id, { status: 'ignored' }, t('تم تجاهل المحادثة، وتعود للقائمة إذا راسل العميل مرة أخرى')));
   on('#socReopen', () => updateConv(c.id, { status: 'open' }));
+  on('#socDone', () => updateConv(c.id, { status: 'done' }, t('نُقلت المحادثة إلى "تم"، وتعود لصندوق الوارد إذا راسل العميل مرة أخرى')));
+  on('#socStar', () => updateConv(c.id, { starred: !c.starred }));
+  // تمييز كغير مقروءة: تُغلق المحادثة حتى لا تُعلَّم مقروءة فورًا، وتظهر بالنقطة الزرقاء في القائمة
+  on('#socUnread', async () => { const ok = await updateConv(c.id, { status: 'new' }); if (ok) { box.classList.remove('open', 'side-on'); socialState.sel = ''; history.replaceState(null, '', '#/social'); box.innerHTML = ''; drawSocialList(); } });
   $$('[data-stg]', box).forEach(b => b.onclick = () => setConvStage(c, b.dataset.stg, linked));
   on('#socAddPhone', () => {
     const md = openModal({ title: t('إضافة رقم يدويًا'), body: `<div class="field"><label>${t('رقم الهاتف كما كتبه العميل')}</label><input class="inp" dir="ltr" id="ap" placeholder="+218 91 234 5678"></div><small class="muted">${t('اكتبه برمز الدولة إن أمكن ليتحدد بلده تلقائيًا')}</small>`, footer: `<button class="btn primary" id="apOk">${t('إضافة')}</button>` });
@@ -9503,7 +9643,7 @@ function drawSocialThread() {
   asg.onchange = async () => {
     const to = asg.value;
     if (!to) return;
-    const done = await updateConv(c.id, { assignee: to, status: c.status === 'new' ? 'open' : c.status }, t('تم تحويل المحادثة إلى {u}', { u: userName(to) }));
+    const done = await updateConv(c.id, { assignee: to, by: ME.id, status: c.status === 'new' ? 'open' : c.status }, t('تم تحويل المحادثة إلى {u}', { u: userName(to) }));
     if (done) { addNotice(to, 'social', [], c.last_text || '', { id: c.id, name: c.name || t('عميل') }); audit('social', 'social', c.id, 'تحويل محادثة سوشيال ({name}) إلى {u}', { name: c.name || '', u: userName(to) }); }
   };
   const tpl = $('#socTpl', box), txt = $('#socText', box);
@@ -9525,7 +9665,7 @@ function drawSocialThread() {
       await openSocialThread(c.id);
       await loadSocial().catch(() => {}); drawSocialList();
     } catch (err) {
-      toast(err.code === 'window' ? t('مرّ أكثر من 24 ساعة على آخر رسالة من العميل، فلا يمكن الرد من النظام') : t('تعذر إرسال الرد: {e}', { e: err.message }), 'err');
+      toast(err.code === 'window' ? t('مرّ أكثر من 24 ساعة على آخر رسالة من العميل، فلا يمكن الرد من النظام') : err.code === 'human_agent' ? t('ميتا لم توافق بعد على ميزة "رد الموظف" (Human Agent) للرد بعد 24 ساعة. يمكن الرد من تطبيق ماسنجر أو إنستجرام، أو الاتصال بالعميل.') : t('تعذر إرسال الرد: {e}', { e: err.message }), 'err');
       btn.disabled = false;
     }
   });
@@ -9631,7 +9771,8 @@ function convertConv(c, msgs, ins) {
     country: egypt ? '' : country, source: src || '', crops: ins.crops.slice(), area: ins.area || '',
     waters: ins.salinity ? [{ source: '', salinity: ins.salinity }] : [],
     firstNote: chatSummary(c, msgs, ins),
-    social: { channel: c.channel, userId: c.user_id, convId: c.id, adId: c.ad_id || '', adTitle: c.ad_title || '', at: nowStamp() },
+    // من حوّل العميل من المحادثة إلى رجل البيع ومتى (يظهر في المحادثة وملف العميل)
+    social: { channel: c.channel, userId: c.user_id, convId: c.id, adId: c.ad_id || '', adTitle: c.ad_title || '', at: nowStamp(), by: ME.id },
   };
   if (egypt && ins.gov) {
     const loc = detectGov({ gov: '', address: msgs.filter(m => m.dir === 'in').map(m => m.text).join(' ') });
@@ -9639,6 +9780,8 @@ function convertConv(c, msgs, ins) {
   }
   // بعد الحفظ: تُربط المحادثة بالعميل، وتُحفظ صور الشات تلقائيًا في ملفه
   openWizard(egypt ? 'egypt' : 'intl', preset, { onSaved: async cust => {
+    // رجل البيع الذي حُوِّل إليه العميل وقت التحويل (يبقى محفوظًا حتى لو نُقل العميل لاحقًا)
+    if (cust.social && !cust.social.toRep) { cust.social.toRep = cust.ownerId; saveDB(); }
     await updateConv(c.id, { customerId: cust.id, status: 'converted', ...(!c.stage || c.stage === 'followup' ? { stage: 'lead', by: ME.id } : {}) });
     const imgs = chatImages(msgs);
     if (imgs.length) saveChatImages(cust, c, imgs, true);
@@ -9708,6 +9851,9 @@ function openSocialSettings() {
       <div class="field mt"><label>📊 ${t('يُرسَل تقرير الإعلانات اليومي بالبريد الإلكتروني (يوميًا الساعة 10 مساءً) إلى')}</label><div class="chips" id="ssAds">${users.filter(u => validEmail(u.email)).map(u => `<button type="button" class="chip ${adsReportTo().includes(u.id) ? 'on' : ''}" data-u="${u.id}">${esc(u.name)}</button>`).join('') || `<span class="muted">${t('لا يوجد مستخدمون لديهم بريد إلكتروني. أضف البريد من إدارة المستخدمين')}</span>`}</div>
         <small class="muted">${t('تحليل كل إعلان (الصرف، والمحادثات، والمؤهلون، والمحوَّلون إلى رجال البيع، والمشترون، والتكلفة والعائد) مع توصيات للإعلانات، ومرفق به ملف إكسيل بالتفاصيل وأسماء العملاء. لا يظهر هنا إلا من لديهم بريد إلكتروني.')}</small>
         <div class="mt"><button class="btn sm" id="ssAdsNow" type="button">✉ ${t('إرسال تقرير اليوم الآن')}</button> <span id="ssAdsMsg" class="muted"></span></div></div>
+      <div class="field mt"><label>🏷 ${t('مزامنة مراحل العملاء مع صندوق ميتا')}</label>
+        <small class="muted">${t('مرحلة العميل (مسجل، مؤهل، تم التحويل...) تظهر كتسمية على محادثة ماسنجر في ميتا، وأي تسمية مرحلة تُضاف في ميتا تظهر هنا. يلزم أولًا تفعيل حقل inbox_labels في إعدادات Webhooks لتطبيق ميتا.')}</small>
+        <div class="mt"><button class="btn sm" id="ssLabels" type="button">🔄 ${t('تفعيل المزامنة')}</button> <span id="ssLabelsMsg" class="muted"></span></div></div>
       <div class="field mt"><label>🗂 ${t('استيراد المحادثات القديمة')}</label>
         <small class="muted">${t('يجلب من ميتا سجل محادثات ماسنجر وإنستجرام السابقة كاملًا مع الصور، وتُضاف كمحادثات مقروءة دون تكرار ما هو موجود. أما واتساب فلا تتيح ميتا استرجاع الرسائل السابقة لتاريخ الربط.')}</small>
         <div class="mt"><button class="btn sm" id="ssHist" type="button">⬇ ${t('بدء الاستيراد')}</button> <button class="btn sm" id="ssHistStop" type="button" style="display:none">${t('إيقاف')}</button> <span id="ssHistMsg" class="muted"></span></div></div>
@@ -9726,6 +9872,16 @@ function openSocialSettings() {
     btn.disabled = true; msg.textContent = t('جارٍ تجهيز التقرير وإرساله...');
     try { await cloudSync(true).catch(() => {}); const out = await cloudPost('adsreport'); msg.textContent = `✓ ${t('أُرسل إلى {n}', { n: out.sent || to.length })}`; }
     catch (err) { msg.textContent = `✗ ${err.message === 'unknown action' ? t('يلزم تحديث خدمة جوجل (Code.gs) أولًا') : err.message}`; }
+    btn.disabled = false;
+  };
+  $('#ssLabels', m.el).onclick = async () => {
+    const msg = $('#ssLabelsMsg', m.el), btn = $('#ssLabels', m.el);
+    btn.disabled = true; msg.textContent = t('جارٍ التفعيل...');
+    try {
+      const out = await socialApi('labelsync', { method: 'POST', body: {} });
+      msg.textContent = `✓ ${t('تم تفعيل المزامنة')}${out.made?.length ? ` · ${t('أُنشئت التسميات: {l}', { l: out.made.join('، ') })}` : ''}`;
+      audit('settings', 'settings', null, 'تفعيل مزامنة مراحل العملاء مع ميتا');
+    } catch (err) { msg.textContent = `✗ ${/not found|unknown/i.test(err.message) ? t('يلزم تحديث خادم Cloudflare أولًا') : err.message}`; }
     btn.disabled = false;
   };
   // الاستيراد على دفعات (كل دفعة حتى 10 محادثات تُجلب بالتوازي)، وماسنجر وإنستجرام يعملان في الوقت نفسه. يمكن إيقافه واستئنافه بأمان
