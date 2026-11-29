@@ -1034,7 +1034,7 @@ window.noteAppliesTo = function (note, govCode) {
 const C = (name, dial, group, aliases = []) => ({ name, dial, group, aliases });
 window.COUNTRIES = [
   // الدول العربية
-  C('السعودية','966','الدول العربية',['saudi arabia','ksa','المملكة العربية السعودية']),C('الإمارات','971','الدول العربية',['uae','united arab emirates','الامارات']),C('الكويت','965','الدول العربية',['kuwait']),C('قطر','974','الدول العربية',['qatar']),C('البحرين','973','الدول العربية',['bahrain']),C('عُمان','968','الدول العربية',['oman','عمان']),C('اليمن','967','الدول العربية',['yemen']),C('العراق','964','الدول العربية',['iraq']),C('الأردن','962','الدول العربية',['jordan','الاردن']),C('سوريا','963','الدول العربية',['syria']),C('لبنان','961','الدول العربية',['lebanon']),C('فلسطين','970','الدول العربية',['palestine']),C('السودان','249','الدول العربية',['sudan']),C('ليبيا','218','الدول العربية',['libya']),C('تونس','216','الدول العربية',['tunisia']),C('الجزائر','213','الدول العربية',['algeria']),C('المغرب','212','الدول العربية',['morocco']),C('موريتانيا','222','الدول العربية',['mauritania']),C('الصومال','252','الدول العربية',['somalia']),C('جيبوتي','253','الدول العربية',['djibouti']),C('جزر القمر','269','الدول العربية',['comoros']),
+  C('السعودية','966','الدول العربية',['saudi arabia','ksa','المملكة العربية السعودية']),C('الإمارات','971','الدول العربية',['uae','united arab emirates','الامارات']),C('الكويت','965','الدول العربية',['kuwait']),C('قطر','974','الدول العربية',['qatar']),C('البحرين','973','الدول العربية',['bahrain']),C('عُمان','968','الدول العربية',['oman','عمان']),C('اليمن','967','الدول العربية',['yemen']),C('العراق','964','الدول العربية',['iraq']),C('الأردن','962','الدول العربية',['jordan','الاردن']),C('سوريا','963','الدول العربية',['syria']),C('لبنان','961','الدول العربية',['lebanon']),C('فلسطين','970','الدول العربية',['palestine']),C('السودان','249','الدول العربية',['sudan']),C('ليبيا','218','الدول العربية',['libya']),C('تونس','216','الدول العربية',['tunisia']),C('الجزائر','213','الدول العربية',['algeria']),C('المغرب','212','الدول العربية',['morocco']),C('موريتانيا','222','الدول العربية',['mauritania']),C('الصومال','252','الدول العربية',['somalia']),C('أرض الصومال','252','الدول العربية',['somaliland','صوماليلاند']),C('جيبوتي','253','الدول العربية',['djibouti']),C('جزر القمر','269','الدول العربية',['comoros']),
   // أفريقيا
   C('جنوب أفريقيا','27','أفريقيا',['south africa']),C('نيجيريا','234','أفريقيا',['nigeria']),C('إثيوبيا','251','أفريقيا',['ethiopia','اثيوبيا']),C('كينيا','254','أفريقيا',['kenya']),C('تنزانيا','255','أفريقيا',['tanzania']),C('أوغندا','256','أفريقيا',['uganda','اوغندا']),C('غانا','233','أفريقيا',['ghana']),C('السنغال','221','أفريقيا',['senegal']),C('ساحل العاج','225','أفريقيا',['ivory coast',"cote d'ivoire"]),C('الكاميرون','237','أفريقيا',['cameroon']),C('أنجولا','244','أفريقيا',['angola','انجولا']),C('موزمبيق','258','أفريقيا',['mozambique']),C('زامبيا','260','أفريقيا',['zambia']),C('زيمبابوي','263','أفريقيا',['zimbabwe']),C('ناميبيا','264','أفريقيا',['namibia']),C('بوتسوانا','267','أفريقيا',['botswana']),C('مالي','223','أفريقيا',['mali']),C('النيجر','227','أفريقيا',['niger']),C('تشاد','235','أفريقيا',['chad']),C('رواندا','250','أفريقيا',['rwanda']),C('بوروندي','257','أفريقيا',['burundi']),C('الكونغو الديمقراطية','243','أفريقيا',['dr congo','drc']),C('الكونغو','242','أفريقيا',['congo']),C('الجابون','241','أفريقيا',['gabon']),C('غينيا','224','أفريقيا',['guinea']),C('غينيا بيساو','245','أفريقيا',['guinea-bissau']),C('غينيا الاستوائية','240','أفريقيا',['equatorial guinea']),C('بنين','229','أفريقيا',['benin']),C('توجو','228','أفريقيا',['togo']),C('بوركينا فاسو','226','أفريقيا',['burkina faso']),C('سيراليون','232','أفريقيا',['sierra leone']),C('ليبيريا','231','أفريقيا',['liberia']),C('جامبيا','220','أفريقيا',['gambia']),C('الرأس الأخضر','238','أفريقيا',['cape verde']),C('ساو تومي وبرينسيبي','239','أفريقيا',['sao tome']),C('جمهورية أفريقيا الوسطى','236','أفريقيا',['central african republic']),C('جنوب السودان','211','أفريقيا',['south sudan']),C('إريتريا','291','أفريقيا',['eritrea']),C('مدغشقر','261','أفريقيا',['madagascar']),C('موريشيوس','230','أفريقيا',['mauritius']),C('سيشل','248','أفريقيا',['seychelles']),C('مالاوي','265','أفريقيا',['malawi']),C('ليسوتو','266','أفريقيا',['lesotho']),C('إسواتيني','268','أفريقيا',['eswatini','swaziland']),
   // آسيا
@@ -2357,6 +2357,8 @@ function userCan(u, p) {
   return !!roleById(u.role)?.perms.includes(p);
 }
 const can = p => userCan(ME, p);
+// مدير المبيعات: بدوره القديم، أو رجل بيع احتفظ بصلاحيات مدير المبيعات (د. محمد عيسى)
+const isSalesManager = (u = ME) => !!u && (u.role === 'manager' || !!u.salesManager);
 // لا يمنح المستخدم صلاحية لا يملكها، وصلاحيات الحسابات تمنحها الإدارة وحدها
 const canGrant = p => OWNER_GRANTS.includes(p) ? ME?.role === 'owner' : can(p);
 const effectivePerms = u => ALL_PERMS.filter(p => userCan(u, p));
@@ -2525,7 +2527,8 @@ const NOTICE_KINDS = { follow: 'حوّل إليك العميل {name} للمتا
   inst_note: 'كتب متابعة على قسط العميل {name}',
   inst_soon: 'تذكير: العميل {name} عليه قسط بعد أقل من أسبوع، يرجى المتابعة', inst_today: 'قسط العميل {name} مستحق اليوم', inst_late: 'قسط العميل {name} متأخر عن موعده',
   conv_req: 'طلب تحويل طلبية العميل {name} من نقدي إلى تقسيط', conv_ok: 'وافق على تحويل طلبية العميل {name} إلى تقسيط', conv_no: 'رفض تحويل طلبية العميل {name} إلى تقسيط',
-  credit_set: 'غيّر الحالة الائتمانية للعميل {name}', ord_return: 'سجّل مرتجع على طلبية العميل {name}' };
+  credit_set: 'غيّر الحالة الائتمانية للعميل {name}', ord_return: 'سجّل مرتجع على طلبية العميل {name}',
+  referral: 'أحال العميل {name} إلى الوكيل وحوّله للإدارة' };
 // conv: تحويل محادثة من رسائل السوشيال (رقمها واسم صاحبها) بدل عميل مسجل
 function addNotice(to, kind, customerIds, text, conv, extra) {
   if (!to || to === ME?.id) return;
@@ -2793,10 +2796,25 @@ const custGov = c => c.market === 'egypt' ? regionByCode(c.govCode)?.gov || '' :
 // الوكيل يتبعه عملاء دولته تلقائيًا. الموزع لا يتبعه إلا من اختير له عند الإدخال أو التعديل، ومنطقته للعلم فقط
 const covers = (d, c) => d.active !== false && isAgent(d) && c.market === 'intl' && (d.countries || []).includes(c.country);
 // الوكلاء أو الموزعون المسؤولون عن منطقة العميل
-const territoryPartners = c => DB.distributors.filter(d => covers(d, c));
+const territoryPartners = c => DB.distributors.filter(d => covers(d, c) && agentVisible(d));
 const territoryCustomers = d => liveCustomers().filter(c => covers(d, c));
 // عملاء الوكيل أو الموزع: من في منطقته، ومن جاء عن طريقه
 const partnerCustomers = d => { const ids = new Set(); return [...territoryCustomers(d), ...viaCustomers(d.id)].filter(c => !ids.has(c.id) && ids.add(c.id)); };
+// ------- من يرى الوكلاء -------
+// تراهم الإدارة والحسابات والتسويق كلهم. ولا يراهم رجال البيع نهائيًا، إلا من حددت له الإدارة دولًا بعينها (agentCountries)
+// فيرى وكلاء هذه الدول ومن أضافه بنفسه. ومن يحيل عملاء السوشيال إلى الوكلاء (agentReferrer) يختار من قائمة الإحالة فقط
+const AGENT_ALL_ROLES = ['owner', 'manager', 'accounts', 'marketing', 'viewer'];
+const agentAccess = (u = ME) => !u ? 'none' : Array.isArray(u.agentCountries) ? 'some' : AGENT_ALL_ROLES.includes(u.role) ? 'all' : 'none';
+function agentVisible(d, u = ME) {
+  if (!isAgent(d)) return true;
+  const a = agentAccess(u);
+  return a === 'all' || (a === 'some' && (d.createdBy === u.id || (d.countries || []).some(x => u.agentCountries.includes(x))));
+}
+const referralAgents = () => DB.distributors.filter(d => isAgent(d) && d.active !== false && d.referral);
+const canReferAgents = () => !!ME?.agentReferrer && referralAgents().length > 0;
+// عملاء الإحالة يسجَّلون باسم الإدارة، ويتابعهم أ. علي والإدارة، ولا يرى المُحيل إلا عددهم
+const referralOwnerId = () => DB.settings.referralOwnerId && userById(DB.settings.referralOwnerId)?.active ? DB.settings.referralOwnerId : (DB.users.find(u => u.active && u.role === 'owner')?.id || '');
+const myReferrals = () => DB.customers.filter(c => c.referral?.by === ME?.id);
 // القطاعات اختصارات لاختيار محافظات الموزع دفعة واحدة. الأسماء مختصرة وتُطابَق مع أسماء المحافظات في النظام
 const SECTOR_SHORT = {
   'الوجه القبلي': ['الفيوم', 'بني سويف', 'المنيا', 'أسيوط', 'سوهاج', 'قنا', 'الأقصر', 'أسوان', 'الوادي الجديد'],
@@ -3040,9 +3058,22 @@ const orderValue = o => o.total * fx(o);
 // المحصّل: النقدي كله، أو المقدم + المسدد من كل قسط (الكلي والجزئي)
 const instPaidAmount = i => (i.payments || []).length ? i.payments.reduce((s, p) => s + (+p.amount || 0), 0) : (i.paid ? +i.amount || 0 : 0);
 const orderCollected = o => o.payType === 'cash' ? o.total : (+o.deposit || 0) + (o.installments || []).reduce((s, i) => s + instPaidAmount(i), 0);
+// رؤية المبيعات داخل الفرق: عضو الفريق يرى مبيعاته هو فقط، فلا يرى مبيعات زملائه ولا مبيعات المسؤول ولا ما حوّله المسؤول لغيره.
+// ومسؤول الفريق يرى مبيعات فريقه، إلا إذا أخفتها الإدارة عنه (leaderSales: false) فيرى عملاء فريقه ومبيعاته هو فقط.
+// الإدارة والحسابات ومن خارج الفرق كما كانوا
+function orderSeen(o, u = ME) {
+  if (!u || u.role === 'owner') return !!u;
+  const tm = teamOfUser(u.id);
+  if (!tm) return true;
+  if (tm.leaderId !== u.id || tm.leaderSales === false) return creditedTo(o, u.id);
+  const ids = teamUserIds(tm);
+  return orderReps(o).some(id => ids.includes(id)) || ids.includes(custById(o.customerId)?.ownerId);
+}
+// إخفاء بيانات الشراء (الدفع والمقدم وتاريخ السداد) عن مسؤول الفريق الذي لا يرى مبيعات فريقه، لعملاء غيره
+const salesHiddenFor = c => { const tm = ME && ledTeam(); return !!tm && tm.leaderSales === false && c.ownerId !== ME.id; };
 const visibleOrders = () => {
   const ids = new Set(visibleCustomers().map(c => c.id));
-  return DB.orders.filter(o => can('orders.view_all') ? ids.has(o.customerId) : (creditedTo(o, ME.id) || ids.has(o.customerId)));
+  return DB.orders.filter(o => orderSeen(o) && (can('orders.view_all') ? ids.has(o.customerId) : (creditedTo(o, ME.id) || ids.has(o.customerId))));
 };
 const countsAsSale = o => o.status === 'active' || o.status === 'delivered';
 function createOrder(data) {
@@ -3503,8 +3534,6 @@ async function makeUsers(db) {
     u('مدير المبيعات', 'sales.manager', 'user@example.com', 'manager'),
     u('أحمد سمير (تجريبي)', 'ahmed', 'rep1@example.com', 'rep'),
     u('محمد عادل (تجريبي)', 'mohamed', 'rep2@example.com', 'rep'),
-    u('سارة حسن (تجريبي)', 'sara', 'rep3@example.com', 'rep'),
-    u('كريم فتحي (تجريبي)', 'karim', 'rep4@example.com', 'rep'),
     u('نور خالد (تجريبي)', 'nour', 'assistant@example.com', 'rep'),
     u('مينا رأفت (تجريبي)', 'mina', 'support@example.com', 'rep'),
   );
@@ -3537,7 +3566,79 @@ function migrateDB(db) {
   const v14 = migrateV14(db);
   const v15 = migrateV15(db);
   const v16 = migrateV16(db);
-  return v2 || v3 || v4 || v5 || v6 || v7 || v8 || v9 || v10 || v11 || v12 || v13 || v14 || v15 || v16;
+  const v17 = migrateV17(db);
+  return v2 || v3 || v4 || v5 || v6 || v7 || v8 || v9 || v10 || v11 || v12 || v13 || v14 || v15 || v16 || v17;
+}
+// الإصدار 17 (بطلب الإدارة):
+// 1) حذف رجلي البيع التجريبيين (كريم فتحي وسارة حسن) نهائيًا مع عملائهما ومتابعاتهم وطلباتهم وكل ما يتعلق بهم، بعد نسخة احتياطية في هذا المتصفح
+// 2) د. محمد عيسى يصبح "رجل بيع" بنفس صلاحياته السابقة كاملة (تُحفظ استثناءات على حسابه)، ويبقى مدير المبيعات في التقارير والبريد
+// 3) فريق د. حجازي ود. جمعة: المسؤول يرى عملاء فريقه دون مبيعاتهم، ود. حجازي لا يرى عملاء المسؤول
+// 4) الوكلاء: د. عيسى يرى وكلاء دول بعينها فقط، ود. جمعة يحيل عملاء السوشيال إلى قائمة وكلاء محددة
+const DEMO_REPS_GONE = ['karim', 'sara'];
+const EISSA_AGENT_COUNTRIES = ['جنوب أفريقيا', 'ليبيا', 'موريتانيا', 'أرض الصومال', 'الصومال', 'المملكة المتحدة', 'كينيا'];
+const REFERRAL_AGENT_COUNTRIES = ['الجزائر', 'تونس', 'الأردن', 'المغرب', 'السعودية', 'قطر', 'اليمن', 'سوريا', 'تركيا', 'فرنسا', 'الولايات المتحدة', 'أستراليا'];
+function migrateV17(db) {
+  if ((db.version || 1) >= 17) return false;
+  db.version = 17;
+  const byName = (username, name) => db.users.find(u => u.username === username && (!name || personKey(u.name).includes(personKey(name)))) || (name ? db.users.find(u => personKey(u.name).includes(personKey(name))) : null);
+  // 1) رجال البيع التجريبيون: بالاسم المعروف وعلامة (تجريبي)
+  const gone = db.users.filter(u => u.role !== 'owner' && /تجريبي/.test(u.name || '') && (DEMO_REPS_GONE.includes(u.username) || /كريم فتحي|سارة حسن/.test(u.name)));
+  if (gone.length) {
+    try { localStorage.setItem(SNAPSHOT_KEY, JSON.stringify({ at: nowStamp(), reason: 'قبل حذف رجال البيع التجريبيين', data: db })); } catch {}
+    const ids = new Set(gone.map(u => u.id));
+    const custs = new Set((db.customers || []).filter(c => ids.has(c.ownerId)).map(c => c.id));
+    const ords = new Set((db.orders || []).filter(o => custs.has(o.customerId) || (ids.has(o.repId) && !(o.shareIds || []).some(x => !ids.has(x)))).map(o => o.id));
+    const tks = new Set((db.tickets || []).filter(x => custs.has(x.customerId)).map(x => x.id));
+    db.customers = db.customers.filter(c => !custs.has(c.id));
+    db.followups = (db.followups || []).filter(f => !custs.has(f.customerId) && !ids.has(f.userId));
+    db.orders = db.orders.filter(o => !ords.has(o.id));
+    db.afterSales = (db.afterSales || []).filter(a => !custs.has(a.customerId) && !ids.has(a.userId));
+    db.tickets = (db.tickets || []).filter(x => !tks.has(x.id));
+    db.notices = (db.notices || []).filter(n => !ids.has(n.to) && !ids.has(n.from) && !(n.customerIds || []).some(id => custs.has(id)));
+    db.sessions = (db.sessions || []).filter(s => !ids.has(s.userId));
+    db.audit = (db.audit || []).filter(a => !ids.has(a.userId) && !custs.has(a.entityId) && !ords.has(a.entityId) && !tks.has(a.entityId) && !ids.has(a.entityId));
+    // ما بقي من عملاء أو طلبات لغيرهم يُزال منه أي ذكر لهما
+    db.customers.forEach(c => {
+      if (c.assistantIds) c.assistantIds = c.assistantIds.filter(x => !ids.has(x));
+      if (c.shares) c.shares = c.shares.filter(s => !ids.has(s.userId) && !ids.has(s.by));
+    });
+    db.orders.forEach(o => { if (o.shareIds) o.shareIds = o.shareIds.filter(x => !ids.has(x)); });
+    db.users.forEach(u => { if (u.assists) u.assists = u.assists.filter(x => !ids.has(x)); });
+    (db.teams || []).forEach(tm => { tm.members = (tm.members || []).filter(m => !ids.has(m.userId)); });
+    db.teams = (db.teams || []).filter(tm => !ids.has(tm.leaderId));
+    (db.grants || []).forEach(g => { if (ids.has(g.userId)) g.active = false; });
+    db.users = db.users.filter(u => !ids.has(u.id));
+    db.audit.unshift({ id: uid(), at: nowStamp(), userId: null, action: 'cleanup', entity: 'db', entityId: null, key: 'حذف رجال البيع التجريبيين نهائيًا: {u} ({n} عميل، {o} طلب)', params: { u: gone.map(u => u.name).join('، '), n: custs.size, o: ords.size }, label: `حذف رجال البيع التجريبيين نهائيًا: ${gone.map(u => u.name).join('، ')} (${custs.size} عميل، ${ords.size} طلب)`, changes: [] });
+  }
+  // 2) د. محمد عيسى: رجل بيع بنفس صلاحيات مدير المبيعات
+  const eissa = db.users.find(u => u.role === 'manager' && (u.username === 'sales.manager' || personKey(u.name).includes(personKey('محمد عيسى'))));
+  if (eissa) {
+    const mgr = db.roles.find(r => r.id === 'manager');
+    const perms = mgr?.perms || MANAGER_PERMS();
+    const ov = { ...(eissa.overrides || {}) };
+    perms.forEach(p => { if (!(p in ov)) ov[p] = true; });
+    eissa.overrides = ov;
+    eissa.role = 'rep';
+    eissa.salesManager = true;
+    eissa.agentCountries = [...EISSA_AGENT_COUNTRIES];
+  }
+  // 3) الفريقان
+  const team = leader => leader && (db.teams || []).find(tm => tm.leaderId === leader.id);
+  const tE = team(eissa);
+  if (tE) tE.leaderSales = true;
+  const gomaa = byName('mohamed', 'محمود جمعة');
+  const tG = team(gomaa);
+  if (tG) {
+    tG.leaderSales = false;
+    const hegazy = byName('ahmed', 'محمد حجازي');
+    (tG.members || []).forEach(m => { if (!hegazy || m.userId === hegazy.id) m.seeLeader = false; });
+  }
+  // 4) الإحالة إلى الوكلاء
+  if (gomaa) gomaa.agentReferrer = true;
+  (db.distributors || []).forEach(d => {
+    if (isAgent(d) && d.active !== false && (d.countries || []).some(x => REFERRAL_AGENT_COUNTRIES.includes(x)) && !(d.countries || []).some(x => EISSA_AGENT_COUNTRIES.includes(x))) d.referral = true;
+  });
+  return true;
 }
 // الإصدار 16: اسم موديل أجهزة الخارج حتى 3500 PPM أصبح XX2 بدل X2 (في الأجهزة وأي طلب أو عميل سُجّل بها)
 function migrateV16(db) {
@@ -4559,7 +4660,7 @@ function viewCustomers(root, market) {
     <select class="inp" id="rating" aria-label="${t('التقييم')}">${optsT(RATINGS, st.rating, t('جميع التقييمات'))}</select>
     <select class="inp" id="crop" aria-label="${t('المحصول')}">${cropOptions(usedCrops, st.crop, t('جميع المحاصيل'))}</select>
     <select class="inp" id="ctg" aria-label="${t('تصنيف العميل')}">${optsT(DB.lists.customerCategory || CUSTOMER_CATEGORIES, st.ctg, t('جميع التصنيفات'))}</select>
-    ${can('customers.view_all') ? `<select class="inp" id="rep" aria-label="${t('رجل البيع')}">${repOptions(st.rep)}</select>` : ''}
+    ${can('customers.view_all') || ledTeam() ? `<select class="inp" id="rep" aria-label="${t('رجل البيع')}">${repOptions(st.rep)}</select>` : ''}
     <select class="inp" id="pay" aria-label="${t('حالة الشراء')}">${optsT([['cash', 'نقدًا'], ['installment', 'تقسيط'], ['deposit', 'مقدم'], ['none', 'لم يشترِ']], st.pay, t('جميع حالات الشراء'))}</select>
     <select class="inp" id="follow" aria-label="${t('المتابعة')}">${optsT([['today', 'متابعات اليوم'], ['late', 'متأخرة']], st.follow, t('جميع المتابعات'))}</select>
     ${dateRangeHtml(st, t('أُضيفوا من'))}
@@ -4594,7 +4695,7 @@ function viewCustomers(root, market) {
     const m = new Date().getMonth();
     const el = $('#tbl', root);
     if (!rows.length) { el.innerHTML = `<div class="card empty">${t('لا يوجد عملاء مطابقون.')} ${t(visibleCustomers().some(c => c.market === market) ? 'جرّب تغيير عوامل التصفية.' : 'ابدأ برفع ملف أو إضافة عميل جديد.')}</div>`; return; }
-    const manyOwners = can('customers.view_all') || (ME.assists || []).length;
+    const manyOwners = can('customers.view_all') || ledTeam() || (ME.assists || []).length;
     el.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead>
       <tr><th class="sticky-col" rowspan="2">${t('الاسم')}</th><th rowspan="2">${t('التصنيف')}</th><th rowspan="2">${t('رقم الهاتف 1')}</th><th rowspan="2">${t('رقم الهاتف 2')}</th><th rowspan="2">${t(market === 'egypt' ? 'العنوان' : 'الدولة / العنوان')}</th>${market === 'egypt' ? `<th rowspan="2">${t('الكود')}</th>` : ''}<th rowspan="2">${t('المساحة')}</th><th rowspan="2">${t('نوع الري')}</th><th rowspan="2">${t('نوع المحصول')}</th><th rowspan="2">${t('الملوحة')}</th><th rowspan="2">${t('مصدر المياه')}</th><th rowspan="2">${t('الجهاز المطلوب')}</th><th rowspan="2">${t('مصدر المعرفة')}</th><th rowspan="2">${t('التقييم')}</th><th rowspan="2">${t('المرحلة')}</th><th rowspan="2">${t('تاريخ الاتصال')}</th><th rowspan="2">${t('تاريخ المتابعة')}</th><th colspan="3" class="grp">${t('حالة الشراء')}</th>${fields.map(f => `<th rowspan="2">${esc(label(f))}</th>`).join('')}${manyOwners ? `<th rowspan="2">${t('رجل البيع')}</th>` : ''}</tr>
       <tr><th class="grp">${t('الدفع')}</th><th class="grp">${t('قيمة المقدم')}</th><th class="grp">${t('تاريخ السداد')}</th></tr></thead><tbody>
@@ -4605,7 +4706,7 @@ function viewCustomers(root, market) {
         <td class="wrap card-wide" data-label="${t('العنوان')}">${esc(custAddress(c))}</td>${market === 'egypt' ? `<td class="card-hide" data-label="${t('الكود')}"><span class="code-tag">${esc(c.subCode || c.govCode || '-')}</span></td>` : ''}
         <td class="card-hide" data-label="${t('المساحة')}">${c.area === '' ? '' : `${esc(c.area)} ${t('فدان')}`}</td><td class="card-hide" data-label="${t('نوع الري')}">${esc(tv(c.irrigation))}</td><td class="card-wide" data-label="${t('نوع المحصول')}">${esc(c.crops.map(tv).join(LANG === 'en' ? ', ' : '، '))} ${seasonBadges(c, m)}</td><td class="num card-hide" data-label="${t('الملوحة')}">${custWaters(c).filter(w => w.salinity).map(w => esc(w.salinity)).join('<br>')}</td><td class="card-hide" data-label="${t('مصدر المياه')}">${esc(custWaters(c).map(w => tv(w.source)).filter(Boolean).join(' + '))}</td><td class="card-wide" data-label="${t('الجهاز المطلوب')}">${devicesHtml(c)}</td><td class="card-hide" data-label="${t('مصدر المعرفة')}">${esc(tv(c.source))}${c.viaDistributorId ? `<div class="muted">${esc(distName(c.viaDistributorId))}</div>` : ''}</td>
         <td data-label="${t('التقييم')}">${ratingPill(c.rating)}</td><td data-label="${t('المرحلة')}">${stagePill(c)}</td><td class="card-hide" data-label="${t('تاريخ الاتصال')}">${fmtDate(c.contactDate)}</td><td data-label="${t('تاريخ المتابعة')}">${followPill(c.followupDate)}</td>
-        <td class="card-hide" data-label="${t('الدفع')}">${payPill(c)}</td><td class="card-hide" data-label="${t('قيمة المقدم')}">${c.deposit ? money(c.deposit) : ''}</td><td class="card-hide" data-label="${t('تاريخ السداد')}">${fmtDate(c.payDate)}</td>${fields.map(f => `<td class="card-hide" data-label="${esc(label(f))}">${esc(c.custom?.[f.id] ?? '')}</td>`).join('')}${manyOwners ? `<td data-label="${t('رجل البيع')}">${esc(userName(c.ownerId))}</td>` : ''}</tr>`;
+        ${salesHiddenFor(c) ? '<td class="card-hide"></td><td class="card-hide"></td><td class="card-hide"></td>' : `<td class="card-hide" data-label="${t('الدفع')}">${payPill(c)}</td><td class="card-hide" data-label="${t('قيمة المقدم')}">${c.deposit ? money(c.deposit) : ''}</td><td class="card-hide" data-label="${t('تاريخ السداد')}">${fmtDate(c.payDate)}</td>`}${fields.map(f => `<td class="card-hide" data-label="${esc(label(f))}">${esc(c.custom?.[f.id] ?? '')}</td>`).join('')}${manyOwners ? `<td data-label="${t('رجل البيع')}">${esc(userName(c.ownerId))}</td>` : ''}</tr>`;
       }).join('')}</tbody></table>
       <div class="pager"><button class="btn sm" id="prev" ${st.page <= 1 ? 'disabled' : ''}>${t('السابق')}</button><span>${t('صفحة {a} من {b}', { a: st.page, b: pages })} · ${t('العملاء: {n}', { n: list.length })}</span><button class="btn sm" id="next" ${st.page >= pages ? 'disabled' : ''}>${t('التالي')}</button></div></div>`;
     $$('tr.click', el).forEach(tr => tr.onclick = () => openCustomer(tr.dataset.id));
@@ -4649,7 +4750,7 @@ function viewPipeline(root) {
   const stages = stagesAll(st.domain);
   const custs = visibleCustomers().filter(c => (!st.rep || followedBy(c, st.rep)) && (!st.domain || c.domainId === st.domain));
   root.innerHTML = `<div class="page-head"><h1>${t('مسار العملاء')}</h1><div class="hint">${t('موقع كل عميل من أول اتصال حتى البيع وما بعده. اضغط على العميل لفتح ملفه')}</div></div>
-  <div class="filters">${can('customers.view_all') ? `<select class="inp" id="rep" aria-label="${t('رجل البيع')}">${repOptions(st.rep)}</select>` : ''}${activeDomains().length > 1 ? `<select class="inp" id="dom" aria-label="${t('المجال')}">${opts(activeDomains().map(d => [d.id, label(d)]), st.domain, t('جميع المجالات'))}</select>` : ''}</div>
+  <div class="filters">${can('customers.view_all') || ledTeam() ? `<select class="inp" id="rep" aria-label="${t('رجل البيع')}">${repOptions(st.rep)}</select>` : ''}${activeDomains().length > 1 ? `<select class="inp" id="dom" aria-label="${t('المجال')}">${opts(activeDomains().map(d => [d.id, label(d)]), st.domain, t('جميع المجالات'))}</select>` : ''}</div>
   <div class="board">${stages.map(s => {
     const list = custs.filter(c => c.stageId === s.id);
     return `<section class="board-col ${s.type} ${s.group}"><header><b>${esc(label(s))}</b><span class="n">${list.length}</span></header><div class="board-list">${list.slice(0, 30).map(c => `<button class="board-card" data-id="${c.id}"><b>${esc(c.name)}</b><span class="muted">${esc(custLocation(c))}</span><span>${ratingPill(c.rating)} ${followPill(c.followupDate)}</span></button>`).join('')}${list.length > 30 ? `<div class="muted" style="text-align:center">${t('و{n} آخرون', { n: list.length - 30 })}</div>` : ''}${list.length ? '' : `<div class="muted" style="text-align:center;padding:8px">—</div>`}</div></section>`;
@@ -4704,8 +4805,8 @@ function bindCategory(root, d) {
 // "وكيل" تعرض الوكلاء فقط، و"موزع" تعرض الموزعين فقط
 const viaOptions = (source, sel) => {
   const agent = source === 'وكيل';
-  const list = DB.distributors.filter(x => isAgent(x) === agent && (x.active !== false || x.id === sel)).map(x => [x.id, agent ? `${x.name}${(x.countries || []).length ? ` (${coverageLabel(x)})` : ''}` : `${x.name}${x.type && x.type !== 'موزع' ? ` (${tv(x.type)})` : ''}`]).sort((a, b) => a[1].localeCompare(b[1], 'ar'));
-  return `${opts(list, sel || '', t('اختر'))}<option value="__new">+ ${esc(t(agent ? 'إضافة وكيل جديد' : 'إضافة موزع جديد'))}</option>`;
+  const list = DB.distributors.filter(x => isAgent(x) === agent && agentVisible(x) && (x.active !== false || x.id === sel)).map(x => [x.id, agent ? `${x.name}${(x.countries || []).length ? ` (${coverageLabel(x)})` : ''}` : `${x.name}${x.type && x.type !== 'موزع' ? ` (${tv(x.type)})` : ''}`]).sort((a, b) => a[1].localeCompare(b[1], 'ar'));
+  return `${opts(list, sel || '', t('اختر'))}${agent && agentAccess() === 'none' ? '' : `<option value="__new">+ ${esc(t(agent ? 'إضافة وكيل جديد' : 'إضافة موزع جديد'))}</option>`}`;
 };
 // البريد الإلكتروني للعميل (اختياري): خانة أولى وثانية، لعملاء مصر والخارج
 const emailInputs = d => `<div class="field"><label>${t('البريد الإلكتروني 1')}</label><input class="inp" type="email" dir="ltr" data-f="email1" value="${esc(d.email1 || '')}" placeholder="name@example.com" autocomplete="off"></div>
@@ -4714,6 +4815,8 @@ const viaLabel = source => t(source === 'وكيل' ? 'اسم الوكيل' : 'ا
 const viaField = d => `<div class="field" id="viaWrap" ${isPartner(d.source) ? '' : 'hidden'}><label><span id="viaLab">${viaLabel(d.source)}</span> <span class="req">*</span></label><select class="inp" id="via">${viaOptions(d.source, d.viaDistributorId)}</select><input class="inp mt" id="viaNew" hidden placeholder="${t('اكتب الاسم الجديد')}"></div>`;
 function bindVia(root) {
   const src = $('[data-f="source"]', root), wrap = $('#viaWrap', root), sel = $('#via', root), nw = $('#viaNew', root);
+  // من لا يرى الوكلاء لا يظهر له "وكيل" مصدرًا للمعرفة (إلا إذا كان العميل مسجلًا به من قبل)
+  if (agentAccess() === 'none') $$('option', src).forEach(o => { if (o.value === 'وكيل' && !o.selected) o.remove(); });
   src.addEventListener('change', () => {
     wrap.hidden = !isPartner(src.value);
     if (isPartner(src.value)) { sel.innerHTML = viaOptions(src.value, ''); $('#viaLab', root).textContent = viaLabel(src.value); nw.hidden = true; }
@@ -5098,7 +5201,7 @@ function customerTimeline(c) {
   const ev = [];
   followupsOf(c.id).forEach(f => ev.push({ at: f.at, fid: f.id, ic: f.viaVoice ? '🎙' : '📞', title: `${t(f.phase === 'after' ? 'متابعة ما بعد البيع' : 'متابعة')} · ${tv(f.outcome || '')}`, text: f.text, user: f.userId, extra: f.nextDate ? t('المتابعة التالية: {d}', { d: fmtDate(f.nextDate) }) : '', stage: stageById(f.stageId) }));
   (c.stageHistory || []).forEach((h, i) => { if (i) ev.push({ at: h.at, ic: '➜', title: t('الانتقال إلى مرحلة: {s}', { s: label(stageById(h.stageId)) }), text: h.note, user: h.userId }); });
-  DB.orders.filter(o => o.customerId === c.id).forEach(o => ev.push({ at: o.createdAt, ic: '🧾', title: t('طلب {no}', { no: o.no }), text: `${money(o.total)} ${curLabel(o)} · ${t(PAY_TYPES[o.payType])} · ${t(ORDER_STATUS[o.status])}`, user: o.repId }));
+  DB.orders.filter(o => o.customerId === c.id && orderSeen(o)).forEach(o => ev.push({ at: o.createdAt, ic: '🧾', title: t('طلب {no}', { no: o.no }), text: `${money(o.total)} ${curLabel(o)} · ${t(PAY_TYPES[o.payType])} · ${t(ORDER_STATUS[o.status])}`, user: o.repId }));
   afterSalesOf(c.id).filter(a => a.status === 'done').forEach(a => ev.push({ at: a.doneAt, ic: '🤝', title: `${t('ما بعد البيع')} · ${tv(a.name)}`, text: a.feedback, user: a.doneBy, html: stars(a.satisfaction) }));
   DB.tickets.filter(tk => tk.customerId === c.id).forEach(tk => {
     ev.push({ at: tk.createdAt, ic: '🛠', title: t('طلب دعم فني {no}', { no: tk.no }), text: tk.desc, user: tk.createdBy });
@@ -5137,7 +5240,7 @@ function openCustomer(id, tab = 'journey') {
   back.onclick = close;
   const draw = () => {
     const season = customerSeason(c);
-    const orders = DB.orders.filter(o => o.customerId === c.id);
+    const orders = DB.orders.filter(o => o.customerId === c.id && orderSeen(o));
     const history = DB.audit.filter(a => a.entityId === c.id && a.changes?.length);
     const after = afterSalesOf(c.id);
     const tickets = c.market === 'egypt' && can('support.view') ? DB.tickets.filter(x => x.customerId === c.id) : [];
@@ -5181,7 +5284,7 @@ function openCustomer(id, tab = 'journey') {
       const assistants = DB.users.filter(u => (u.assists || []).includes(c.ownerId) && !(c.assistantIds || []).includes(u.id)).map(u => u.id);
       const shared = sharesOf(c).filter(s => sharedWith(c, s.userId)).map(s => `${esc(userName(s.userId))} <span class="muted">(${t('عيّنه {u} في {d}', { u: esc(userName(s.by)), d: fmtDate(s.at) })})</span>`).join('<br>');
       body.innerHTML = `<div class="card"><div class="kv">
-        ${c.buyerClass ? kv(t('تصنيف العميل المشتري'), buyerClassPill(c.buyerClass)) : ''}${kv(t('تصنيف العميل'), c.category ?`${categoryPill(c.category)}${c.partnerId ? ` <span class="muted">${t('مسجل في قائمة الموزعين')}</span>` : ''}` : '')}${kv(t('عن طريق الوكيل أو الموزع'), esc(distName(c.viaDistributorId)))}${c.market === 'intl' ? kv(t('وكيل الدولة'), esc(territoryPartners(c).map(d => d.name).join('، '))) : ''}
+        ${c.buyerClass ? kv(t('تصنيف العميل المشتري'), buyerClassPill(c.buyerClass)) : ''}${kv(t('تصنيف العميل'), c.category ?`${categoryPill(c.category)}${c.partnerId ? ` <span class="muted">${t('مسجل في قائمة الموزعين')}</span>` : ''}` : '')}${agentVisible(DB.distributors.find(x => x.id === c.viaDistributorId)) ? kv(t('عن طريق الوكيل أو الموزع'), esc(distName(c.viaDistributorId))) : ''}${c.market === 'intl' && agentAccess() !== 'none' ? kv(t('وكيل الدولة'), esc(territoryPartners(c).map(d => d.name).join('، '))) : ''}
         ${kv(t('رقم الهاتف 1'), phoneLink(c.phone1))}${kv(t('رقم الهاتف 2'), phoneLink(c.phone2))}${kv(t('أرقام إضافية'), [c.phone3, c.phone4].filter(Boolean).map(phoneLink).join('<br>'))}
         ${kv(t('البريد الإلكتروني'), [c.email1, c.email2].filter(Boolean).map(emailLink).join('<br>'))}
         ${c.social ? kv(t('جاء من السوشيال'), `${esc(t(SOCIAL_CHANNELS[c.social.channel] || 'ماسنجر'))}${c.social.adTitle ? ` · ${t('إعلان')}: <b>${esc(c.social.adTitle)}</b>` : ` · ${t('رسالة مباشرة')}`}${c.social.convId && canSocial() ? ` · <a href="#/social/${encodeURIComponent(c.social.convId)}">${t('فتح المحادثة')}</a>` : ''}${c.social.by ? `<div class="muted">${esc(t('حوّله {u} إلى رجل البيع {r} بتاريخ {d}', { u: userName(c.social.by), r: userName(c.social.toRep || c.ownerId), d: fmtDT(c.social.at) }))}</div>` : ''}`) : ''}
@@ -5193,7 +5296,7 @@ function openCustomer(id, tab = 'journey') {
         ${kv(t('الأجهزة المطلوبة'), devicesHtml(c))}
         ${kv(t('مصدر المعرفة'), esc(tv(c.source)))}
         ${kv(t('تقييم العميل'), ratingPill(c.rating))}${kv(t('تاريخ الاتصال'), fmtDate(c.contactDate))}
-        ${kv(t('تاريخ المتابعة'), followPill(c.followupDate))}${kv(t('حالة الشراء'), payPill(c))}
+        ${kv(t('تاريخ المتابعة'), followPill(c.followupDate))}${salesHiddenFor(c) ? '' : kv(t('حالة الشراء'), payPill(c))}
         ${kv(t('قيمة المقدم'), c.deposit ? money(c.deposit) : '')}${kv(t('تاريخ السداد'), fmtDate(c.payDate))}
         ${orders.length ? kv(t('الحالة الائتمانية'), `${creditPill(c)}${c.credit?.history?.length ? ` <span class="muted">${esc(c.credit.history.slice(-1)[0].reason)}</span>` : ''}`) : ''}
         ${kv(t('يتابعه أيضًا'), shared)}${assistants.length ? kv(t('الزملاء المساعدون'), esc(assistants.map(userName).join('، '))) : ''}
@@ -5545,10 +5648,13 @@ function exportWork(items, td) {
   ]);
 }
 
+const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000);
 function viewToday(root) {
   const td = today();
   const due = dueOn(td).sort(ratingSort), late = overdue().sort((a, b) => a.followupDate.localeCompare(b.followupDate));
   const inst = installmentAlerts(), posts = postponedDue();
+  // تذكير رجل البيع بالأقساط قبل موعدها بأسبوع (والموعد بعد التأجيل إن تغيّر): طلباته هو فقط
+  const instWeek = inst.filter(a => !a.late && !a.today && creditedTo(a.order, ME.id));
   const m = new Date().getMonth();
   const seasonList = visibleCustomers().filter(c => customerSeason(c, m).some(s => s.start));
   // الاختيار يخص المستخدم الحالي فقط، ويعود لأعماله عند تغيير الحساب
@@ -5560,8 +5666,9 @@ function viewToday(root) {
   const notes = myNotifications();
   const buyersDue = visibleCustomers().filter(c => c.asNextDate && c.asNextDate <= td);
   root.innerHTML = `
-  <div class="page-head"><h1>${t('مرحبًا، {name}', { name: esc(ME.name.split(' (')[0]) })}</h1><span class="spacer"></span>${canExport() && (late.length || due.length) ? `<button class="btn" id="expLate">⬇ ${t('تصدير المتأخرات ومتابعات اليوم')}</button>` : ''}${can('customers.create') ? `<button class="btn primary" id="add">+ ${t('عميل جديد')}</button>` : ''}<div class="hint">${fmtDate(td)} · ${monthName(m)}</div></div>
+  <div class="page-head"><h1>${t('مرحبًا، {name}', { name: esc(ME.name.split(' (')[0]) })}</h1><span class="spacer"></span>${canExport() && (late.length || due.length) ? `<button class="btn" id="expLate">⬇ ${t('تصدير المتأخرات ومتابعات اليوم')}</button>` : ''}${canReferAgents() ? `<button class="btn" id="refer">↗ ${t('إحالة عميل إلى وكيل')} <span class="pill p-blue">${myReferrals().length}</span></button>` : ''}${can('customers.create') ? `<button class="btn primary" id="add">+ ${t('عميل جديد')}</button>` : ''}<div class="hint">${fmtDate(td)} · ${monthName(m)}</div></div>
   ${notes.length ? `<a class="notice-bar" href="#/notifications">🔔 ${t('لديك تنبيهات جديدة على عملائك: {n}', { n: notes.length })}</a>` : ''}
+  ${instWeek.length ? `<a class="notice-bar" href="#/orders/installments">💳 ${t('تذكير: أقساط يحل موعدها خلال الأسبوع القادم: {n}. يرجى التواصل مع العملاء قبل الموعد', { n: instWeek.length })}</a>` : ''}
   ${buyersDue.length ? `<a class="notice-bar after" href="#/buyers">🤝 ${t('متابعات العملاء المشترين المستحقة: {n}', { n: buyersDue.length })}</a>` : ''}
   <div class="kpis">
     <button type="button" class="kpi link warn" data-jump="sec-due"><div class="l">${t('متابعات اليوم')}</div><div class="v">${due.length}</div></button>
@@ -5578,12 +5685,14 @@ function viewToday(root) {
   ${due.length ? `<div class="tbl-wrap" style="margin-bottom:14px"><table class="tbl">${callHead()}<tbody>${due.map(callRow).join('')}</tbody></table></div>` : `<div class="card empty" style="margin-bottom:14px">${t('لا توجد متابعات اليوم')}</div>`}
   ${workSection(work, td)}
   <div class="cols2">
-    <div class="card jump-target" id="sec-inst"><h3>${t('تنبيهات الأقساط')}</h3>${inst.length ? `<table class="tbl"><thead><tr><th>${t('العميل')}</th><th>${t('الاستحقاق')}</th><th>${t('المبلغ')}</th><th></th></tr></thead><tbody>${inst.slice(0, 8).map(a => `<tr><td>${esc(custById(a.order.customerId)?.name)}</td><td>${a.late ? `<span class="pill p-red">⚠ ${fmtDate(a.inst.due)}</span>` : a.today ? `<span class="pill p-orange">${t('اليوم')}</span>` : fmtDate(a.inst.due)}</td><td>${money(a.inst.amount)} ${curLabel(a.order)}</td><td><button class="btn sm" data-ord="${a.order.id}">${t('فتح')}</button></td></tr>`).join('')}</tbody></table>${inst.length > 8 ? `<div class="pager"><a href="#/orders/installments">${t('جميع الأقساط')}</a></div>` : ''}` : `<div class="empty">${t('لا توجد أقساط قريبة')}</div>`}</div>
+    <div class="card jump-target" id="sec-inst"><h3>${t('تنبيهات الأقساط')}</h3>${inst.length ? `<table class="tbl"><thead><tr><th>${t('العميل')}</th><th>${t('الاستحقاق')}</th><th>${t('المبلغ')}</th><th></th></tr></thead><tbody>${inst.slice(0, 8).map(a => `<tr><td>${esc(custById(a.order.customerId)?.name)}</td><td>${a.late ? `<span class="pill p-red">⚠ ${fmtDate(a.inst.due)}</span>` : a.today ? `<span class="pill p-orange">${t('اليوم')}</span>` : `${fmtDate(a.inst.due)} <span class="pill p-blue">${t('بعد {n} أيام', { n: daysBetween(td, a.inst.due) })}</span>`}${(a.inst.postpones || []).length ? ` <span class="muted">(${t('بعد التأجيل')})</span>` : ''}</td><td>${money(a.inst.amount)} ${curLabel(a.order)}</td><td><button class="btn sm" data-ord="${a.order.id}">${t('فتح')}</button></td></tr>`).join('')}</tbody></table>${inst.length > 8 ? `<div class="pager"><a href="#/orders/installments">${t('جميع الأقساط')}</a></div>` : ''}` : `<div class="empty">${t('لا توجد أقساط قريبة')}</div>`}</div>
     <div class="card"><h3>${t('بداية موسم {m}', { m: monthName(m) })}</h3>${seasonList.length ? hbars(topSeason(m).slice(0, 8), { fmt: v => `${v}`, h1: t('المحصول'), h2: t('العملاء') }) + `<div class="mt"><a class="btn sm" href="#/season">${t('عرض العملاء')}</a></div>` : `<div class="empty">${t('لا يوجد عملاء تبدأ مواسمهم هذا الشهر')}</div>`}</div>
   </div>
   ${posts.length ? `<div class="card"><h3>${t('طلبات مؤجلة حان موعدها ({n})', { n: posts.length })}</h3><div class="chips">${posts.map(o => `<button class="chip" data-ord="${o.id}">${o.no} · ${esc(custById(o.customerId)?.name)}</button>`).join('')}</div></div>` : ''}`;
   const add = $('#add', root);
   if (add) add.onclick = () => openWizard();
+  const refer = $('#refer', root);
+  if (refer) refer.onclick = () => openReferral(null);
   const exl = $('#expLate', root);
   if (exl) exl.onclick = () => exportSheet(t('المتأخرات ومتابعات اليوم'), [[t('الحالة'), t('كود العميل'), t('الاسم'), t('الهاتف'), t('الموقع'), t('المحصول'), t('التقييم'), t('المرحلة'), t('تاريخ المتابعة'), t('رجل البيع'), t('آخر متابعة')], ...[...late.map(c => [t('متأخرة'), c]), ...due.map(c => [t('اليوم'), c])].map(([s, c]) => [s, c.code, c.name, showPhone(c.phone1), custLocation(c), c.crops.map(tv).join('، '), tv(c.rating), label(stageById(c.stageId)), fmtDate(c.followupDate), userName(c.ownerId), followupsOf(c.id)[0]?.text || ''])]);
   const exw = $('#expWork', root);
@@ -7660,10 +7769,17 @@ function findOrCreateDistributor(name, type) {
   if (!n) return '';
   let d = DB.distributors.find(x => normHeader(x.name) === normHeader(n));
   if (!d) {
-    d = { id: uid(), name: n, type: DB.lists.distributorType.includes(type) ? type : (type || ''), govCode: '', phone: '', notes: '', active: true, createdAt: nowStamp() };
+    d = { id: uid(), name: n, type: DB.lists.distributorType.includes(type) ? type : (type || ''), govCode: '', phone: '', notes: '', active: true, createdAt: nowStamp(), createdBy: ME?.id || '' };
     DB.distributors.push(d);
   }
   return d.id;
+}
+// الوكيل الذي يضيفه من يرى وكلاء دول بعينها ينضم إلى قائمته هو ودوله
+function claimAgent(d) {
+  if (!isAgent(d) || agentAccess() !== 'some') return;
+  d.createdBy = d.createdBy || ME.id;
+  const add = (d.countries || []).filter(x => !ME.agentCountries.includes(x));
+  if (add.length) ME.agentCountries = [...ME.agentCountries, ...add];
 }
 function applyBuyer(c, ex, it) {
   const date = parseDateCell(ex.purchaseDate) || c.purchaseDate || today();
@@ -7740,7 +7856,8 @@ const agentState = { q: '', type: '', from: '', to: '' };
 // مبيعات الوكيل: الطلبات المسجلة باسمه، وطلبات عملاء دولته التي لم يُختر لها وكيل آخر
 function distributorStats(d, st = {}) {
   const ids = isAgent(d) ? new Set(territoryCustomers(d).map(c => c.id)) : null;
-  const list = DB.orders.filter(o => countsAsSale(o) && inDateRange(o.date, st) && (o.distributorId === d.id || (ids && ids.has(o.customerId) && !isAgent(DB.distributors.find(x => x.id === o.distributorId)))));
+  const seenBy = o => agentAccess() === 'all' || (c => !!c && customerVisible(c))(custById(o.customerId));
+  const list = DB.orders.filter(o => countsAsSale(o) && seenBy(o) && inDateRange(o.date, st) && (o.distributorId === d.id || (ids && ids.has(o.customerId) && !isAgent(DB.distributors.find(x => x.id === o.distributorId)))));
   return { orders: list, count: list.length, units: list.reduce((s, o) => s + o.items.reduce((a, i) => a + i.qty, 0), 0), value: list.reduce((s, o) => s + orderValue(o), 0), last: list.map(o => o.date).sort().pop() || '' };
 }
 const distTypePill = type => `<span class="pill ${type === 'شركة' || type === 'وكيل' ? 'p-blue' : type === 'موزع' ? 'p-orange' : type === 'مزارع' ? 'p-plant' : type === 'مهندس زراعي' ? 'p-after' : 'p-gray'}">${esc(tv(type) || '—')}</span>`;
@@ -7749,13 +7866,13 @@ const viewAgents = root => viewPartners(root, true);
 // صفحة الوكلاء (حسب الدولة) وصفحة الموزعين (حسب المحافظة أو القطاع) بنفس الشكل
 function viewPartners(root, agents) {
   const st = agents ? agentState : distState, q = st.q.trim().toLowerCase();
-  const rows = DB.distributors.filter(d => isAgent(d) === agents && (!st.type || d.type === st.type) && (!q || d.name.toLowerCase().includes(q) || coverageLabel(d).toLowerCase().includes(q) || normPhone(d.phone).includes(normPhone(q) || '@')))
+  const rows = DB.distributors.filter(d => isAgent(d) === agents && agentVisible(d) && (!st.type || d.type === st.type) && (!q || d.name.toLowerCase().includes(q) || coverageLabel(d).toLowerCase().includes(q) || normPhone(d.phone).includes(normPhone(q) || '@')))
     .map(d => ({ d, s: distributorStats(d, st), n: partnerCustomers(d).length })).sort((a, b) => (b.d.active !== false) - (a.d.active !== false) || b.s.value - a.s.value || a.d.name.localeCompare(b.d.name, 'ar'));
   const totals = rows.reduce((a, r) => ({ units: a.units + r.s.units, value: a.value + r.s.value }), { units: 0, value: 0 });
   const manage = can('distributors.manage');
   const title = t(agents ? 'الوكلاء' : 'الموزعون');
   // دول بها عملاء وليس لها وكيل نشط
-  const uncovered = agents ? Object.entries(liveCustomers().filter(c => c.market === 'intl' && c.country && !territoryPartners(c).some(isAgent)).reduce((m, c) => { m[c.country] = (m[c.country] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]) : [];
+  const uncovered = agents && agentAccess() === 'all' ? Object.entries(liveCustomers().filter(c => c.market === 'intl' && c.country && !DB.distributors.some(d => covers(d, c))).reduce((m, c) => { m[c.country] = (m[c.country] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]) : [];
   root.innerHTML = `<div class="page-head"><h1>${title}</h1><span class="spacer"></span>${manage && !agents ? `<button class="btn" id="imp">⬆ ${t('رفع ملف إكسيل')}</button>` : ''}${canExport() ? `<button class="btn" id="exp">⬇ ${t('تصدير')}</button>` : ''}${manage ? `<button class="btn primary" id="add">+ ${t(agents ? 'وكيل جديد' : 'موزع جديد')}</button>` : ''}<div class="hint">${t(agents ? 'لكل وكيل دولة أو أكثر، وعملاء هذه الدول يتبعونه تلقائيًا. يمكن تغيير الوكيل أو إضافة وكيل آخر لنفس الدولة من زر التعديل' : 'لكل موزع منطقة عمل داخل مصر للعلم، ولا يتبعه إلا العملاء الذين اختير لهم عند الإدخال أو التعديل')}</div></div>
   <div class="kpis"><div class="kpi"><div class="l">${title}</div><div class="v">${rows.filter(r => r.d.active !== false).length}</div></div><div class="kpi"><div class="l">${t('الأجهزة المباعة عن طريقهم')}</div><div class="v">${totals.units}</div></div><div class="kpi"><div class="l">${t('قيمة المبيعات')}</div><div class="v">${money(totals.value)} <small>${t('ج.م')}</small></div></div></div>
   ${uncovered.length ? `<div class="card"><b>${t('دول بها عملاء دون وكيل')}</b><div class="chips mt">${uncovered.map(([c, n]) => `<span class="pill p-gray">${esc(countryLabel(c))}: ${n}</span>`).join('')}</div></div>` : ''}
@@ -7794,6 +7911,7 @@ function openDistributorForm(id, onDone, presetType = '') {
   const d = id ? DB.distributors.find(x => x.id === id) : null;
   const type0 = d?.type || presetType || DB.lists.distributorType.find(x => x !== 'وكيل') || DB.lists.distributorType[0];
   const countries = new Set(d?.countries || []), govs = new Set(d?.govs || []);
+  let referral = !!d?.referral;
   const types = DB.lists.distributorType.includes(type0) ? DB.lists.distributorType : [...DB.lists.distributorType, type0];
   const m = openModal({
     title: t(d ? (isAgent(d) ? 'تعديل الوكيل' : 'تعديل الموزع') : (presetType === 'وكيل' ? 'وكيل جديد' : 'موزع جديد')), wide: true,
@@ -7811,7 +7929,10 @@ function openDistributorForm(id, onDone, presetType = '') {
       const list = [...COUNTRIES].filter(c => c.name !== 'مصر').sort((a, b) => countryLabel(a.name).localeCompare(countryLabel(b.name), LANG));
       box.innerHTML = `<div class="field"><label>${t('الدول التي يغطيها الوكيل')} <span class="muted">(${countries.size})</span></label>
         <div class="chips">${Object.keys(AGENT_REGIONS).map(r => `<button type="button" class="chip" data-region="${esc(r)}">+ ${esc(tv(r))}</button>`).join('')}</div>
+        ${agentAccess() === 'all' ? `<label class="chk mt"><input type="checkbox" id="dref" ${referral ? 'checked' : ''}> ${t('متاح لإحالة عملاء السوشيال إليه')}</label>` : ''}
         <input class="inp mt" id="cq" placeholder="${t('ابحث عن دولة')}"><div class="share-list mt" id="cl">${list.map(c => `<label class="chk" data-cn="${esc(countryLabel(c.name).toLowerCase())} ${esc(c.name)}" style="padding:4px 10px;margin:0"><input type="checkbox" value="${esc(c.name)}" ${countries.has(c.name) ? 'checked' : ''}> ${esc(countryLabel(c.name))}</label>`).join('')}</div></div>`;
+      const ref = $('#dref', box);
+      if (ref) ref.onchange = () => { referral = ref.checked; };
       $('#cq', box).oninput = e => { const v = e.target.value.trim().toLowerCase(); $$('#cl [data-cn]', box).forEach(l => { l.hidden = !!v && !l.dataset.cn.includes(v); }); };
       $$('#cl input', box).forEach(i => i.onchange = () => { i.checked ? countries.add(i.value) : countries.delete(i.value); });
       $$('[data-region]', box).forEach(b => b.onclick = () => { AGENT_REGIONS[b.dataset.region].forEach(c => countries.add(c)); drawCov(); });
@@ -7828,17 +7949,19 @@ function openDistributorForm(id, onDone, presetType = '') {
   drawCov();
   $('#sv', m.el).onclick = () => {
     const agent = $('#dt', m.el).value === 'وكيل';
-    const data = { name: $('#dn', m.el).value.trim(), type: $('#dt', m.el).value, phone: $('#dp', m.el).value.trim(), active: $('#da', m.el).value === '1', notes: $('#dno', m.el).value.trim(), countries: agent ? [...countries] : [], govs: agent ? [] : [...govs] };
+    const data = { name: $('#dn', m.el).value.trim(), type: $('#dt', m.el).value, phone: $('#dp', m.el).value.trim(), active: $('#da', m.el).value === '1', notes: $('#dno', m.el).value.trim(), countries: agent ? [...countries] : [], govs: agent ? [] : [...govs], referral: agent && referral };
     if (!data.name) { toast(t('يرجى إدخال الاسم'), 'err'); return; }
     if (d) {
-      const fieldName = { name: 'الاسم', type: 'التصنيف', phone: 'الهاتف', active: 'الحالة', notes: 'ملاحظات', countries: 'الدول', govs: 'منطقة التغطية' };
-      const show = (k, v) => k === 'countries' ? (v || []).join('، ') : k === 'govs' ? (v || []).join('، ') : String(v ?? '');
+      const fieldName = { name: 'الاسم', type: 'التصنيف', phone: 'الهاتف', active: 'الحالة', notes: 'ملاحظات', countries: 'الدول', govs: 'منطقة التغطية', referral: 'متاح لإحالة عملاء السوشيال' };
+      const show = (k, v) => k === 'referral' ? (v ? 'نعم' : 'لا') : k === 'countries' ? (v || []).join('، ') : k === 'govs' ? (v || []).join('، ') : String(v ?? '');
       const changes = Object.keys(data).filter(k => show(k, d[k]) !== show(k, data[k])).map(k => ({ field: fieldName[k], from: show(k, d[k]), to: show(k, data[k]) }));
       Object.assign(d, data);
+      claimAgent(d);
       audit('update', 'distributor', d.id, 'تعديل الموزع: {n}', { n: d.name }, changes);
     } else {
-      const nd = { id: uid(), govCode: '', ...data, createdAt: nowStamp() };
+      const nd = { id: uid(), govCode: '', ...data, createdAt: nowStamp(), createdBy: ME.id };
       DB.distributors.push(nd);
+      claimAgent(nd);
       audit('create', 'distributor', nd.id, 'إضافة موزع: {n}', { n: nd.name });
     }
     m.close();
@@ -8016,7 +8139,7 @@ function computeAnalytics(st) {
     if (st.gov && regionByCode(c?.govCode)?.gov !== st.gov) return false;
     return true;
   };
-  const base = DB.orders.filter(orderMatch);
+  const base = DB.orders.filter(o => orderSeen(o) && orderMatch(o));
   const sale = base.filter(countsAsSale);
   const inRange = sale.filter(o => o.date >= r.from && o.date <= r.to);
   const prev = sale.filter(o => o.date >= r.prevFrom && o.date <= r.prevTo);
@@ -8070,7 +8193,7 @@ function computeAnalytics(st) {
   // الوكلاء: طلبات عملاء الخارج تُنسب للوكيل المختار في الطلب، وإلا لوكيل دولة العميل
   const agentOf = o => {
     const d = DB.distributors.find(x => x.id === o.distributorId);
-    if (isAgent(d)) return d;
+    if (isAgent(d)) return agentVisible(d) ? d : null;
     const c = custById(o.customerId);
     return c?.market === 'intl' ? territoryPartners(c).find(isAgent) : null;
   };
@@ -8232,7 +8355,7 @@ function viewDashboard(root) {
   <div class="section-bar">${t('العملاء والوكلاء')}</div>
   <div class="cols2">
     <div class="card"><h3>${t('المبيعات حسب تصنيف العميل')}</h3><div class="sub">${t('مزارع، مهندس زراعي، وكيل، موزع')} · ${egp}</div>${hbars(a.byCategory, { fmt: moneyShort, h1: t('التصنيف') })}</div>
-    <div class="card"><h3>${t('مبيعات الوكلاء خارج مصر')}</h3><div class="sub">${t('حسب دولة العميل أو الوكيل المختار في الطلب')} · ${egp}</div>${a.byAgent.length ? hbars(a.byAgent.slice(0, 10).map(x => [`${x.name} (${x.area})`, x.value, `${moneyShort(x.value)} · ${t('العدد')} ${x.units}`]), { fmt: moneyShort, h1: t('الوكيل') }) : `<div class="empty">${t('لا توجد مبيعات خارج مصر في هذه الفترة')}</div>`}</div>
+    ${agentAccess() === 'none' ? '' : `<div class="card"><h3>${t('مبيعات الوكلاء خارج مصر')}</h3><div class="sub">${t('حسب دولة العميل أو الوكيل المختار في الطلب')} · ${egp}</div>${a.byAgent.length ? hbars(a.byAgent.slice(0, 10).map(x => [`${x.name} (${x.area})`, x.value, `${moneyShort(x.value)} · ${t('العدد')} ${x.units}`]), { fmt: moneyShort, h1: t('الوكيل') }) : `<div class="empty">${t('لا توجد مبيعات خارج مصر في هذه الفترة')}</div>`}</div>`}
   </div>
   <div class="section-bar">${t('المناطق الأعلى مبيعًا داخل المحافظة')}</div>
   <div class="card"><div class="filters"><select class="inp" id="subGov" aria-label="${t('المحافظة')}" ${st.gov ? 'disabled' : ''}>${opts(a.govList.map(g => [g, govLabel(g)]), a.subGov)}</select><span class="muted">${t('القرى والأحياء والمراكز الأعلى مبيعًا')}</span></div>${hbars(a.bySubArea, { fmt: moneyShort, h1: t('المنطقة') })}</div>
@@ -9005,6 +9128,7 @@ function viewTeams(root) {
     return `<div class="card team-card" data-team="${tm.id}">
       <div class="row-card"><div class="grow"><h3 style="margin:0">${esc(tm.name)}</h3><div class="muted">${t('مسؤول الفريق')}: <b>${esc(lead?.name || '—')}</b> · ${t('عملاؤه: {n}', { n: leaderCount })}</div></div>
       ${canManageTeams() ? `<button class="btn sm" data-tedit="${tm.id}">${t('تعديل')}</button> <button class="btn sm danger" data-tdel="${tm.id}">${t('حذف الفريق')}</button>` : ''}</div>
+      <div class="muted mt">${canManageTeams() ? `<label class="switch"><input type="checkbox" data-lsales="${tm.id}" ${tm.leaderSales !== false ? 'checked' : ''}> <span>${t('المسؤول يرى مبيعات أعضاء الفريق')}: ${t(tm.leaderSales !== false ? 'نعم' : 'لا')}</span></label>` : `${t('المسؤول يرى مبيعات أعضاء الفريق')}: ${t(tm.leaderSales !== false ? 'نعم' : 'لا')}`} · ${t('كل عضو يرى مبيعاته هو فقط')}</div>
       ${(tm.members || []).length ? `<div class="tbl-wrap mt"><table class="tbl"><thead><tr><th>${t('العضو')}</th><th>${t('يرى كل عملاء المسؤول')}</th><th>${t('يسجّل العملاء الجدد باسم المسؤول')}</th><th>${t('عملاء المسؤول المعيّنون له')}</th><th></th></tr></thead><tbody>${tm.members.map(m => {
         const u = userById(m.userId);
         const sharedN = DB.customers.filter(c => own(c) && sharedWith(c, m.userId)).length;
@@ -9030,6 +9154,14 @@ function viewTeams(root) {
       audit('config', 'team', tm.id, 'حذف فريق: {n}', { n: tm.name });
       redraw();
     }, t('حذف'));
+  });
+  $$('[data-lsales]', root).forEach(cb => cb.onchange = () => {
+    const tm = teamOf(cb.dataset.lsales);
+    if (!tm) return;
+    tm.leaderSales = cb.checked;
+    audit('config', 'team', tm.id, 'تعديل رؤية المبيعات في {n}', { n: tm.name }, [{ field: 'المسؤول يرى مبيعات أعضاء الفريق', from: cb.checked ? 'لا' : 'نعم', to: cb.checked ? 'نعم' : 'لا' }]);
+    toast(t('تم حفظ الصلاحية'), 'ok');
+    redraw();
   });
   $$('[data-perm]', root).forEach(cb => cb.onchange = () => {
     const { tm, m } = memberOf(cb.dataset.m);
@@ -9132,7 +9264,20 @@ const socialMembers = () => {
   const list = Array.isArray(cfg.members) ? cfg.members : DB.users.filter(u => u.id === 'mohamed' || u.name === 'د. محمود جمعة').map(u => u.id);
   return list.filter(id => DB.users.some(u => u.id === id && u.active !== false));
 };
-const canManageSocial = () => !!ME && (ME.role === 'owner' || ME.role === 'manager' || can('users.manage'));
+// اسم المحادثة، وإذا لم ترسل ميتا اسمًا (واتساب دون اسم ملف شخصي مثلًا) يظهر اسم العميل المسجل في النظام بنفس الرقم
+let crmPhoneIndex = null, crmPhoneIndexN = -1;
+function convName(c) {
+  if (c.name) return c.name;
+  if (!DB?.customers) return '';
+  if (crmPhoneIndexN !== DB.customers.length) {
+    crmPhoneIndex = new Map();
+    liveCustomers().forEach(x => custPhones(x).forEach(p => { const k = normPhone(p).slice(-9); if (k.length === 9 && !crmPhoneIndex.has(k)) crmPhoneIndex.set(k, x); }));
+    crmPhoneIndexN = DB.customers.length;
+  }
+  const linked = c.customer_id && custById(c.customer_id);
+  const hit = linked || (c.phones || []).map(p => crmPhoneIndex.get(normPhone(p.p).slice(-9))).find(Boolean) || (c.channel === 'wa' ? crmPhoneIndex.get(String(c.user_id || '').replace(/\D/g, '').slice(-9)) : null);
+  return hit && customerVisible(hit) ? hit.name : '';
+}const canManageSocial = () => !!ME && (ME.role === 'owner' || isSalesManager() || can('users.manage'));
 const canSocial = () => !!ME && (canManageSocial() || socialMembers().includes(ME.id));
 const socialReady = () => !!socialCfg().url && !!localStorage.getItem(CLOUD_KEY_STORE);
 
@@ -9206,7 +9351,7 @@ async function socialCapiTick() {
     for (const c of DB.customers.filter(x => x.social?.convId && !x.archived)) {
       if (sent >= 10) break;
       const done = c.social.capi || {};
-      const sales = DB.orders.filter(o => o.customerId === c.id && countsAsSale(o));
+      const sales = DB.orders.filter(o => o.customerId === c.id && countsAsSale(o) && orderSeen(o));
       const jobs = [];
       // اسمه عند ميتا في الرسائل LeadSubmitted (السجلات القديمة اتسجلت باسم Lead)
       if (!done.Lead && !done.LeadSubmitted) jobs.push({ event: 'LeadSubmitted', at: new Date(c.createdAt).getTime() });
@@ -9455,7 +9600,7 @@ function drawSocialList() {
     const picked = socialState.picked.has(c.id);
     return `<button class="soc-item ${c.id === socialState.sel ? 'on' : ''} ${unread ? 'unread' : ''} ${picked ? 'picked' : ''}" data-cv="${esc(c.id)}">
       <span class="soc-pick ${picked ? 'on' : ''}" data-pick="${esc(c.id)}" role="checkbox" aria-checked="${picked}" aria-label="${esc(t('تحديد المحادثة'))}"></span>
-      ${socialAvatar(c)}<div class="soc-main"><div class="soc-top"><b>${esc(c.name || t('عميل بدون اسم'))}</b>${c.starred ? ' <span class="soc-star" title="' + esc(t('متابعة')) + '">★</span>' : ''}</div>
+      ${socialAvatar(c)}<div class="soc-main"><div class="soc-top"><b>${esc(convName(c) || t('عميل بدون اسم'))}</b>${c.starred ? ' <span class="soc-star" title="' + esc(t('متابعة')) + '">★</span>' : ''}</div>
       <div class="soc-lastrow"><div class="soc-last">${c.last_dir === 'out' ? `${t('أنت')}: ` : ''}${esc(c.last_text || '')}</div><span class="soc-time">${socialTime(c.last_at)}</span>${unread ? `<i class="soc-unread" title="${esc(t('غير مقروءة'))}"></i>` : ''}</div>
       ${tags ? `<div class="soc-tags">${tags}</div>` : ''}</div></button>`;
   }).join('') + moreBtn
@@ -9557,7 +9702,7 @@ async function setConvStage(c, stage, linked) {
     else toast(t('حُفظت المرحلة في النظام. إبلاغ ميتا غير مفعّل بعد (يتطلب DATASET_ID)'), '');
   };
   if (stage !== 'converted') return done({});
-  const sales = linked ? DB.orders.filter(o => o.customerId === linked.id && countsAsSale(o)) : [];
+  const sales = linked ? DB.orders.filter(o => o.customerId === linked.id && countsAsSale(o) && orderSeen(o)) : [];
   const sum = Math.round(sales.reduce((s, o) => s + orderValue(o), 0));
   const md = openModal({ title: t('تم التحويل: قيمة الشراء'), body: `<div class="field"><label>${t('قيمة الشراء (ج.م)')}</label><input class="inp" type="number" min="0" id="cvVal" value="${sum || ''}"></div><small class="muted">${t('اختياري. تستخدم ميتا هذه القيمة لجلب عملاء يشترون بقيمة مماثلة، ولا تظهر للعميل.')}</small>`, footer: `<button class="btn primary" id="cvOk">${t('حفظ')}</button>` });
   $('#cvOk', md.el).onclick = async () => { const value = +$('#cvVal', md.el).value || 0; md.close(); await done({ value, currency: 'EGP' }); };
@@ -9615,7 +9760,7 @@ function drawSocialThread() {
   const fmtWaitMs = ms => (typeof fmtWait === 'function' ? fmtWait(ms / 60000) : `${Math.round(ms / 60000)} min`);
   const templates = socialCfg().templates || [];
   const kv = (k, v) => v ? `<div><div class="k">${k}</div><div class="val">${v}</div></div>` : '';
-  box.innerHTML = `<div class="soc-head"><button class="btn sm soc-back" id="socBack" aria-label="${t('رجوع')}">→</button>${socialAvatar(c)}<div><b>${esc(c.name || t('عميل بدون اسم'))}</b>${c.username ? ` <span class="muted" dir="ltr">@${esc(c.username)}</span>` : ''}<div class="muted" style="font-size:12px">${t(SOCIAL_CHANNELS[c.channel])} · ID: <span dir="ltr">${esc(c.user_id)}</span></div></div><span class="spacer"></span>${stagePillHtml(c)}<span class="pill ${c.status === 'new' ? 'p-orange' : c.status === 'converted' ? 'p-green' : 'p-gray'}">${t(SOCIAL_STATUS[c.status])}</span><button class="btn sm soc-side-btn" id="socSideBtn" type="button" aria-label="${t('بيانات العميل')}">ℹ <span class="lbl">${t('بيانات العميل')}</span></button></div>
+  box.innerHTML = `<div class="soc-head"><button class="btn sm soc-back" id="socBack" aria-label="${t('رجوع')}">→</button>${socialAvatar(c)}<div><b>${esc(convName(c) || t('عميل بدون اسم'))}</b>${c.username ? ` <span class="muted" dir="ltr">@${esc(c.username)}</span>` : ''}<div class="muted" style="font-size:12px">${t(SOCIAL_CHANNELS[c.channel])} · ID: <span dir="ltr">${esc(c.user_id)}</span></div></div><span class="spacer"></span>${stagePillHtml(c)}<span class="pill ${c.status === 'new' ? 'p-orange' : c.status === 'converted' ? 'p-green' : 'p-gray'}">${t(SOCIAL_STATUS[c.status])}</span><button class="btn sm soc-side-btn" id="socSideBtn" type="button" aria-label="${t('بيانات العميل')}">ℹ <span class="lbl">${t('بيانات العميل')}</span></button></div>
     <div class="soc-body"><aside class="soc-side">
     <div class="soc-info kv">
       ${kv(t('جاء من'), c.ad_title || c.ad_id ? `📣 <b>${esc(c.ad_title || t('إعلان'))}</b>${c.ad_id ? ` <span class="muted" dir="ltr">#${esc(c.ad_id)}</span>` : ''}` : esc(t('رسالة مباشرة (ليست من إعلان)')))}
@@ -9632,13 +9777,15 @@ function drawSocialThread() {
       ${kv(t('أول رد'), firstOut ? `${esc(whoOut(firstOut))} · ${esc(fmtDT(new Date(firstOut.at).toISOString()))} <span class="muted">(${esc(fmtWaitMs(firstOut.at - firstIn.at))})</span>` : '')}
       ${kv(t('سجل تعيين المحادثة'), assignLog.length ? assignLog.map(x => `<div class="muted">${esc(fmtDT(new Date(x.at).toISOString()))} · ${x.auto ? esc(t('عُيّنت تلقائيًا إلى {u} عند أول رد له', { u: userName(x.to) })) : x.from ? esc(t('من {a} إلى {b}', { a: userName(x.from), b: userName(x.to) })) : esc(t('إلى {b}', { b: userName(x.to) }))}${!x.auto && x.by ? ` · ${esc(t('بواسطة {u}', { u: userName(x.by) }))}` : ''}</div>`).join('') : '')}
     </div>
-    ${linked ? `<div class="soc-note ok">✓ ${t('مرتبطة بالعميل')} <b>${esc(linked.name)}</b> (${esc(linked.code)}) <div class="muted">${linked.social?.by ? esc(t('حوّله {u} إلى رجل البيع {r} بتاريخ {d}', { u: userName(linked.social.by), r: userName(linked.social.toRep || linked.ownerId), d: fmtDT(linked.social.at) })) : esc(t('رجل البيع المسؤول: {r}', { r: userName(linked.ownerId) }))}</div> <button class="btn sm" id="socOpenC">${t('فتح ملف العميل')}</button>${(() => { const imgs = chatImages(msgs), left = imgs.filter(im => !(linked.social?.savedMedia || []).includes(im.key)).length; return imgs.length ? left ? `<button class="btn sm" id="socSaveImgs">📷 ${t('حفظ صور المحادثة في ملف العميل ({n})', { n: left })}</button>` : `<span class="muted">📷 ${t('صور المحادثة محفوظة في ملفه')}</span>` : ''; })()}${socialCfg().capi ? `<span class="muted">· ${t('ميتا')}: ${linked.social?.capi?.Lead || linked.social?.capi?.LeadSubmitted ? `${t('عميل محتمل')} ✓` : `${t('عميل محتمل')} …`}${linked.social?.capi?.Purchase ? ` · ${t('شراء')} ✓` : ''}</span>` : ''}</div>`
+    ${linked && linked.referral && !customerVisible(linked) ? `<div class="soc-note ok">↗ ${esc(t('أُحيل إلى {a} وتحوّل للإدارة بتاريخ {d}', { a: distName(linked.referral.agentId), d: fmtDT(linked.referral.at) }))}</div>`
+      : linked ? `<div class="soc-note ok">✓ ${t('مرتبطة بالعميل')} <b>${esc(linked.name)}</b> (${esc(linked.code)}) <div class="muted">${linked.social?.by ? esc(t('حوّله {u} إلى رجل البيع {r} بتاريخ {d}', { u: userName(linked.social.by), r: userName(linked.social.toRep || linked.ownerId), d: fmtDT(linked.social.at) })) : esc(t('رجل البيع المسؤول: {r}', { r: userName(linked.ownerId) }))}</div> <button class="btn sm" id="socOpenC">${t('فتح ملف العميل')}</button>${(() => { const imgs = chatImages(msgs), left = imgs.filter(im => !(linked.social?.savedMedia || []).includes(im.key)).length; return imgs.length ? left ? `<button class="btn sm" id="socSaveImgs">📷 ${t('حفظ صور المحادثة في ملف العميل ({n})', { n: left })}</button>` : `<span class="muted">📷 ${t('صور المحادثة محفوظة في ملفه')}</span>` : ''; })()}${socialCfg().capi ? `<span class="muted">· ${t('ميتا')}: ${linked.social?.capi?.Lead || linked.social?.capi?.LeadSubmitted ? `${t('عميل محتمل')} ✓` : `${t('عميل محتمل')} …`}${linked.social?.capi?.Purchase ? ` · ${t('شراء')} ✓` : ''}</span>` : ''}</div>`
       : dup ? `<div class="soc-note">${t('هذا الرقم مسجل باسم "{name}" لدى {owner}', { name: esc(dup.name), owner: esc(userName(dup.ownerId)) })} ${customerVisible(dup) ? `<button class="btn sm" id="socOpenDup">${t('فتح ملف العميل')}</button>` : ''}<button class="btn sm" id="socLinkDup">${t('ربط المحادثة بهذا العميل')}</button></div>` : ''}
     <div class="soc-stage"><b>${t('مرحلة العميل')}:</b> <div class="chips" id="socStages">${Object.entries(SOCIAL_STAGES).map(([k, v]) => `<button type="button" class="chip ${c.stage === k ? 'on' : ''}" data-stg="${k}" title="${STAGE_META[k] ? esc(t('يُرسَل إلى الإعلانات بوصفه {e}', { e: STAGE_META[k] })) : esc(t('يُحفظ في النظام فقط'))}">${t(v)}${STAGE_META[k] ? ' ⓜ' : ''}</button>`).join('')}</div>
       ${c.stage ? `<span class="muted">${c.stage_by === 'auto' ? t('حُدِّدت تلقائيًا') : c.stage_by === 'meta' ? t('من صندوق ميتا') : esc(userName(c.stage_by))} · ${c.stage_at ? esc(fmtDT(new Date(c.stage_at).toISOString())) : ''}</span>` : ''}
       ${Object.keys(c.capi || {}).length ? `<div class="muted">${t('ميتا')}: ${Object.entries(c.capi).map(([e, r]) => `${esc({ LeadSubmitted: t('مسجل'), QualifiedLead: t('مؤهل'), Purchase: t('تم التحويل') }[e] || e)} ${r.at ? `<span title="${esc(r.note ? `${t('رُفضت الطريقة الأولى')}: ${r.note}` : '')}">✓${r.mode === 'phone' ? ` (${t('بالرقم فقط')})` : ''}</span>` : `✗ <span title="${esc(r.err || '')}">${esc(String(r.err || '').slice(0, 60))}</span>`}`).join(' · ')}</div>` : ''}</div>
     <div class="soc-actions">
       ${!linked && !dup ? `<button class="btn primary" id="socConvert">＋ ${t('تحويل لعميل في النظام')}</button>` : ''}
+      ${!linked && !dup && canReferAgents() ? `<button class="btn" id="socRefer">↗ ${t('إحالة إلى وكيل')}</button>` : ''}
       <select class="inp" id="socAssign" aria-label="${t('تحويل لزميل في فريق السوشيال')}"><option value="">${t('تحويل لزميل...')}</option>${members.filter(id => id !== c.assignee).map(id => `<option value="${id}">${esc(userName(id))}</option>`).join('')}</select>
       ${c.status === 'ignored' || c.status === 'done' ? `<button class="btn" id="socReopen">${t('إعادة إلى صندوق الوارد')}</button>` : `<button class="btn" id="socDone">✓ ${t('نقل إلى "تم"')}</button><button class="btn" id="socIgnore">${t('تجاهل')}</button>`}
       <button class="btn" id="socStar">${c.starred ? `★ ${t('إزالة من المتابعة')}` : `☆ ${t('تمييز كمتابعة')}`}</button>
@@ -9672,6 +9819,7 @@ function drawSocialThread() {
   on('#socOpenDup', () => openCustomer(dup.id));
   on('#socLinkDup', () => linkConvToCustomer(c, dup));
   on('#socConvert', () => convertConv(c, msgs, ins));
+  on('#socRefer', () => openReferral(c, msgs, ins));
   on('#socIgnore', () => updateConv(c.id, { status: 'ignored' }, t('تم تجاهل المحادثة، وتعود للقائمة إذا راسل العميل مرة أخرى')));
   on('#socReopen', () => updateConv(c.id, { status: 'open' }));
   on('#socDone', () => updateConv(c.id, { status: 'done' }, t('نُقلت المحادثة إلى "تم"، وتعود لصندوق الوارد إذا راسل العميل مرة أخرى')));
@@ -9833,6 +9981,57 @@ function convertConv(c, msgs, ins) {
   } });
 }
 
+// ------- إحالة عميل إلى وكيل (د. محمود جمعة) -------
+// عميل من السوشيال أرسل رقمه وحُوّل لوكيل دولته: يختار المُحيل الوكيل من قائمة الإحالة فقط، ويُسجَّل العميل باسم الإدارة
+// فيتابعه أ. علي والإدارة ويسجلون طلباته، ولا يرى المُحيل بعد ذلك إلا عدد من أحالهم
+function openReferral(conv, msgs, ins) {
+  const agents = referralAgents().sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+  if (!agents.length) { toast(t('لا توجد قائمة وكلاء للإحالة بعد. تحددها الإدارة من صفحة الوكلاء'), 'err'); return; }
+  const phones = (conv?.phones || []).map(p => crmPhone(p.p)).filter(Boolean);
+  const guess = conv?.country || (conv?.phones || []).find(p => p.country)?.country || ins?.country || '';
+  const agent0 = agents.find(d => (d.countries || []).includes(guess)) || null;
+  const label_ = d => `${d.name} (${coverageLabel(d)})`;
+  const m = openModal({
+    title: t('إحالة عميل إلى وكيل'),
+    body: `<div class="hint" style="margin-bottom:10px">${t('يُسجَّل العميل باسم الإدارة، ويتابعه أ. علي والإدارة ويسجلون طلباته. يظهر لك عدد من أحلتهم فقط')} · <b>${t('أحلت حتى الآن: {n}', { n: myReferrals().length })}</b></div>
+      <div class="field"><label>${t('اسم العميل')} <span class="req">*</span></label><input class="inp" id="rfn" value="${esc(conv?.name || '')}"></div>
+      <div class="field"><label>${t('رقم الهاتف')} <span class="req">*</span></label><input class="inp" dir="ltr" id="rfp" value="${esc(phones[0] || '')}" placeholder="+213..."></div>
+      <div class="field"><label>${t('الوكيل')} <span class="req">*</span></label><select class="inp" id="rfa">${opts(agents.map(d => [d.id, label_(d)]), agent0?.id || '', t('اختر'))}</select></div>
+      <div class="field"><label>${t('الدولة')}</label><select class="inp" id="rfc"></select></div>
+      <div class="field"><label>${t('ملاحظات')}</label><textarea class="inp" id="rfo" placeholder="${t('ما طلبه العميل باختصار')}"></textarea></div>`,
+    footer: `<button class="btn primary" id="rfs">${t('إحالة وتحويل للإدارة')}</button>`,
+  });
+  const fillC = () => {
+    const d = agents.find(x => x.id === $('#rfa', m.el).value);
+    const list = d?.countries || [];
+    $('#rfc', m.el).innerHTML = opts(list.map(x => [x, countryLabel(x)]), list.includes(guess) ? guess : list[0] || '');
+  };
+  $('#rfa', m.el).onchange = fillC;
+  fillC();
+  $('#rfs', m.el).onclick = async () => {
+    const name = $('#rfn', m.el).value.trim(), phone = $('#rfp', m.el).value.trim(), d = agents.find(x => x.id === $('#rfa', m.el).value);
+    const country = $('#rfc', m.el).value, note = $('#rfo', m.el).value.trim();
+    if (!name || !phone) { toast(t('يرجى إدخال اسم العميل ورقم الهاتف'), 'err'); return; }
+    if (!d) { toast(t('يرجى اختيار الوكيل'), 'err'); return; }
+    if (findDuplicate([phone])) { toast(t('هذا الرقم مسجل في النظام من قبل'), 'err'); return; }
+    const ownerId = referralOwnerId();
+    const src = conv ? SOCIAL_SOURCE[conv.channel] : '';
+    const cust = createCustomer({
+      market: 'intl', country, name, phone1: phone, source: src || '', viaDistributorId: d.id, ownerId,
+      referral: { by: ME.id, at: nowStamp(), agentId: d.id, note },
+      ...(conv ? { social: { channel: conv.channel, userId: conv.user_id, convId: conv.id, adId: conv.ad_id || '', adTitle: conv.ad_title || '', at: nowStamp(), by: ME.id, toRep: ownerId } } : {}),
+    }, { silent: true, noSave: true });
+    audit('create', 'customer', cust.id, 'إحالة العميل {name} إلى {a}', { name, a: d.name }, note ? [{ field: 'ملاحظات', from: '', to: note }] : []);
+    const to = DB.users.filter(u => u.active && (u.id === ownerId || u.role === 'accounts'));
+    to.forEach(u => addNotice(u.id, 'referral', [cust.id], `${d.name}${note ? ` · ${note}` : ''}`));
+    saveDB();
+    if (conv) await updateConv(conv.id, { customerId: cust.id, status: 'converted' });
+    m.close();
+    toast(t('تمت الإحالة وتحويل العميل للإدارة. عدد من أحلتهم: {n}', { n: myReferrals().length }), 'ok');
+    if (typeof route === 'function') route();
+  };
+}
+
 // لوحة أداء الإعلانات والسوشيال في social-dash.js
 
 // ------- نتيجة فحص الربط مع ميتا: سطر لكل مفتاح، بلا أي قيمة سرية -------
@@ -9880,7 +10079,7 @@ function metaCheckHtml(checks) {
 // ------- إعدادات الربط والفريق (للإدارة) -------
 // مستلمو تقرير الإعلانات اليومي: اللي اتحدد في الإعدادات، وإلا الإدارة (صاحب الشركة والمديرين) اللي عندهم إيميل
 const validEmail = e => /^\S+@\S+\.\S+$/.test(String(e || '')) && !/@example\.com$/i.test(String(e));
-const adsReportTo = () => Array.isArray(socialCfg().adsReportTo) ? socialCfg().adsReportTo : DB.users.filter(u => u.active !== false && ['owner', 'manager'].includes(u.role) && validEmail(u.email)).map(u => u.id);
+const adsReportTo = () => Array.isArray(socialCfg().adsReportTo) ? socialCfg().adsReportTo : DB.users.filter(u => u.active !== false && (u.role === 'owner' || isSalesManager(u)) && validEmail(u.email)).map(u => u.id);
 function openSocialSettings() {
   const cfg = socialCfg();
   const members = new Set(socialMembers());
@@ -10077,7 +10276,7 @@ function socialDashCompute(data, period, adsData) {
   const convs = allConvs.filter(cv => (!d.channel || cv.channel === d.channel));
   const byConv = new Map(DB.customers.filter(c => c.social?.convId).map(c => [c.social.convId, c]));
   const custOf = cv => byConv.get(cv.id) || (cv.customer_id && custById(cv.customer_id)) || null;
-  const salesOf = c => DB.orders.filter(o => o.customerId === c.id && countsAsSale(o));
+  const salesOf = c => DB.orders.filter(o => o.customerId === c.id && countsAsSale(o) && orderSeen(o));
   const revenue = c => c ? salesOf(c).reduce((s, o) => s + orderValue(o), 0) : 0;
   const bought = c => !!c && (c.purchased || salesOf(c).length > 0);
   const cur = adsData?.account?.currency || 'EGP', rate = sdRate(cur);
@@ -10641,7 +10840,7 @@ function viewCampaign(root, cp) {
 
 const aiCfg = () => DB.settings.ai || {};
 const aiEnabled = () => !!ME && aiCfg().enabled !== false && (aiCfg().who !== 'team' || canSocial() || canManageSocial());
-const canManageAI = () => !!ME && (ME.role === 'owner' || ME.role === 'manager');
+const canManageAI = () => !!ME && (ME.role === 'owner' || isSalesManager());
 
 // ------- الاتصال بالموديل: Cloudflare الآن، وسيرفر الشركة لاحقًا -------
 async function aiAsk(messages, { maxTokens = 900, temperature = 0.4 } = {}) {
@@ -11185,7 +11384,7 @@ const NAV = [
   { group: 'المبيعات' },
   { path: 'orders', label: 'الطلبات', ic: '🧾', view: viewOrders },
   { path: 'finance', label: 'الحسابات', ic: '💼', view: viewFinance, show: () => canFinance() || isOwnerUser() || visibleOrders().length > 0 },
-  { path: 'agents', label: 'الوكلاء', ic: '🌐', view: viewAgents, show: () => can('distributors.view') },
+  { path: 'agents', label: 'الوكلاء', ic: '🌐', view: viewAgents, show: () => can('distributors.view') && agentAccess() !== 'none' },
   { path: 'distributors', label: 'الموزعون', ic: '🏪', view: viewDistributors, show: () => can('distributors.view') },
   { group: 'ما بعد البيع', show: () => can('aftersales.view') || can('support.view') },
   { path: 'buyers', label: 'العملاء المشترون', ic: '✅', view: viewBuyers, show: () => can('aftersales.view') },
