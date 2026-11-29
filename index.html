@@ -1132,7 +1132,7 @@ const DV = {
   'لاندسكيب': 'Landscape', 'نباتات الزينة': 'Ornamental plants', 'أشجار الزينة': 'Ornamental trees', 'الصوب الزراعية': 'Greenhouses', 'فاكهة': 'Fruit', 'خضار': 'Vegetables', 'محاصيل حقلية': 'Field crops',
   'أشجار الفاكهة': 'Fruit trees', 'الخضر': 'Vegetables', 'المحاصيل الحقلية': 'Field crops', 'النباتات الطبية والعطرية': 'Medicinal & aromatic plants', 'الزينة واللاندسكيب': 'Ornamentals & landscape', 'تصنيفات عامة': 'General categories', 'أخرى': 'Other',
   // الأجهزة وقائمة أسعار 2026
-  'موديل X1 - 2000 PPM': 'Model X1 - 2000 PPM', 'موديل X2 - 4000 PPM': 'Model X2 - 4000 PPM', 'موديل X3 - 6000 PPM': 'Model X3 - 6000 PPM', 'موديل X4 - 8000 PPM': 'Model X4 - 8000 PPM', 'موديل X2 - 3500 PPM': 'Model X2 - 3500 PPM',
+  'موديل X1 - 2000 PPM': 'Model X1 - 2000 PPM', 'موديل X2 - 4000 PPM': 'Model X2 - 4000 PPM', 'موديل X3 - 6000 PPM': 'Model X3 - 6000 PPM', 'موديل X4 - 8000 PPM': 'Model X4 - 8000 PPM', 'موديل XX2 - 3500 PPM': 'Model XX2 - 3500 PPM',
   '5 بوصة': '5 inch', 'جهاز منزلي (30 سم)': 'Home unit (30 cm)', 'جهاز قياس الملوحة': 'Salinity meter', 'قطعة واحدة': 'Single unit',
   // تصنيف العميل والتحاليل
   'وكيل': 'Agent', 'موزع': 'Distributor', 'الخليج العربي': 'Arabian Gulf',
@@ -2691,13 +2691,15 @@ const productPrice = (p, cur) => {
 const productsFor = (domainId, market) => activeProducts(domainId).filter(p => !market || productMarket(p) === market);
 // اسم الجهاز كما في قائمة الأسعار: المقاس ثم الموديل وحد الملوحة، مثل "جهاز 3 بوصة X1 (حتى 2000 PPM)"
 const MODEL_RX = /X(\d)\s*-\s*(\d+)\s*PPM/i;
+// اسم الموديل كما هو مكتوب (X2 أو XX2 لأجهزة الخارج حتى 3500 PPM)
+const modelCode = type => (String(type || '').match(/(X+\d)\s*-\s*\d+\s*PPM/i) || [])[1] || '';
 const ppmText = n => `⁦${n} PPM⁩`;
 const inchOf = s => parseFloat(String(s).replace(/[^\d.]/g, '')) || 999;
 function deviceName(type, size) {
   if (!type) return '';
   const m = String(type).match(MODEL_RX);
   // "8000 PPM" معزولة باتجاه من اليسار لليمين حتى لا ينقلب ترتيبها داخل النص العربي
-  if (m) return t('جهاز {size} X{n} (حتى {ppm})', { size: tv(size), n: m[1], ppm: ppmText(m[2]) });
+  if (m) return t('جهاز {size} X{n} (حتى {ppm})', { size: tv(size), n: modelCode(type).slice(1) || m[1], ppm: ppmText(m[2]) });
   return [tv(type), size && size !== 'قطعة واحدة' ? tv(size) : ''].filter(Boolean).join(' - ');
 }
 const productLabel = p => deviceName(p.type, p.size);
@@ -2722,7 +2724,9 @@ const devicesText = c => custDevices(c).map(x => `${deviceText(x.type, x.size)}$
 const devicesHtml = c => custDevices(c).map(x => `${esc(deviceName(x.type, x.size))}${x.qty > 1 ? ` <b>×${x.qty}</b>` : ''}`).join('<br>');
 const watersHtml = c => custWaters(c).map(w => `${esc(tv(w.source) || '—')}${w.salinity ? ` · <span dir="ltr">${esc(w.salinity)}</span>` : ''}`).join('<br>');
 // الترتيب: المقاس من الأصغر للأكبر، ثم الموديل X1 إلى X4، والأجهزة الأخرى في النهاية
-const productSort = (a, b) => (MODEL_RX.test(b.type) - MODEL_RX.test(a.type)) || inchOf(a.size) - inchOf(b.size) || a.type.localeCompare(b.type);
+const ppmOf = type => +(String(type || '').match(MODEL_RX) || [])[2] || 0;
+// نفس المقاس: الأقل ملوحة أولًا (مثل قائمة الأسعار: 3500 قبل 8000)
+const productSort = (a, b) => (MODEL_RX.test(b.type) - MODEL_RX.test(a.type)) || inchOf(a.size) - inchOf(b.size) || ppmOf(a.type) - ppmOf(b.type) || a.type.localeCompare(b.type);
 
 // ------- المحاصيل: كل محصول قيمة مستقلة -------
 // مفتاح المقارنة يتجاهل الهمزات والتاء المربوطة والألف المقصورة و"ال" في أول الكلمة
@@ -3457,7 +3461,7 @@ const EGYPT_PRICES_2026 = {
 };
 const EXPORT_PRICES_2026 = { '1 بوصة': 650, '2 بوصة': 1250, '3 بوصة': 2200, '4 بوصة': 2900, '5 بوصة': 4500, '6 بوصة': 6200, '8 بوصة': 9500 };
 // خارج مصر: أجهزة المياه العذبة والمتوسطة الملوحة حتى 3500 PPM بالدولار (قائمة أسعار 2026)
-const EXPORT_MODEL_3500 = 'موديل X2 - 3500 PPM';
+const EXPORT_MODEL_3500 = 'موديل XX2 - 3500 PPM';
 const EXPORT_PRICES_3500 = { '1 بوصة': 450, '2 بوصة': 850, '3 بوصة': 1550, '4 بوصة': 1950, '5 بوصة': 3000, '6 بوصة': 4500, '8 بوصة': 7050 };
 const PRICE_LIST_2026 = () => [
   ...DEVICE_MODELS.flatMap((type, i) => Object.entries(EGYPT_PRICES_2026).filter(([, p]) => p[i]).map(([size, p]) => ['egypt', type, size, p[i]])),
@@ -3527,7 +3531,21 @@ function migrateDB(db) {
   const v13 = migrateV13(db);
   const v14 = migrateV14(db);
   const v15 = migrateV15(db);
-  return v2 || v3 || v4 || v5 || v6 || v7 || v8 || v9 || v10 || v11 || v12 || v13 || v14 || v15;
+  const v16 = migrateV16(db);
+  return v2 || v3 || v4 || v5 || v6 || v7 || v8 || v9 || v10 || v11 || v12 || v13 || v14 || v15 || v16;
+}
+// الإصدار 16: اسم موديل أجهزة الخارج حتى 3500 PPM أصبح XX2 بدل X2 (في الأجهزة وأي طلب أو عميل سُجّل بها)
+function migrateV16(db) {
+  if ((db.version || 1) >= 16) return false;
+  db.version = 16;
+  const OLD = 'موديل X2 - 3500 PPM';
+  (db.products || []).forEach(p => { if (p.type === OLD) p.type = EXPORT_MODEL_3500; });
+  (db.orders || []).forEach(o => (o.items || []).forEach(i => { if (i.type === OLD) i.type = EXPORT_MODEL_3500; }));
+  (db.customers || []).forEach(c => {
+    if (c.deviceType === OLD) c.deviceType = EXPORT_MODEL_3500;
+    (c.devices || []).forEach(d => { if (d.type === OLD) d.type = EXPORT_MODEL_3500; });
+  });
+  return true;
 }
 // الإصدار 15: أجهزة خارج مصر حتى 3500 PPM بالدولار. تُضاف فقط ما لم تكن موجودة، ولا يتغير أي جهاز أو سعر حالي
 function migrateV15(db) {
@@ -5884,7 +5902,7 @@ function drawPrices(ob) {
     const models = list.filter(p => MODEL_RX.test(p.type));
     const types = [...new Set(models.map(p => p.type))].sort((a, b) => +a.match(MODEL_RX)[1] - +b.match(MODEL_RX)[1]);
     const sizes = [...new Set(models.map(p => p.size))];
-    const grid = models.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('المقاس')}</th>${types.map(ty => { const m = ty.match(MODEL_RX); return `<th>X${m[1]}<div class="muted">${t('حتى {ppm}', { ppm: ppmText(m[2]) })}</div></th>`; }).join('')}</tr></thead><tbody>${sizes.map(s => `<tr><td><b>${esc(tv(s))}</b></td>${types.map(ty => { const p = models.find(x => x.type === ty && x.size === s); return `<td>${p ? `${money(p.price)} ${cur}` : '<span class="muted">—</span>'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+    const grid = models.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('المقاس')}</th>${types.map(ty => { const m = ty.match(MODEL_RX); return `<th>${esc(modelCode(ty) || `X${m[1]}`)}<div class="muted">${t('حتى {ppm}', { ppm: ppmText(m[2]) })}</div></th>`; }).join('')}</tr></thead><tbody>${sizes.map(s => `<tr><td><b>${esc(tv(s))}</b></td>${types.map(ty => { const p = models.find(x => x.type === ty && x.size === s); return `<td>${p ? `${money(p.price)} ${cur}` : '<span class="muted">—</span>'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>` : '';
     const others = list.filter(p => !MODEL_RX.test(p.type));
     const rest = others.length ? `<div class="tbl-wrap mt"><table class="tbl"><thead><tr>${multi ? `<th>${t('المجال')}</th>` : ''}<th>${t('الجهاز')}</th><th>${t('السعر')} (${cur})</th></tr></thead><tbody>${others.map(p => `<tr>${multi ? `<td>${esc(label(DB.domains.find(d => d.id === p.domainId)))}</td>` : ''}<td>${esc(productLabel(p))}</td><td>${money(p.price)}</td></tr>`).join('')}</tbody></table></div>` : '';
     return head + grid + rest;
@@ -8024,7 +8042,7 @@ function computeAnalytics(st) {
   const sales = sum(inRange), coll = collected(inRange);
   // الأجهزة كما في قائمة الأسعار: العدد والقيمة لكل موديل (X1 إلى X4)، ولكل مقاس، ولكل جهاز (المقاس + الموديل)
   const typeMap = {}, sizeMap = {}, inchMap = {};
-  const modelLabel = type => { const m = String(type).match(MODEL_RX); return m ? t('موديل X{n} (حتى {ppm})', { n: m[1], ppm: ppmText(m[2]) }) : tv(type); };
+  const modelLabel = type => { const m = String(type).match(MODEL_RX); return m ? t('موديل X{n} (حتى {ppm})', { n: modelCode(type).slice(1) || m[1], ppm: ppmText(m[2]) }) : tv(type); };
   inRange.forEach(o => o.items.forEach(i => {
     const share = o.total ? (i.qty * i.price) / Math.max(1, o.items.reduce((s, x) => s + x.qty * x.price, 0)) : 0;
     const v = orderValue(o) * share;
@@ -10643,7 +10661,7 @@ async function aiAsk(messages, { maxTokens = 900, temperature = 0.4 } = {}) {
 
 // ------- مكتبة معلومات دلتا ووتر: ما يعرفه Dropy عن الشركة والمنتجات (بلا أسعار) -------
 function defaultKnowledge() {
-  const models = [...new Map(activeProducts().filter(p => MODEL_RX.test(p.type)).map(p => { const m = p.type.match(MODEL_RX); return [`X${m[1]}`, +m[2]]; })).entries()].sort();
+  const models = [...new Map(activeProducts().filter(p => MODEL_RX.test(p.type)).map(p => { const m = p.type.match(MODEL_RX); return [modelCode(p.type) || `X${m[1]}`, +m[2]]; })).entries()].sort();
   const sizes = [...new Set(activeProducts().map(p => p.size).filter(Boolean))].sort((a, b) => inchOf(a) - inchOf(b));
   return [
     'دلتا ووتر شركة مصرية متخصصة في المعالجة المغناطيسية لمياه الري.',
