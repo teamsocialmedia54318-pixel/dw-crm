@@ -837,6 +837,11 @@ button.stage-box:hover { transform: translateY(-2px); }
 /* شريط العمل دون اتصال */
 #offline-bar { position: fixed; inset-inline: 0; bottom: 0; z-index: 9999; background: #8a5a00; color: #fff; text-align: center; font-size: 13px; font-weight: 600; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); box-shadow: 0 -2px 8px rgba(0,0,0,.15); }
 
+/* تنبيه عدم الاتصال يختفي بعد ثوانٍ، وDropy في الصفحة الرئيسية فقط */
+#offline-bar { transition: opacity .35s, transform .35s; }
+#offline-bar.out { opacity: 0; transform: translateY(100%); }
+.drop-fab.off-page { display: none; }
+
 </style>
 </head>
 <body>
@@ -4104,11 +4109,16 @@ function retryOnline() {
     if (offlineMode) retryOnline();
   }, 30000);
 }
+// تنبيه عدم الاتصال يظهر مرة واحدة لثوانٍ ثم يختفي حتى لا يغطي الأزرار، ويظهر مجددًا فقط بعد عودة الاتصال ثم انقطاعه
+let offlineNoticeShown = false;
 function setOfflineBanner(on) {
   let el = document.getElementById('offline-bar');
-  if (!on) { el?.remove(); return; }
+  if (!on) { el?.remove(); offlineNoticeShown = false; return; }
+  if (offlineNoticeShown) return;
+  offlineNoticeShown = true;
   if (!el) { el = document.createElement('div'); el.id = 'offline-bar'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
   el.textContent = t('تعمل دون اتصال بالإنترنت. كل ما تسجله يُحفظ على هذا الجهاز ويُرفع تلقائيًا عند عودة الاتصال');
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 400); }, 4000);
 }
 // عودة الشبكة: تُرفع التعديلات المحفوظة على الجهاز (وتُدمج مع تعديلات الزملاء إن وُجدت)، ثم تُجلب أحدث البيانات
 window.addEventListener('online', () => {
@@ -10943,6 +10953,10 @@ function mountAssistant() {
   document.body.appendChild(fab);
   restoreFabPos(fab);
   makeFabDraggable(fab);
+  // Dropy يظهر في الصفحة الرئيسية (لوحة اليوم) فقط، حتى لا يغطي الأزرار والنماذج في باقي الصفحات
+  const syncPage = () => { const page = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0]; fab.classList.toggle('off-page', !(page === '' || page === 'today')); };
+  addEventListener('hashchange', syncPage);
+  syncPage();
   fab.onclick = () => { if (fab.dataset.dragged) { delete fab.dataset.dragged; return; } toggleAssistant(true); };
   document.addEventListener('mousemove', e => {
     const f = document.getElementById('drop-fab'); if (!f) return;
