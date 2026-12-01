@@ -9604,20 +9604,20 @@ const metaProfileLink = (channel, userId, username) => {
   const u = metaProfileUrl(channel, userId, username);
   return u ? `<a class="soc-prof" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(t('فتح الملف الشخصي'))}">↗</a>` : '';
 };
-document.addEventListener('click', async e => {
+document.addEventListener('click', e => {
   const a = e.target.closest?.('[data-convlink]');
   if (!a) return;
   e.preventDefault(); e.stopPropagation();
-  // النافذة تُفتح فورًا (حتى لا يمنعها المتصفح)، ثم تنتقل للرابط بعد وصوله
-  const win = window.open('about:blank', '_blank');
-  try {
-    const out = await socialApi(`convlink/${encodeURIComponent(a.dataset.convlink)}`);
-    if (!out.link) throw new Error(t('لم تُرجع ميتا رابط المحادثة'));
-    if (win) win.location.href = out.link; else window.open(out.link, '_blank');
-  } catch (err) {
-    if (win) win.close();
-    toast(err.message === 'not found' ? t('لم تُعثر على محادثة لهذا العميل على ميتا') : err.message, 'err');
-  }
+  // صندوق ميتا لا يفتح محادثة بعينها إلا برقم العميل الحقيقي على فيسبوك، وميتا لا تعطيه للتطبيقات.
+  // فيُنسخ اسم العميل ويُفتح صندوق الصفحة، ثم يُلصق الاسم في البحث (ومنه "عرض الملف الشخصي")
+  const [ch, userId] = a.dataset.convlink.split(':');
+  const conv = socialState.convs.get(a.dataset.convlink);
+  const name = (conv && convName(conv)) || a.closest('[data-cm]')?.querySelector('b')?.textContent || '';
+  const pg = socialState.pageInfo?.pageId;
+  const url = `https://business.facebook.com/latest/inbox/all${pg ? `?asset_id=${pg}&mailbox_id=${pg}` : ''}`;
+  window.open(url, '_blank', 'noopener');
+  if (name) navigator.clipboard?.writeText(name).then(() => toast(t('نُسخ اسم العميل "{n}". الصقيه في بحث صندوق ميتا لفتح محادثته', { n: name }), 'ok')).catch(() => {});
+  else navigator.clipboard?.writeText(userId).catch(() => {});
 }, true);
 const copyIdBtn = id => `<button type="button" class="soc-copy" data-copy="${esc(id)}" title="${esc(t('نسخ'))}">⧉</button>`;
 document.addEventListener('click', e => {
