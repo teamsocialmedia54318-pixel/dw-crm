@@ -3639,6 +3639,7 @@ const OLD_NOTES = {
   'سأل عن نظام التقسيط وطلب تفاصيل المقدم.': 'استفسر العميل عن نظام التقسيط وطلب تفاصيل المقدم.',
 };
 function migrateDB(db) {
+  const startVer = db.version || 1;
   const v2 = migrateV2(db);
   const v3 = migrateV3(db);
   const v4 = migrateV4(db);
@@ -3655,7 +3656,31 @@ function migrateDB(db) {
   const v15 = migrateV15(db);
   const v16 = migrateV16(db);
   const v17 = migrateV17(db);
-  return v2 || v3 || v4 || v5 || v6 || v7 || v8 || v9 || v10 || v11 || v12 || v13 || v14 || v15 || v16 || v17;
+  const v18 = migrateV18(db, startVer);
+  return v2 || v3 || v4 || v5 || v6 || v7 || v8 || v9 || v10 || v11 || v12 || v13 || v14 || v15 || v16 || v17 || v18;
+}
+// الإصدار 18 (بطلب الإدارة، 2026-12-05): مسح كل بيانات العملاء نهائيًا دون نسخة احتياطية، مرة واحدة على البيانات القائمة فقط:
+// العملاء، والمتابعات، والطلبات والأقساط والتحصيل والمرتجعات، وما بعد البيع، والدعم الفني، والوكلاء والموزعون، وحملات المتابعة،
+// وإشعاراتهم وسجل نشاطهم، وتبدأ أكواد العملاء وأرقام الطلبات من 1. يبقى المستخدمون والفرق والصلاحيات والإعدادات والأسعار كما هي،
+// ورسائل السوشيال (على Cloudflare) لا تُمس. قاعدة بيانات جديدة (تجريبية) لا تُمسح
+function migrateV18(db, startVer) {
+  if ((db.version || 1) >= 18) return false;
+  db.version = 18;
+  if (startVer < 17) return true;
+  const n = { customers: (db.customers || []).length, orders: (db.orders || []).length, distributors: (db.distributors || []).length };
+  const custIds = new Set((db.customers || []).map(c => c.id));
+  const ordIds = new Set((db.orders || []).map(o => o.id));
+  const tkIds = new Set((db.tickets || []).map(x => x.id));
+  const distIds = new Set((db.distributors || []).map(d => d.id));
+  const campIds = new Set((db.campaigns || []).map(c => c.id));
+  db.customers = []; db.followups = []; db.orders = []; db.afterSales = []; db.tickets = []; db.distributors = []; db.campaigns = [];
+  db.counters = { ...(db.counters || {}), customer: 0, order: 0, ticket: 0 };
+  // إشعارات العملاء والطلبات والحملات تُحذف، وإشعارات محادثات السوشيال تبقى
+  db.notices = (db.notices || []).filter(x => !(x.customerIds || []).length && !x.orderId && x.kind !== 'campaign');
+  const gone = id => custIds.has(id) || ordIds.has(id) || tkIds.has(id) || distIds.has(id) || campIds.has(id);
+  db.audit = (db.audit || []).filter(a => !['customer', 'order', 'ticket', 'distributor', 'aftersale', 'followup', 'campaign'].includes(a.entity) && !gone(a.entityId));
+  db.audit.unshift({ id: uid(), at: nowStamp(), userId: null, action: 'cleanup', entity: 'db', entityId: null, key: 'مسح بيانات العملاء بالكامل بطلب الإدارة: {c} عميل، {o} طلب، {d} وكيل وموزع', params: { c: n.customers, o: n.orders, d: n.distributors }, label: `مسح بيانات العملاء بالكامل بطلب الإدارة: ${n.customers} عميل، ${n.orders} طلب، ${n.distributors} وكيل وموزع`, changes: [] });
+  return true;
 }
 // الإصدار 17 (بطلب الإدارة):
 // 1) حذف رجلي البيع التجريبيين (كريم فتحي وسارة حسن) نهائيًا مع عملائهما ومتابعاتهم وطلباتهم وكل ما يتعلق بهم، بعد نسخة احتياطية في هذا المتصفح
