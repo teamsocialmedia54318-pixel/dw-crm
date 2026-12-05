@@ -918,6 +918,7 @@ button.stage-box:hover { transform: translateY(-2px); }
   .auth-form { padding: 16px; min-height: 100dvh; }
   .auth-inner.login-card { margin: auto; }
 }
+.auth-title.auth-title-gap { margin-bottom: 24px; }
 
 </style>
 </head>
@@ -11684,9 +11685,7 @@ function renderLogin(msg) {
   // أول حساب لكل دور له كلمة مرور، فالحساب الذي لم تُحدد كلمة مروره بعد لا يظهر هنا
   const shown = demoUsers.filter(u => u.passHash).filter((u, i, a) => a.findIndex(x => x.role === u.role) === i);
   $('#app').innerHTML = authShell(`
-    <span class="auth-badge"><i></i>${t('نظام دلتا ووتر لإدارة العملاء والمبيعات')}</span>
-    <h1 class="auth-title">${t('مرحبًا بعودتك')} <span aria-hidden="true">👋</span><br>${t('نظّم عملاءك ومبيعاتك اليوم.')}</h1>
-    <p class="auth-sub">${t('سجّل الدخول لمتابعة عملائك وطلبياتك وأقساطك في مكان واحد.')}</p>
+    <h1 class="auth-title auth-title-gap">${t('مرحبًا بعودتك')} <span aria-hidden="true">👋</span><br>${t('نظّم عملاءك ومبيعاتك اليوم.')}</h1>
     ${msg ? `<div class="err-msg" role="alert">${esc(t(msg))}</div>` : ''}
     <form id="loginForm" method="post" action="#" autocomplete="on">
       <div class="field"><label for="username">${t('اسم المستخدم')}</label><div class="auth-inp">${AUTH_ICONS.user}<input class="inp" dir="ltr" id="username" name="username" autocomplete="username" placeholder="${t('اسم المستخدم أو البريد الإلكتروني')}" required autofocus></div></div>
