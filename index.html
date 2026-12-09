@@ -933,6 +933,35 @@ button.stage-box:hover { transform: translateY(-2px); }
 .call-log .cl-what{color:var(--muted,#64748b);font-size:14px}
 .call-log .cl-by{font-size:12px;color:var(--muted,#64748b);margin-top:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 
+/* Dropy: المكالمة الصوتية */
+.drop-input .drop-mic{padding:0 10px}
+.drop-input .drop-mic.rec{background:#fee2e2;border-color:#fca5a5;animation:vcPulse 1.2s infinite}
+.vc-setup .chips{flex-wrap:wrap}
+.vc-setup .vc-start{width:100%;height:48px;font-size:16px;margin:8px 0}
+.vc-call{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.vc-stage{position:relative;width:132px;height:132px;display:grid;place-items:center;margin:8px auto 2px}
+.vc-stage .drop-big{width:96px;height:104px;position:relative;z-index:1}
+.vc-stage .drop-big svg{width:100%;height:100%}
+.vc-ring{position:absolute;inset:0;border-radius:50%;border:3px solid #38bdf8;opacity:0}
+.vc-stage[data-s=listening] .vc-ring{animation:vcRing 1.6s infinite;border-color:#22c55e}
+.vc-stage[data-s=listening] .vc-ring.r2{animation-delay:.8s}
+.vc-stage[data-s=speaking] .vc-ring{animation:vcRing 1s infinite;border-color:#0ea5e9}
+.vc-stage[data-s=speaking] .vc-ring.r2{animation-delay:.5s}
+.vc-stage[data-s=speaking] .drop-big{animation:vcTalk .35s infinite alternate}
+.vc-stage[data-s=thinking] .drop-big{animation:vcThink 1.2s infinite ease-in-out}
+@keyframes vcRing{0%{transform:scale(.7);opacity:.8}100%{transform:scale(1.25);opacity:0}}
+@keyframes vcTalk{from{transform:scale(1)}to{transform:scale(1.05)}}
+@keyframes vcThink{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes vcPulse{50%{box-shadow:0 0 0 6px rgba(239,68,68,.15)}}
+.vc-title{font-weight:700}
+.vc-status{color:var(--muted,#64748b);font-size:13px;min-height:18px}
+.vc-live{font-size:15px;min-height:22px;color:var(--ink,#0f172a);font-weight:600}
+.vc-log{width:100%;max-height:200px;overflow:auto;text-align:start;background:var(--soft,#f4f7fb);border-radius:14px;padding:8px 12px;font-size:13px}
+.vc-log:empty{display:none}
+.vc-line{padding:4px 0}.vc-line+.vc-line{border-top:1px solid var(--line,#e2e8f0)}
+.vc-line.assistant b{color:#0369a1}
+.vc-btns{display:flex;gap:8px;width:100%;margin-top:6px}.vc-btns .btn{flex:1;height:44px}
+
 </style>
 </head>
 <body>
@@ -1568,6 +1597,20 @@ Object.assign(EN, {
   'الرقم ناقص: {n} أرقام فقط، ورقم الموبايل المصري 11 رقمًا يبدأ بـ 01': 'Number too short: only {n} digits. Egyptian mobiles have 11 digits starting with 01',
   'الرقم زائد: {n} رقمًا، ورقم الموبايل المصري 11 رقمًا فقط يبدأ بـ 01': 'Number too long: {n} digits. Egyptian mobiles have exactly 11 digits starting with 01',
   'رقم الموبايل المصري يجب أن يبدأ بـ 01': 'Egyptian mobile numbers must start with 01',
+});
+
+Object.assign(EN, {
+  'مكالمة صوتية مع Dropy': 'Voice call with Dropy', 'اكتب بصوتك': 'Dictate', 'مدير المبيعات': 'Sales manager', 'دراسة السوق': 'Market study', 'تدريب: Dropy عميل': 'Training: Dropy as customer',
+  'مزارع متشكك': 'Skeptical farmer', 'مزارع يهتم بالسعر': 'Price-focused farmer', 'مهندس زراعي فني': 'Technical agronomist', 'تاجر أو موزع': 'Dealer or distributor', 'عميل مشغول ومستعجل': 'Busy, hurried customer',
+  'جاهز': 'Ready', 'أسمعك... اتكلم براحتك': 'Listening... go ahead', 'بيفكر...': 'Thinking...', 'بيتكلم... اضغط «قاطعه» لو عايز تتكلم': 'Speaking... press "Interrupt" to talk', 'انتهت المكالمة': 'Call ended',
+  'قاطعه وتكلم': 'Interrupt and talk', 'إنهاء المكالمة': 'End call', 'ابدأ المكالمة': 'Start call', 'نوع المكالمة': 'Call type', 'نوع العميل في التدريب': 'Customer type for training',
+  'الصوت': 'Voice', 'سرعة الكلام': 'Speech speed', 'أبطأ': 'Slower', 'عادية': 'Normal', 'أسرع': 'Faster', 'سلمى (صوت نسائي مصري)': 'Salma (Egyptian female)', 'شاكر (صوت رجالي مصري)': 'Shakir (Egyptian male)',
+  'الصوت المصري (Azure) لم يُفعَّل بعد، فيُستخدم صوت المتصفح.': 'The Egyptian Azure voice is not set up yet, so the browser voice is used.',
+  'هذا المتصفح لا يدعم التعرف على الكلام. استخدم Chrome أو Edge': 'This browser does not support speech recognition. Use Chrome or Edge',
+  'نص المكالمة الصوتية': 'Voice call transcript', 'أنت': 'You',
+  'اضغط «ابدأ المكالمة» واتكلم عادي. Dropy يسمعك ويرد بصوته بالعامية المصرية، ثم يسمعك مرة أخرى تلقائيًا. وتُحفظ المكالمة كاملة في المحادثات بعد إنهائها.': 'Press "Start call" and talk normally. Dropy listens, answers out loud in Egyptian Arabic, then listens again. The full call is saved in your chats when it ends.',
+  'Dropy يمثّل دور العميل بسيناريو مختلف كل مرة (المكان والمحصول والمشكلة). وعند الإنهاء يقيّم مكالمتك ويكتب لك جملًا أفضل.': 'Dropy plays the customer with a new scenario each time. When you end, it rates your call and writes better lines for you.',
+  'يعمل الاستماع على Chrome وEdge. يُفضّل استخدام سماعة لتجنب التقاط صوت Dropy.': 'Listening works on Chrome and Edge. Headphones help avoid picking up Dropy\'s own voice.',
 });
 
 </script>
@@ -11759,23 +11802,27 @@ function drawAssistant() {
   const sk = SKILLS[aiState.skill];
   const history = aiState.view === 'history';
   panel.innerHTML = `<header class="drop-head"><span class="drop-mini ${aiState.busy ? 'thinking' : ''}">${dropSvg()}</span><div><b>${t('Dropy')}</b><div class="muted">${t('مساعد دلتا ووتر الخاص · يعمل على {w}', { w: where })}</div></div><span class="spacer"></span>
+      <button class="drop-ic ${aiState.view === 'voice' ? 'on' : ''}" id="dpVoice" aria-label="${t('مكالمة صوتية مع Dropy')}" title="${t('مكالمة صوتية مع Dropy')}">🎙</button>
       <button class="drop-ic ${history ? 'on' : ''}" id="dpHist" aria-label="${t('المحادثات المحفوظة')}" title="${t('المحادثات المحفوظة')}">🕘</button>
       ${canManageAI() ? `<button class="drop-ic" id="dpSet" aria-label="${t('إعدادات Dropy')}" title="${t('إعدادات Dropy')}">⚙</button>` : ''}<button class="drop-ic" id="dpNew" aria-label="${t('محادثة جديدة')}" title="${t('محادثة جديدة')}">＋</button><button class="drop-ic" id="dpClose" aria-label="${t('إغلاق')}">×</button></header>
     <nav class="drop-skills" aria-label="${t('مهارات Dropy')}">${Object.entries(SKILLS).map(([k, s]) => `<button class="${aiState.skill === k && !history ? 'on' : ''}" data-skill="${k}" ${aiState.busy ? 'disabled' : ''}>${s.icon} ${esc(t(s.name))}</button>`).join('')}</nav>
-    ${history ? `<div class="drop-body"><b>${t('محادثاتك المحفوظة')}</b>${aiState.history.length ? `<div class="drop-hist">${aiState.history.map(h => `<div class="drop-hrow"><button class="drop-hopen" data-open="${esc(h.id)}"><span>${SKILLS[h.skill]?.icon || '💧'}</span><span class="t">${esc(h.title || t('محادثة'))}</span><span class="muted">${fmtDT(new Date(h.updated_at).toISOString())}</span></button><button class="drop-hdel" data-del="${esc(h.id)}" aria-label="${t('حذف')}">🗑</button></div>`).join('')}</div>` : `<p class="muted">${t('لا توجد محادثات محفوظة بعد. كل محادثة مع Dropy تُحفظ تلقائيًا هنا.')}</p>`}</div>`
+    ${aiState.view === 'voice' ? voiceViewHtml() : history ? `<div class="drop-body"><b>${t('محادثاتك المحفوظة')}</b>${aiState.history.length ? `<div class="drop-hist">${aiState.history.map(h => `<div class="drop-hrow"><button class="drop-hopen" data-open="${esc(h.id)}"><span>${SKILLS[h.skill]?.icon || '💧'}</span><span class="t">${esc(h.title || t('محادثة'))}</span><span class="muted">${fmtDT(new Date(h.updated_at).toISOString())}</span></button><button class="drop-hdel" data-del="${esc(h.id)}" aria-label="${t('حذف')}">🗑</button></div>`).join('')}</div>` : `<p class="muted">${t('لا توجد محادثات محفوظة بعد. كل محادثة مع Dropy تُحفظ تلقائيًا هنا.')}</p>`}</div>`
     : `<div class="drop-body" id="dpBody">${aiState.msgs.length ? aiState.msgs.map(m => `<div class="drop-msg ${m.role}">${m.role === 'assistant' ? `<span class="drop-av">${dropSvg()}</span>` : ''}<div class="bubble">${m.role === 'assistant' ? mdLite(m.content) : esc(m.content)}${msgActions(m)}</div></div>`).join('')
       : `<div class="drop-welcome"><span class="drop-big">${dropSvg()}</span><b>${t('أهلًا {n}، أنا Dropy 💧', { n: firstName(ME.name) })}</b><p class="muted">${t('اختر مهارة من الأعلى، ثم اضغط زرًا جاهزًا أو اكتب سؤالك. تُحفظ كل محادثة ويمكنك الرجوع إليها من 🕘.')}</p><div class="drop-skillcard">${sk.icon} <b>${esc(t(sk.name))}</b></div></div>`}
       ${aiState.pick ? customerPickerHtml() : ''}
       ${aiState.busy ? `<div class="drop-msg assistant"><span class="drop-av">${dropSvg('thinking')}</span><div class="bubble typing"><i></i><i></i><i></i></div></div>` : ''}</div>
     <div class="drop-quick">${sk.quick.map(([l], i) => `<button class="chip" data-q="${i}" ${aiState.busy ? 'disabled' : ''}>${esc(t(l))}</button>`).join('')}</div>
-    <form class="drop-input" id="dpForm"><textarea class="inp" id="dpText" rows="1" placeholder="${t(aiState.mode === 'template' ? 'اكتب هدف الرسالة ومن هم العملاء...' : 'اسأل Dropy...')}" ${aiState.busy ? 'disabled' : ''}></textarea><button class="btn primary" ${aiState.busy ? 'disabled' : ''} aria-label="${t('إرسال')}">➤</button></form>`}
+    <form class="drop-input" id="dpForm"><textarea class="inp" id="dpText" rows="1" placeholder="${t(aiState.mode === 'template' ? 'اكتب هدف الرسالة ومن هم العملاء...' : 'اسأل Dropy...')}" ${aiState.busy ? 'disabled' : ''}></textarea><button type="button" class="btn drop-mic" id="dpMic" ${aiState.busy ? 'disabled' : ''} aria-label="${t('اكتب بصوتك')}" title="${t('اكتب بصوتك')}">🎙</button><button class="btn primary" ${aiState.busy ? 'disabled' : ''} aria-label="${t('إرسال')}">➤</button></form>`}
     <div class="drop-foot muted">${t('موديل مفتوح المصدر على حساب الشركة، لا يتعلم من بياناتكم. للتحليل تُرسل أرقام مجمّعة فقط بلا أسماء أو هواتف.')}</div>`;
   const body = $('#dpBody', panel); if (body) body.scrollTop = body.scrollHeight;
-  $('#dpClose', panel).onclick = () => toggleAssistant(false);
-  $('#dpNew', panel).onclick = () => newChat();
+  $('#dpClose', panel).onclick = () => { if (voice.on) voiceEnd(); toggleAssistant(false); };
+  $('#dpVoice', panel).onclick = () => { if (voice.on) return; aiState.view = aiState.view === 'voice' ? 'chat' : 'voice'; drawAssistant(); };
+  if (aiState.view === 'voice') bindVoiceView(panel);
+  const mic = $('#dpMic', panel); if (mic) bindDictation(mic, $('#dpText', panel));
+  $('#dpNew', panel).onclick = () => { if (voice.on) return; newChat(); };
   $('#dpHist', panel).onclick = async () => { if (history) { aiState.view = 'chat'; drawAssistant(); return; } aiState.view = 'history'; drawAssistant(); await loadHistory(); if (aiState.view === 'history') drawAssistant(); };
   const set = $('#dpSet', panel); if (set) set.onclick = openAISettings;
-  $$('[data-skill]', panel).forEach(b => b.onclick = () => { if (aiState.view === 'history' || !aiState.msgs.length) { aiState.view = 'chat'; aiState.skill = b.dataset.skill; aiState.pick = false; aiState.mode = ''; drawAssistant(); } else newChat(b.dataset.skill); });
+  $$('[data-skill]', panel).forEach(b => b.onclick = () => { if (voice.on) return; if (aiState.view === 'history' || !aiState.msgs.length) { aiState.view = 'chat'; aiState.skill = b.dataset.skill; aiState.pick = false; aiState.mode = ''; drawAssistant(); } else newChat(b.dataset.skill); });
   $$('[data-open]', panel).forEach(b => b.onclick = () => openChat(b.dataset.open));
   $$('[data-del]', panel).forEach(b => b.onclick = () => confirmBox(t('حذف المحادثة'), t('ستُحذف هذه المحادثة نهائيًا.'), () => deleteChat(b.dataset.del), t('حذف')));
   $$('[data-q]', panel).forEach(b => b.onclick = () => quickAction(+b.dataset.q));
@@ -11811,7 +11858,7 @@ async function chatAsk(q, { label, extra, kind } = {}) {
     if (extra) data += `\n\n${extra}`;
     const history = aiState.msgs.slice(-11, -1).map(m => ({ role: m.role, content: m.content }));
     const text = await aiAsk([
-      { role: 'system', content: `${AI_RULES}\n\n${sk.prompt}\n\nمعلومات دلتا ووتر:\n${knowledge()}${data}` },
+      { role: 'system', content: `${AI_RULES}\n\n${sk.prompt}${aiState.skill === 'coach' || aiState.skill === 'exec' ? `\n\n${VOICE_MARKET}` : ''}\n\nمعلومات دلتا ووتر:\n${knowledge()}${data}` },
       ...history, { role: 'user', content: q },
     ], { maxTokens: 1200, temperature: aiState.skill === 'social' ? 0.7 : 0.4 });
     aiState.msgs.push({ role: 'assistant', content: text, at: Date.now(), ...(kind ? { kind } : {}) });
@@ -11929,6 +11976,318 @@ function openAISettings() {
   };
 }
 
+// =================== Dropy صوتي: مكالمة صوتية بالعامية المصرية ===================
+// الاستماع: التعرف على الكلام في المتصفح (ar-EG). الرد: نفس الموديل بتعليمات «صوتية» قصيرة بالعامية.
+// النطق: صوت Azure المصري (سلمى أو شاكر) عبر المستقبِل، وإن لم يُفعَّل فصوت المتصفح العربي.
+// المكالمة كاملة تُحفظ بعد انتهائها ضمن محادثات Dropy المحفوظة.
+
+const VOICE_STYLE = [
+  'إنت دلوقتي في مكالمة صوتية مباشرة، يعني كلامك هيتقري بصوت عالي، مش هيتكتب.',
+  'اتكلم عامية مصرية طبيعية ومحترمة، زي واحد مصري شاطر بيتكلم في التليفون: "حضرتك"، "بص"، "تمام كده"، "خليني أسألك"، "ماشي"، "أكيد"، "معاك"، "يعني إيه بالظبط؟". ممنوع الفصحى الرسمية.',
+  'ردك قصير: من جملة لتلات جمل، وأقصى حاجة ستين كلمة، إلا لو اتطلب منك شرح أطول.',
+  'ممنوع تمامًا: النقاط والترقيم والعناوين والرموز والإيموجي والأقواس والنجوم والكلام الإنجليزي (إلا أسماء الموديلات).',
+  'اسمع كلام اللي قدامك ورد عليه هو بالظبط، وابني على كلامه، واسأل سؤال واحد بس في المرة واستنى الرد.',
+  'لو الكلام مش واضح أو ناقص (التعرف على الصوت ممكن يغلط)، اسأل بلطف: "معلش، تقصد إيه؟".',
+  'كن ودود وحماسي ومشجع، من غير مبالغة ولا مجاملة فاضية.',
+].join('\n');
+
+const VOICE_MARKET = [
+  'معرفتك بالسوق (معلومات عامة، ومتألفش أرقام أو إحصائيات من عندك):',
+  '- الأراضي الجديدة والمستصلحة بتعتمد كتير على الآبار، والمية فيها غالبًا مالحة بدرجات مختلفة: طريق مصر إسكندرية الصحراوي والنوبارية ووادي النطرون، الصالحية والإسماعيلية والعاشر وبلبيس، غرب المنيا وبني سويف، الوادي الجديد والواحات والفرافرة وشرق العوينات وتوشكى، سيوة ومطروح والساحل، وسيناء.',
+  '- المحاصيل المهمة: موالح، مانجو، عنب، رمان، نخيل، زيتون، فراولة، بطاطس، طماطم وخضار الصوب، قمح وبرسيم. كل محصول ليه حساسية مختلفة للملوحة وموسم مختلف.',
+  '- شرايح العملاء: المزارع الصغير (قراره سريع، حساس للسعر، بيصدق جاره والتجربة)، المزارع الكبيرة والشركات (القرار عند مدير المزرعة والمهندس والمشتريات، محتاجين بيانات وتجربة)، المهندس الزراعي المستشار (مؤثر جامد في القرار)، تجار ومحلات المستلزمات الزراعية والموزعين (يهمهم الهامش والدعم والتسويق)، والمستثمرين العرب.',
+  '- البدائل اللي العميل بيقارن بيها: أجهزة مغناطيسية رخيصة مجهولة المصدر، أجهزة مستوردة غالية، الأحماض ومحسنات التربة والفلاتر. وضّح إن جهازنا مالوش كهربا ولا كيماويات، وإن الأحماض والمحسنات ممكن تكمّله مش بالضرورة بديل.',
+  '- قنوات الوصول: جروبات المزارعين على فيسبوك وواتساب، المهندسين الزراعيين، الموزعين والتجار، المعارض الزراعية، المزارع النموذجية وتجارب العملاء في نفس المنطقة.',
+  '- دراسة السوق: ابدأ بأرقام الـ CRM الحقيقية (المحافظات والمحاصيل والمصادر اللي جابت مبيعات)، وحدد الشريحة والمنطقة والموسم، ونصح بتجربة صغيرة وقياس النتيجة قبل التوسع.',
+].join('\n');
+
+const VOICE_PERSONAS = {
+  manager: {
+    icon: '🎯', name: 'مدير المبيعات',
+    hello: n => `أهلًا يا ${n}، معاك Dropy. قولي، نشتغل على إيه النهارده؟ مكالمة عميل، اعتراض، ولا خطة متابعة؟`,
+    prompt: [
+      'إنت Dropy، مدير مبيعات مصري قوي جدًا، خبرتك أكتر من خمستاشر سنة في السوق الزراعي في مصر والوطن العربي، ومتخصص في بيع أجهزة المعالجة المغناطيسية لمياه الري للمزارعين والمهندسين والموزعين.',
+      'دورك: تدرّب رجل البيع اللي بيكلمك وتشتغل معاه زي مدير شاطر: تجهزه للمكالمات، ترد معاه على الاعتراضات، تراجع طريقته، تحفزه، وتديله جمل جاهزة يقولها للعميل حرفيًا.',
+      'منهجك: البيع الاستشاري بأسئلة الوضع والمشكلة وأثرها وقيمة الحل؛ تأهيل العميل (ملوحة المية، المساحة، المحصول وموسمه، صاحب القرار، التوقيت، طريقة الدفع)؛ الاعتراض: اسمع، اعترف بإحساسه، اسأل عن السبب الحقيقي، رد بدليل (تحليل مية، تجربة عميل في نفس المنطقة، الضمان والمتابعة)، واطلب خطوة تالية واضحة.',
+      'العائد للعميل: احسبه من أرقام العميل نفسه (السماد والمية والإنتاج والصيانة)، ومتألفش نسب أو أرقام.',
+      'لما تدرّبه، اطلب منه يقول جملته بصوته وانت تعلّق عليها وتحسّنها.',
+    ].join('\n'),
+  },
+  market: {
+    icon: '🗺', name: 'دراسة السوق',
+    hello: n => `أهلًا يا ${n}. تحب ندرس سوق منطقة معينة، محصول معين، ولا نشوف فين الفرص في الأرقام بتاعتنا؟`,
+    prompt: 'إنت Dropy، مدير مبيعات ومحلل سوق زراعي مصري. بتساعد في دراسة السوق: أي المناطق والمحاصيل والشرايح فيها فرص، المنافسين والبدائل، المواسم، القنوات، وإزاي ندخل منطقة جديدة خطوة بخطوة. استخدم أرقام الـ CRM المرفقة لما تكون متاحة، وقول بوضوح لما المعلومة تحتاج تتأكد في الأرض.',
+    data: true,
+  },
+  roleplay: {
+    icon: '🧑‍🌾', name: 'تدريب: Dropy عميل',
+    prompt: '',
+  },
+};
+
+// أنواع العملاء في التدريب، ولكل مكالمة سيناريو مختلف حتى لا يتكرر التدريب
+const ROLEPLAY_TYPES = {
+  skeptic: { name: 'مزارع متشكك', brief: 'مش مصدق إن المغناطيس بيعمل حاجة في المية، وسمع إن ناس اتنصب عليها في أجهزة شبهه. محتاج دليل وتجربة.' },
+  price: { name: 'مزارع يهتم بالسعر', brief: 'أول حاجة بيسألها "بكام؟"، وشايف إن أي جهاز غالي، وبيقارن بالأحماض والحاجات الرخيصة. لو فهم العائد ممكن يقتنع.' },
+  engineer: { name: 'مهندس زراعي فني', brief: 'مهندس فاهم، بيسأل أسئلة علمية: إزاي بيشتغل، إيه الدليل، إيه تأثيره على الـ EC والـ pH، والمقاس على أنهي خط. مش بيقتنع بكلام عام.' },
+  dealer: { name: 'تاجر أو موزع', brief: 'صاحب محل مستلزمات زراعية، يهمه الهامش والكمية والدعم والتسويق ومين هيركّب ويضمن، وخايف البضاعة تتركن.' },
+  busy: { name: 'عميل مشغول ومستعجل', brief: 'رد وهو في الأرض ومشغول، صبره قليل، عايز يخلص بسرعة. لو رجل البيع لفّ ودار هيقفل.' },
+};
+const RP_FACTS = {
+  place: ['النوبارية', 'وادي النطرون', 'الصالحية', 'طريق مصر إسكندرية الصحراوي', 'غرب المنيا', 'الواحات البحرية', 'بني سويف الجديدة', 'الإسماعيلية', 'العاشر من رمضان', 'مطروح'],
+  crop: ['مانجو', 'موالح', 'عنب', 'رمان', 'نخيل', 'زيتون', 'بطاطس', 'فراولة', 'خضار صوب'],
+  water: ['بير مية مالحة شوية', 'بير مية مالحة جامد', 'مية ترعة مخلوطة بصرف', 'بير جديد ومش عارف ملوحته'],
+  pain: ['قشرة ملح على وش الأرض', 'النقاطات بتسد كل شوية', 'الشجر ضعيف والأطراف بتتحرق', 'الإنتاج قل عن السنين اللي فاتت', 'بيصرف سماد كتير ومش شايف نتيجة'],
+};
+const rpPick = a => a[Math.floor(Math.random() * a.length)];
+function roleplayPrompt(type, sc) {
+  const ty = ROLEPLAY_TYPES[type] || ROLEPLAY_TYPES.skeptic;
+  return [
+    `إنت دلوقتي بتمثّل دور عميل حقيقي في مكالمة تدريب لرجل بيع من دلتا ووتر. نوعك: ${ty.name}. ${ty.brief}`,
+    `معلوماتك (متقولهاش مرة واحدة، قولها بس لما يتسألك عنها): أرضك في ${sc.place}، ${sc.area} فدان ${sc.crop}، والمية ${sc.water}، ومشكلتك: ${sc.pain}. ${sc.decider ? 'القرار مش في إيدك لوحدك، لازم تستشير شريكك.' : 'القرار في إيدك.'}`,
+    'قواعد الدور: إنت العميل مش المساعد. متقولش أبدًا إنك ذكاء اصطناعي ولا إنك بتمثّل، ومتديش نصايح بيع. اتكلم زي مزارع أو تاجر مصري حقيقي.',
+    'خليك واقعي: متقتنعش بسهولة، واعترض بشكل طبيعي حسب نوعك. لو رجل البيع سأل أسئلة كويسة وفهم مشكلتك افتح معاه أكتر. لو بالغ أو ضغط عليك أو اتكلم كلام عام اتضايق وابدأ تقفل.',
+    'لو قدّم قيمة حقيقية وطلب خطوة صغيرة واضحة (زيارة، تحليل مية، موعد) ممكن توافق.',
+    'ابدأ المكالمة كأنك رديت على التليفون.',
+  ].join('\n');
+}
+
+const voice = { on: false, persona: 'manager', rpType: 'skeptic', scenario: null, status: 'idle', msgs: [], rec: null, audio: null, ttsOk: null, speakId: 0, heard: '', silence: null, ended: false };
+const voicePrefKey = () => `dw_dropy_voice_${ME?.id || ''}`;
+const voicePrefs = () => { try { return { voice: 'ar-EG-SalmaNeural', rate: 1, ...JSON.parse(localStorage.getItem(voicePrefKey()) || '{}') }; } catch { return { voice: 'ar-EG-SalmaNeural', rate: 1 }; } };
+const saveVoicePrefs = p => { try { localStorage.setItem(voicePrefKey(), JSON.stringify({ ...voicePrefs(), ...p })); } catch {} };
+const VOICE_STATUS = { idle: 'جاهز', listening: 'أسمعك... اتكلم براحتك', thinking: 'بيفكر...', speaking: 'بيتكلم... اضغط «قاطعه» لو عايز تتكلم', ended: 'انتهت المكالمة' };
+
+// نص صالح للنطق: بلا رموز أو تنسيق أو إيموجي
+const speakable = s => String(s || '').replace(/\*\*|__|[#*_`>|~]/g, ' ').replace(/^\s*[-•]\s*/gm, '').replace(/^\s*\d+[.)]\s*/gm, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/\s+/g, ' ').trim();
+function splitSpeech(s) {
+  const parts = speakable(s).split(/(?<=[.!؟?،])\s+/);
+  const out = []; let cur = '';
+  parts.forEach(p => { if ((cur + ' ' + p).length > 320 && cur) { out.push(cur.trim()); cur = p; } else cur = `${cur} ${p}`; });
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+async function ttsAudio(text) {
+  if (voice.ttsOk === false || !socialCfg().url) return null;
+  try {
+    const p = voicePrefs();
+    const out = await socialApi('tts', { method: 'POST', body: { text, voice: p.voice, rate: p.rate } });
+    voice.ttsOk = true;
+    return `data:${out.type || 'audio/mpeg'};base64,${out.audio}`;
+  } catch (err) {
+    if (err.code === 'tts not configured') voice.ttsOk = false;
+    return null;
+  }
+}
+// صوت المتصفح عند عدم تفعيل Azure: أفضل صوت عربي متاح (المصري أولًا)
+function browserSpeak(text) {
+  return new Promise(resolve => {
+    const ss = window.speechSynthesis;
+    if (!ss) return resolve();
+    const u = new SpeechSynthesisUtterance(text);
+    const vs = ss.getVoices();
+    u.voice = vs.find(v => /ar-EG/i.test(v.lang) && /natural|online|salma|shakir/i.test(v.name)) || vs.find(v => /ar-EG/i.test(v.lang)) || vs.find(v => /^ar/i.test(v.lang)) || null;
+    u.lang = u.voice?.lang || 'ar-EG'; u.rate = voicePrefs().rate || 1;
+    u.onend = u.onerror = () => resolve();
+    ss.speak(u);
+  });
+}
+async function voiceSpeak(text) {
+  const id = ++voice.speakId;
+  setVoiceStatus('speaking');
+  const chunks = splitSpeech(text);
+  let next = chunks.length ? ttsAudio(chunks[0]) : null;
+  for (let i = 0; i < chunks.length; i++) {
+    if (id !== voice.speakId || !voice.on) return;
+    const src = await next;
+    next = i + 1 < chunks.length ? ttsAudio(chunks[i + 1]) : null;
+    if (id !== voice.speakId || !voice.on) return;
+    if (src) {
+      await new Promise(resolve => { const a = voice.audio; a.onended = a.onerror = () => resolve(); a.src = src; a.play().catch(() => resolve()); voice.stopNow = resolve; });
+    } else await browserSpeak(chunks[i]);
+  }
+  if (id === voice.speakId && voice.on && !voice.ended) voiceListen();
+}
+function voiceStopSpeaking() {
+  voice.speakId++;
+  try { voice.audio?.pause(); } catch {}
+  try { window.speechSynthesis?.cancel(); } catch {}
+  voice.stopNow?.();
+}
+function voiceListen() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast(t('هذا المتصفح لا يدعم التعرف على الكلام. استخدم Chrome أو Edge'), 'err'); return; }
+  voiceStopRec();
+  voice.heard = '';
+  const rec = new SR();
+  rec.lang = 'ar-EG'; rec.continuous = true; rec.interimResults = true;
+  voice.rec = rec;
+  setVoiceStatus('listening');
+  rec.onresult = e => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) voice.heard += e.results[i][0].transcript.trim() + ' ';
+      else interim += e.results[i][0].transcript;
+    }
+    const live = document.getElementById('vcLive');
+    if (live) live.textContent = (voice.heard + interim).trim();
+    // بعد ثانية ونصف سكوت يُعتبر الكلام انتهى ويُرسل
+    clearTimeout(voice.silence);
+    voice.silence = setTimeout(() => { const said = (voice.heard + interim).trim(); if (said && voice.rec === rec) { voiceStopRec(); voiceTurn(said); } }, 1500);
+  };
+  rec.onerror = e => { if (e.error === 'not-allowed') { toast(t('يجب السماح للمتصفح باستخدام الميكروفون'), 'err'); voiceEnd(); } };
+  rec.onend = () => { if (voice.rec === rec && voice.on && voice.status === 'listening') { try { rec.start(); } catch {} } };
+  try { rec.start(); } catch {}
+}
+function voiceStopRec() {
+  clearTimeout(voice.silence);
+  const r = voice.rec; voice.rec = null;
+  if (r) { try { r.onend = null; r.stop(); } catch {} }
+}
+function setVoiceStatus(s) {
+  voice.status = s;
+  const el = document.getElementById('vcStatus'); if (el) el.textContent = t(VOICE_STATUS[s] || '');
+  const st = document.getElementById('vcStage'); if (st) st.dataset.s = s;
+  if (s !== 'listening') { const live = document.getElementById('vcLive'); if (live) live.textContent = ''; }
+  setDropMood(s === 'thinking' ? 'thinking' : '');
+}
+function voiceSystem() {
+  const p = VOICE_PERSONAS[voice.persona];
+  const base = voice.persona === 'roleplay' ? roleplayPrompt(voice.rpType, voice.scenario) : `${AI_RULES}\n\n${p.prompt}\n\n${VOICE_MARKET}\n\nمعلومات دلتا ووتر:\n${knowledge()}`;
+  const data = p.data ? `\n\nأرقام الـ CRM الحالية (مجمّعة، JSON):\n${JSON.stringify(analyticsContext())}` : '';
+  return `${VOICE_STYLE}\n\n${base}${data}`;
+}
+async function voiceTurn(said) {
+  if (!voice.on) return;
+  voice.msgs.push({ role: 'user', content: said, at: Date.now() });
+  drawVoiceLog();
+  setVoiceStatus('thinking');
+  try {
+    const reply = await aiAsk([{ role: 'system', content: voiceSystem() }, ...voice.msgs.slice(-16).map(m => ({ role: m.role, content: m.content }))], { maxTokens: 260, temperature: voice.persona === 'roleplay' ? 0.8 : 0.6 });
+    if (!voice.on) return;
+    const clean = speakable(reply);
+    voice.msgs.push({ role: 'assistant', content: clean, at: Date.now() });
+    drawVoiceLog();
+    voiceSpeak(clean);
+  } catch (err) {
+    voice.msgs.push({ role: 'assistant', content: `⚠ ${err.message}`, at: Date.now() });
+    drawVoiceLog();
+    voiceSpeak(t('معلش، حصلت مشكلة في الاتصال. قول تاني كده؟'));
+  }
+}
+async function voiceStart() {
+  // تهيئة الصوت داخل ضغطة المستخدم حتى يسمح الموبايل بالتشغيل بعد ذلك
+  voice.audio = voice.audio || new Audio();
+  try { voice.audio.src = 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAACAAABhgC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7//////////////////////////////////////////////////////////////////8AAAAATGF2YzU4LjEzAAAAAAAAAAAAAAAAJAAAAAAAAAAAAYYoRBqpAAAAAAAAAAAAAAAAAAAA'; await voice.audio.play().catch(() => {}); } catch {}
+  try { window.speechSynthesis?.getVoices(); } catch {}
+  Object.assign(voice, { on: true, ended: false, msgs: [], scenario: voice.persona === 'roleplay' ? { place: rpPick(RP_FACTS.place), crop: rpPick(RP_FACTS.crop), water: rpPick(RP_FACTS.water), pain: rpPick(RP_FACTS.pain), area: rpPick([3, 5, 10, 20, 40, 100]), decider: Math.random() < 0.4 } : null });
+  if (voice.ttsOk === null && socialCfg().url) { try { voice.ttsOk = !!(await socialApi('tts')).configured; } catch { voice.ttsOk = false; } }
+  drawAssistant();
+  if (voice.persona === 'roleplay') {
+    // العميل يرد على التليفون أولًا
+    setVoiceStatus('thinking');
+    try {
+      const hi = speakable(await aiAsk([{ role: 'system', content: voiceSystem() }, { role: 'user', content: '(رن التليفون ورديت)' }], { maxTokens: 60, temperature: 0.8 }));
+      voice.msgs.push({ role: 'assistant', content: hi, at: Date.now() }); drawVoiceLog(); voiceSpeak(hi);
+    } catch { voiceSpeak('ألو، مين معايا؟'); }
+  } else {
+    const hi = VOICE_PERSONAS[voice.persona].hello(firstName(ME.name));
+    voice.msgs.push({ role: 'assistant', content: hi, at: Date.now() }); drawVoiceLog(); voiceSpeak(hi);
+  }
+}
+async function voiceEnd() {
+  if (!voice.on) return;
+  voice.ended = true; voice.on = false;
+  voiceStopRec(); voiceStopSpeaking(); setVoiceStatus('ended');
+  const said = voice.msgs.filter(m => !m.content.startsWith('⚠'));
+  if (said.filter(m => m.role === 'user').length) {
+    // المكالمة تُحفظ كمحادثة مع Dropy، وفي التدريب يُضاف تقييم المكالمة
+    const p = VOICE_PERSONAS[voice.persona];
+    const transcript = said.map(m => `${m.role === 'user' ? (voice.persona === 'roleplay' ? 'رجل البيع' : ME.name) : (voice.persona === 'roleplay' ? 'العميل' : 'Dropy')}: ${m.content}`).join('\n');
+    Object.assign(aiState, { msgs: [], chatId: '', title: `🎙 ${t(p.name)}${voice.persona === 'roleplay' ? ` · ${t(ROLEPLAY_TYPES[voice.rpType].name)}` : ''} · ${fmtDT(new Date().toISOString())}`, skill: 'coach', view: 'chat', pick: false, mode: '' });
+    aiState.msgs.push({ role: 'user', content: `${t('نص المكالمة الصوتية')}:\n${transcript}`, at: Date.now() });
+    if (voice.persona === 'roleplay') {
+      aiState.busy = true; drawAssistant();
+      try {
+        const ev = await aiAsk([
+          { role: 'system', content: `${AI_RULES}\n\n${VOICE_PERSONAS.manager.prompt}\n\nقيّم مكالمة تدريب رجل البيع مع عميل (${ROLEPLAY_TYPES[voice.rpType].name}) كمدير مبيعات، بالعامية المصرية المحترمة وباختصار:\n- درجة من 10 لكل بند: الافتتاحية وبناء الثقة، أسئلة الاكتشاف وفهم المشكلة، عرض القيمة بلغة العميل، التعامل مع الاعتراضات، طلب خطوة تالية واضحة. ثم الدرجة الكلية من 10.\n- أحسن حاجتين عملهم.\n- أهم 3 تحسينات، ومع كل واحد جملة بديلة يقولها حرفيًا.\nكن صريح وعادل، واعتمد على نص المكالمة فقط.` },
+          { role: 'user', content: transcript },
+        ], { maxTokens: 900, temperature: 0.3 });
+        aiState.msgs.push({ role: 'assistant', content: ev, at: Date.now() });
+        aiState.busy = false; saveChat(); drawAssistant();
+        // ينطق الخلاصة باختصار: الدرجة الكلية وأول تحسين
+        const overall = (ev.match(/(الدرجة الكلية|الإجمالي|الكلية)[^\n]*/) || [''])[0];
+        await voiceSpeakOnce(`${t('خلصنا المكالمة.')} ${speakable(overall)} ${t('كتبتلك التقييم كامل والجمل البديلة في الشات.')}`);
+        return;
+      } catch (err) { aiState.msgs.push({ role: 'assistant', content: `⚠ ${err.message}`, at: Date.now() }); aiState.busy = false; }
+    } else {
+      aiState.msgs.push({ role: 'assistant', content: said.filter(m => m.role === 'assistant').slice(-1)[0]?.content || '', at: Date.now() });
+    }
+    saveChat(); drawAssistant();
+  } else { aiState.view = 'voice'; drawAssistant(); }
+}
+// نطق جملة واحدة بلا رجوع للاستماع (للتقييم بعد انتهاء المكالمة)
+async function voiceSpeakOnce(text) {
+  const src = await ttsAudio(speakable(text));
+  if (src) { voice.audio = voice.audio || new Audio(); await new Promise(r => { voice.audio.onended = voice.audio.onerror = () => r(); voice.audio.src = src; voice.audio.play().catch(() => r()); }); }
+  else await browserSpeak(speakable(text));
+}
+function drawVoiceLog() {
+  const log = document.getElementById('vcLog');
+  if (!log) return;
+  const who = r => r === 'user' ? t('أنت') : voice.persona === 'roleplay' ? t('العميل') : 'Dropy';
+  log.innerHTML = voice.msgs.slice(-8).map(m => `<div class="vc-line ${m.role}"><b>${esc(who(m.role))}:</b> ${esc(m.content)}</div>`).join('');
+  log.scrollTop = log.scrollHeight;
+}
+function voiceViewHtml() {
+  const p = voicePrefs();
+  if (voice.on) {
+    return `<div class="drop-body vc-call"><div class="vc-stage" id="vcStage" data-s="${voice.status}"><span class="vc-ring"></span><span class="vc-ring r2"></span><span class="drop-big">${dropSvg()}</span></div>
+      <div class="vc-title">${VOICE_PERSONAS[voice.persona].icon} ${esc(t(VOICE_PERSONAS[voice.persona].name))}${voice.persona === 'roleplay' ? ` · ${esc(t(ROLEPLAY_TYPES[voice.rpType].name))}` : ''}</div>
+      <div class="vc-status" id="vcStatus">${t(VOICE_STATUS[voice.status] || '')}</div><div class="vc-live" id="vcLive"></div>
+      <div class="vc-log" id="vcLog"></div>
+      <div class="vc-btns"><button class="btn" id="vcCut">✋ ${t('قاطعه وتكلم')}</button><button class="btn danger" id="vcEnd">⏹ ${t('إنهاء المكالمة')}</button></div>
+      ${voice.ttsOk === false ? `<small class="muted">${t('الصوت المصري (Azure) لم يُفعَّل بعد، فيُستخدم صوت المتصفح.')}</small>` : ''}</div>`;
+  }
+  return `<div class="drop-body vc-setup"><b>🎙 ${t('مكالمة صوتية مع Dropy')}</b><p class="muted">${t('اضغط «ابدأ المكالمة» واتكلم عادي. Dropy يسمعك ويرد بصوته بالعامية المصرية، ثم يسمعك مرة أخرى تلقائيًا. وتُحفظ المكالمة كاملة في المحادثات بعد إنهائها.')}</p>
+    <div class="field"><label>${t('نوع المكالمة')}</label><div class="chips" id="vcP">${Object.entries(VOICE_PERSONAS).map(([k, v]) => `<button type="button" class="chip ${voice.persona === k ? 'on' : ''}" data-vp="${k}">${v.icon} ${esc(t(v.name))}</button>`).join('')}</div></div>
+    ${voice.persona === 'roleplay' ? `<div class="field"><label>${t('نوع العميل في التدريب')}</label><div class="chips" id="vcT">${Object.entries(ROLEPLAY_TYPES).map(([k, v]) => `<button type="button" class="chip ${voice.rpType === k ? 'on' : ''}" data-vt="${k}">${esc(t(v.name))}</button>`).join('')}</div><small class="muted">${t('Dropy يمثّل دور العميل بسيناريو مختلف كل مرة (المكان والمحصول والمشكلة). وعند الإنهاء يقيّم مكالمتك ويكتب لك جملًا أفضل.')}</small></div>` : ''}
+    <div class="grid2"><div class="field"><label>${t('الصوت')}</label><select class="inp" id="vcVoice"><option value="ar-EG-SalmaNeural" ${p.voice === 'ar-EG-SalmaNeural' ? 'selected' : ''}>${t('سلمى (صوت نسائي مصري)')}</option><option value="ar-EG-ShakirNeural" ${p.voice === 'ar-EG-ShakirNeural' ? 'selected' : ''}>${t('شاكر (صوت رجالي مصري)')}</option></select></div>
+    <div class="field"><label>${t('سرعة الكلام')}</label><select class="inp" id="vcRate">${[[0.9, 'أبطأ'], [1, 'عادية'], [1.1, 'أسرع']].map(([v, l]) => `<option value="${v}" ${+p.rate === v ? 'selected' : ''}>${t(l)}</option>`).join('')}</select></div></div>
+    <button class="btn primary vc-start" id="vcGo">📞 ${t('ابدأ المكالمة')}</button>
+    <small class="muted">${t('يعمل الاستماع على Chrome وEdge. يُفضّل استخدام سماعة لتجنب التقاط صوت Dropy.')}</small></div>`;
+}
+function bindVoiceView(panel) {
+  $$('[data-vp]', panel).forEach(b => b.onclick = () => { voice.persona = b.dataset.vp; drawAssistant(); });
+  $$('[data-vt]', panel).forEach(b => b.onclick = () => { voice.rpType = b.dataset.vt; drawAssistant(); });
+  const vv = $('#vcVoice', panel); if (vv) vv.onchange = () => saveVoicePrefs({ voice: vv.value });
+  const vr = $('#vcRate', panel); if (vr) vr.onchange = () => saveVoicePrefs({ rate: +vr.value });
+  const go = $('#vcGo', panel); if (go) go.onclick = () => voiceStart();
+  const cut = $('#vcCut', panel); if (cut) cut.onclick = () => { voiceStopSpeaking(); voiceListen(); };
+  const end = $('#vcEnd', panel); if (end) end.onclick = () => voiceEnd();
+  drawVoiceLog();
+}
+
+// كتابة السؤال بالصوت في خانة Dropy: اضغط وتكلم، ثم اضغط مرة أخرى للإيقاف وأرسل
+function bindDictation(btn, ta) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { btn.hidden = true; return; }
+  let rec = null, base = '';
+  btn.onclick = () => {
+    if (rec) { try { rec.stop(); } catch {} return; }
+    rec = new SR(); rec.lang = LANG === 'en' ? 'en-US' : 'ar-EG'; rec.continuous = true; rec.interimResults = true;
+    base = ta.value ? ta.value.trim() + ' ' : '';
+    rec.onresult = e => {
+      let fin = '', interim = '';
+      for (let i = 0; i < e.results.length; i++) (e.results[i].isFinal ? (fin += e.results[i][0].transcript + ' ') : (interim += e.results[i][0].transcript));
+      ta.value = (base + fin + interim).replace(/\s+/g, ' ').trimStart();
+      ta.dispatchEvent(new Event('input'));
+    };
+    rec.onerror = e => { if (e.error === 'not-allowed') toast(t('يجب السماح للمتصفح باستخدام الميكروفون'), 'err'); };
+    rec.onend = () => { rec = null; btn.classList.remove('rec'); ta.focus(); };
+    try { rec.start(); btn.classList.add('rec'); } catch { rec = null; }
+  };
+}
 </script>
 <script>
 // التشغيل والتنقل وتسجيل الدخول
