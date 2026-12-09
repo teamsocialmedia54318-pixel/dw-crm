@@ -980,6 +980,8 @@ button.stage-box:hover { transform: translateY(-2px); }
 .mem-log td{padding:6px 8px;font-size:13px;vertical-align:top}
 @media (max-width:640px){.mem-row{flex-direction:column}.mem-acts{max-width:none;justify-content:flex-start}}
 
+.ai-tts{border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:10px 14px 14px}.ai-tts legend{font-weight:700;padding:0 6px}
+
 </style>
 </head>
 <body>
@@ -1645,6 +1647,13 @@ Object.assign(EN, {
   'كل ما يتعلمه Dropy محفوظ داخل سيستم دلتا ووتر فقط، ولا يُرسل لأي جهة لتدريب موديلات. ولا يستخدم Dropy أي شيء هنا إلا بعد اعتماد الإدارة، ويمكن إيقافه أو حذفه في أي وقت.': 'Everything Dropy learns stays inside the Delta Water system and is never sent anywhere to train models. Dropy uses nothing here until management approves it, and anything can be paused or deleted at any time.',
   'يتعلم Dropy فقط مما يعتمده فريقكم في ذاكرته داخل السيستم، ولا تُستخدم بياناتكم لتدريب أي موديل. للتحليل تُرسل أرقام مجمّعة فقط بلا أسماء أو هواتف.': 'Dropy learns only from what your team approves in its memory inside the system; your data never trains any model. For analysis only aggregated numbers are sent, with no names or phones.',
   'ملفات PDF غير مدعومة حاليًا: احفظ الملف كـ Word أو نص ثم ارفعه': 'PDF is not supported yet: save it as Word or text, then upload',
+});
+
+Object.assign(EN, {
+  'سيرفر الصوت': 'Voice server', 'سيرفر الصوت لم يرسل صوتًا': 'The voice server sent no audio', 'صوت Dropy الخاص (سيرفر الشركة)': 'Dropy\'s own voice (company server)', 'عنوان سيرفر الصوت': 'Voice server address', 'اسم الصوت على السيرفر': 'Voice name on the server',
+  'لهجة Dropy في المكالمة': 'Dropy\'s dialect in calls', 'عامية مصرية': 'Egyptian colloquial', 'فصحى مبسطة': 'Simple standard Arabic', 'مفتاح سيرفر الصوت (اختياري)': 'Voice server key (optional)', 'جرّب الصوت': 'Test the voice',
+  'اكتب عنوان سيرفر الصوت أولًا': 'Enter the voice server address first', 'عنوان سيرفر الصوت يجب أن يبدأ بـ https://': 'The voice server address must start with https://', 'صوت دلتا الخاص من سيرفر الشركة': 'Delta\'s own voice from the company server', 'صوت Azure المصري': 'Azure Egyptian voice',
+  'عند تجهيز سيرفر الصوت داخل الشركة (صوت مستنسخ من تسجيل معتمد)، اكتب عنوانه هنا. المتصفح يكلّمه مباشرة، فلا يخرج النص ولا الصوت من الشركة. اتركه فارغًا لاستخدام صوت المتصفح.': 'When the in-house voice server is ready (a voice cloned from an approved recording), enter its address here. The browser talks to it directly, so neither text nor audio leaves the company. Leave empty to use the browser voice.',
 });
 
 </script>
@@ -11989,6 +11998,13 @@ function openAISettings() {
         <button type="button" class="chip ${cfg.provider === 'server' ? 'on' : ''}" data-p="server">🖥 ${t('سيرفر الشركة')}</button></div>
         <small class="muted">${t('الآن: Cloudflare بحساب الشركة. عند تجهيز سيرفر الشركة (Ollama أو أي خادم متوافق مع OpenAI) اختره واكتب عنوانه، ويعمل كل شيء كما هو.')}</small></div>
       <div class="grid2" id="aiSrv" ${cfg.provider === 'server' ? '' : 'hidden'}><div class="field"><label>${t('عنوان السيرفر')}</label><input class="inp" dir="ltr" id="aiUrl" value="${esc(cfg.serverUrl || '')}" placeholder="https://ai.deltawater.example"></div><div class="field"><label>${t('اسم الموديل على السيرفر')}</label><input class="inp" dir="ltr" id="aiModel" value="${esc(cfg.serverModel || '')}" placeholder="qwen2.5:14b"></div></div>
+      <fieldset class="ai-tts mt"><legend>🎙 ${t('صوت Dropy الخاص (سيرفر الشركة)')}</legend>
+        <small class="muted">${t('عند تجهيز سيرفر الصوت داخل الشركة (صوت مستنسخ من تسجيل معتمد)، اكتب عنوانه هنا. المتصفح يكلّمه مباشرة، فلا يخرج النص ولا الصوت من الشركة. اتركه فارغًا لاستخدام صوت المتصفح.')}</small>
+        <div class="grid2 mt"><div class="field"><label>${t('عنوان سيرفر الصوت')}</label><input class="inp" dir="ltr" id="aiTtsUrl" value="${esc(cfg.ttsUrl || '')}" placeholder="https://voice.deltawater.example"></div>
+        <div class="field"><label>${t('اسم الصوت على السيرفر')}</label><input class="inp" dir="ltr" id="aiTtsVoice" value="${esc(cfg.ttsVoice || 'delta')}"></div></div>
+        <div class="grid2"><div class="field"><label>${t('لهجة Dropy في المكالمة')}</label><select class="inp" id="aiTtsDialect">${optsT([['eg', 'عامية مصرية'], ['msa', 'فصحى مبسطة']], cfg.ttsDialect || 'eg')}</select></div>
+        <div class="field"><label>${t('مفتاح سيرفر الصوت (اختياري)')}</label><input class="inp" dir="ltr" type="password" autocomplete="off" id="aiTtsKey" value="${esc(cfg.ttsKey || '')}"></div></div>
+        <button type="button" class="btn" id="aiTtsTest">🔊 ${t('جرّب الصوت')}</button> <span class="muted" id="aiTtsMsg"></span></fieldset>
       <div class="field"><label>${t('من يرى Dropy')}</label><select class="inp" id="aiWho">${optsT([['all', 'كل المستخدمين'], ['team', 'الإدارة وفريق السوشيال فقط']], cfg.who || 'all')}</select></div>
       <label class="chk"><input type="checkbox" id="aiOn" ${cfg.enabled === false ? '' : 'checked'}> ${t('Dropy مفعّل')}</label>
       <div class="field mt"><label>${t('مكتبة معلومات دلتا ووتر (ما يعرفه Dropy عن الشركة والمنتجات والأسئلة الشائعة)')}</label><textarea class="inp" id="aiKb" rows="12">${esc(cfg.kb || defaultKnowledge())}</textarea>
@@ -11997,7 +12013,7 @@ function openAISettings() {
     footer: `<button class="btn primary" id="aiSave">${t('حفظ')}</button>`,
   });
   $$('#aiProv .chip', m.el).forEach(b => b.onclick = () => { $$('#aiProv .chip', m.el).forEach(x => x.classList.toggle('on', x === b)); $('#aiSrv', m.el).hidden = b.dataset.p !== 'server'; });
-  const read = () => ({ provider: $('#aiProv .chip.on', m.el).dataset.p, serverUrl: $('#aiUrl', m.el).value.trim().replace(/\/+$/, ''), serverModel: $('#aiModel', m.el).value.trim(), who: $('#aiWho', m.el).value, enabled: $('#aiOn', m.el).checked, kb: $('#aiKb', m.el).value.trim().slice(0, 8000), serverKey: cfg.serverKey || '', teach: cfg.teach || 'all' });
+  const read = () => ({ provider: $('#aiProv .chip.on', m.el).dataset.p, serverUrl: $('#aiUrl', m.el).value.trim().replace(/\/+$/, ''), serverModel: $('#aiModel', m.el).value.trim(), who: $('#aiWho', m.el).value, enabled: $('#aiOn', m.el).checked, kb: $('#aiKb', m.el).value.trim().slice(0, 8000), serverKey: cfg.serverKey || '', teach: cfg.teach || 'all', ttsUrl: $('#aiTtsUrl', m.el).value.trim().replace(/\/+$/, ''), ttsVoice: $('#aiTtsVoice', m.el).value.trim() || 'delta', ttsDialect: $('#aiTtsDialect', m.el).value, ttsKey: $('#aiTtsKey', m.el).value.trim() });
   $('#aiTest', m.el).onclick = async () => {
     const msg = $('#aiMsg', m.el), prev = DB.settings.ai;
     msg.textContent = t('جارٍ الاختبار...');
@@ -12006,8 +12022,16 @@ function openAISettings() {
     catch (err) { msg.textContent = `✗ ${err.message}`; }
     DB.settings.ai = prev;
   };
+  $('#aiTtsTest', m.el).onclick = async () => {
+    const v = read(), msg = $('#aiTtsMsg', m.el);
+    if (!v.ttsUrl) { msg.textContent = t('اكتب عنوان سيرفر الصوت أولًا'); return; }
+    msg.textContent = t('جارٍ الاختبار...');
+    try { const url = await companySpeech(v.ttsDialect === 'msa' ? 'مرحبًا، معك Dropy من دلتا ووتر. كيف أساعدك اليوم؟' : 'أهلًا بحضرتك، معاك Dropy من دلتا ووتر. أقدر أساعدك في إيه النهارده؟', v); const a = new Audio(url); a.onended = () => URL.revokeObjectURL(url); await a.play(); msg.textContent = '✓'; }
+    catch (err) { msg.textContent = `✗ ${err.message}`; }
+  };
   $('#aiSave', m.el).onclick = () => {
     const v = read();
+    if (v.ttsUrl && !/^https:\/\/[\w.-]+(:\d+)?(\/[\w./-]*)?$/.test(v.ttsUrl)) { toast(t('عنوان سيرفر الصوت يجب أن يبدأ بـ https://'), 'err'); return; }
     if (v.provider === 'server' && !/^https?:\/\/[\w.-]+(:\d+)?(\/[\w./-]*)?$/.test(v.serverUrl)) { toast(t('اكتب عنوان السيرفر بشكل صحيح'), 'err'); return; }
     DB.settings.ai = v;
     audit('settings', 'settings', null, 'تعديل إعدادات Dropy', null, [{ field: 'مكان التشغيل', from: '', to: v.provider === 'server' ? v.serverUrl : 'Cloudflare' }]);
@@ -12042,7 +12066,8 @@ const VOICE_STYLE_MSA = [
   'كن ودودًا ومتحمسًا ومشجعًا، دون مبالغة أو مجاملة فارغة.',
 ].join('\n');
 // Dropy يتحدث بالعامية المصرية فقط مع صوت Azure المصري، وبالفصحى المبسطة مع صوت المتصفح
-const voiceEgyptian = () => voice.ttsOk === true;
+// صوت دلتا الخاص (سيرفر الشركة) يتحدث باللهجة المختارة في الإعدادات، وصوت Azure المصري بالعامية، وصوت المتصفح بالفصحى
+const voiceEgyptian = () => voice.engine === 'server' ? aiCfg().ttsDialect !== 'msa' : voice.engine === 'azure';
 const vt = (eg, msa) => voiceEgyptian() ? eg : msa;
 
 const VOICE_MARKET = [
@@ -12121,7 +12146,26 @@ function splitSpeech(s) {
   if (cur.trim()) out.push(cur.trim());
   return out;
 }
+// صوت دلتا الخاص: سيرفر الشركة (Chatterbox أو أي خادم متوافق مع OpenAI /v1/audio/speech).
+// المتصفح يكلّم سيرفر الشركة مباشرة، فلا يمر النص ولا الصوت على أي جهة خارجية
+async function companySpeech(text, cfg = aiCfg()) {
+  const base = String(cfg.ttsUrl || '').replace(/\/+$/, '');
+  const res = await fetch(`${base}/v1/audio/speech`, {
+    method: 'POST', cache: 'no-store',
+    headers: { 'Content-Type': 'application/json', ...(cfg.ttsKey ? { Authorization: `Bearer ${cfg.ttsKey}` } : {}) },
+    body: JSON.stringify({ model: 'chatterbox', input: text, voice: cfg.ttsVoice || 'delta', language: 'ar', response_format: 'wav', speed: voicePrefs().rate || 1 }),
+  });
+  if (!res.ok) throw new Error(`${t('سيرفر الصوت')}: HTTP ${res.status}`);
+  const blob = await res.blob();
+  if (!blob.size) throw new Error(t('سيرفر الصوت لم يرسل صوتًا'));
+  return URL.createObjectURL(blob);
+}
 async function ttsAudio(text) {
+  if (voice.engine === 'server') {
+    try { if (voice.lastUrl) URL.revokeObjectURL(voice.lastUrl); voice.lastUrl = await companySpeech(text); return voice.lastUrl; }
+    // لو سيرفر الصوت لا يرد، يكمل Dropy بقية المكالمة بصوت المتصفح وبالفصحى
+    catch { voice.engine = 'browser'; return null; }
+  }
   if (voice.ttsOk === false || !socialCfg().url) return null;
   try {
     const p = voicePrefs();
@@ -12160,7 +12204,7 @@ function speechQueue() {
       if (q.items.length) {
         const s = q.items.shift();
         setVoiceStatus('speaking');
-        const src = voiceEgyptian() ? await ttsAudio(s) : null;
+        const src = voice.engine !== 'browser' ? await ttsAudio(s) : null;
         if (id !== voice.speakId || !voice.on) return;
         if (src) await new Promise(resolve => { const a = voice.audio; a.onended = a.onerror = () => resolve(); a.src = src; a.play().catch(() => resolve()); voice.stopNow = resolve; });
         else await browserSpeak(s);
@@ -12337,7 +12381,8 @@ async function voiceTurn(said) {
   memLoad();
   voiceMeterStart();
   Object.assign(voice, { on: true, ended: false, msgs: [], scenario: voice.persona === 'roleplay' ? { place: rpPick(RP_FACTS.place), crop: rpPick(RP_FACTS.crop), water: rpPick(RP_FACTS.water), pain: rpPick(RP_FACTS.pain), area: rpPick([3, 5, 10, 20, 40, 100]), decider: Math.random() < 0.4 } : null });
-  if (voice.ttsOk === null && socialCfg().url) { try { voice.ttsOk = !!(await socialApi('tts')).configured; } catch { voice.ttsOk = false; } }
+  if (voice.ttsOk === null && socialCfg().url && !aiCfg().ttsUrl) { try { voice.ttsOk = !!(await socialApi('tts')).configured; } catch { voice.ttsOk = false; } }
+  voice.engine = aiCfg().ttsUrl ? 'server' : voice.ttsOk === true ? 'azure' : 'browser';
   drawAssistant();
   if (voice.persona === 'roleplay') {
     // العميل يرد على التليفون أولًا
@@ -12384,7 +12429,7 @@ async function voiceEnd() {
 }
 // نطق جملة واحدة بلا رجوع للاستماع (للتقييم بعد انتهاء المكالمة)
 async function voiceSpeakOnce(text) {
-  const src = voiceEgyptian() ? await ttsAudio(speakable(text)) : null;
+  const src = voice.engine !== 'browser' ? await ttsAudio(speakable(text)) : null;
   if (src) { voice.audio = voice.audio || new Audio(); await new Promise(r => { voice.audio.onended = voice.audio.onerror = () => r(); voice.audio.src = src; voice.audio.play().catch(() => r()); }); }
   else await browserSpeak(speakable(text));
 }
@@ -12403,7 +12448,7 @@ function voiceViewHtml() {
       <div class="vc-status" id="vcStatus">${t(VOICE_STATUS[voice.status] || '')}</div><div class="vc-live" id="vcLive"></div>
       <div class="vc-log" id="vcLog"></div>
       <div class="vc-btns"><button class="btn" id="vcCut">✋ ${t('قاطعه وتكلم')}</button><button class="btn danger" id="vcEnd">⏹ ${t('إنهاء المكالمة')}</button></div>
-      ${voice.ttsOk === false ? `<small class="muted">${t('يتحدث Dropy بالفصحى المبسطة بصوت المتصفح.')}</small>` : ''}</div>`;
+      <small class="muted">${t(voice.engine === 'server' ? 'صوت دلتا الخاص من سيرفر الشركة' : voice.engine === 'azure' ? 'صوت Azure المصري' : 'يتحدث Dropy بالفصحى المبسطة بصوت المتصفح.')}</small></div>`;
   }
   return `<div class="drop-body vc-setup"><b>🎙 ${t('مكالمة صوتية مع Dropy')}</b><p class="muted">${t('اضغط «ابدأ المكالمة» واتكلم عادي. Dropy يسمعك ويرد بصوته فورًا، ثم يسمعك مرة أخرى تلقائيًا. وتُحفظ المكالمة كاملة في المحادثات بعد إنهائها.')}</p>
     <div class="field"><label>${t('نوع المكالمة')}</label><div class="chips" id="vcP">${Object.entries(VOICE_PERSONAS).map(([k, v]) => `<button type="button" class="chip ${voice.persona === k ? 'on' : ''}" data-vp="${k}">${v.icon} ${esc(t(v.name))}</button>`).join('')}</div></div>
