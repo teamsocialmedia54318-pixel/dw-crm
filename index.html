@@ -920,6 +920,19 @@ button.stage-box:hover { transform: translateY(-2px); }
 }
 .auth-title.auth-title-gap { margin-bottom: 24px; }
 
+/* سجل المكالمات التلقائي بشكل سجل الهاتف */
+.call-log .cl-day{font-size:12px;font-weight:700;color:var(--muted,#64748b);margin:12px 4px 6px}
+.call-log .cl-group{background:var(--soft,#f4f7fb);border-radius:16px;padding:2px 12px}
+.call-log .cl-row{display:flex;gap:12px;align-items:flex-start;padding:10px 0}
+.call-log .cl-row+.cl-row{border-top:1px solid var(--line,#e2e8f0)}
+.call-log .cl-ic{flex:0 0 32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;background:#e0f2fe;color:#0369a1}
+.call-log .cl-ic.out{background:#dcfce7;color:#15803d}
+.call-log .cl-ic.miss{background:#fee2e2;color:#b91c1c}
+.call-log .cl-main{flex:1;min-width:0}
+.call-log .cl-time{font-size:17px;font-weight:700;line-height:1.3}
+.call-log .cl-what{color:var(--muted,#64748b);font-size:14px}
+.call-log .cl-by{font-size:12px;color:var(--muted,#64748b);margin-top:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
 </style>
 </head>
 <body>
@@ -1531,6 +1544,26 @@ Object.assign(EN, {
   'يُعدَّل تاريخ الاستحقاق من «تعديل جدول الأقساط» أو «تأجيل القسط»، وتبقى التواريخ السابقة محفوظة': 'Due dates change through "Edit installment schedule" or "Postpone installment"; earlier dates are kept',
 });
 
+// سجل المكالمات التلقائي وسرعة الرد
+Object.assign(EN, {
+  '{n} دقيقة': '{n} min', '{n} ساعة': '{n} h', '{n} يوم': '{n} d', '{n} ث': '{n}s',
+  'مكالمة فائتة من العميل': 'Missed call from customer', 'مكالمة واردة من العميل': 'Incoming call from customer', 'مكالمة صادرة للعميل': 'Outgoing call to customer',
+  'رد سريع': 'Fast answer', 'رد متوسط': 'Average answer', 'رد متأخر': 'Late answer', 'بعد {n} ث من الرنين': 'after {n}s of ringing',
+  'لم يُرد عليها': 'Not answered', 'رنّت {n} ث': 'rang {n}s', 'عاود الاتصال بعد {d}': 'Called back after {d}', 'لم يُعاوَد الاتصال': 'Not called back',
+  'لم يرد العميل': 'Customer did not answer', 'ردّ العميل بعد {n} ث': 'Customer answered after {n}s',
+  'سجل المكالمات التلقائي': 'Automatic call log', 'لم يرصد تطبيق Delta Connect أي مكالمة مع هذا العميل بعد': 'Delta Connect has not recorded any call with this customer yet',
+  'عدد المكالمات': 'Calls', 'تم الرد': 'Answered', 'صادرة': 'Outgoing', 'واردة': 'Incoming', 'إجمالي مدة الحديث': 'Total talk time', 'أطول مكالمة': 'Longest call',
+  'متوسط سرعة الرد على العميل': 'Avg. answer speed', 'فائتة': 'Missed', 'فائتة لم يُعاوَد الاتصال بها': 'Missed, not called back',
+  'مدة المكالمة': 'Call duration', 'الرد': 'Answer', 'عرض كل المكالمات ({n})': 'Show all calls ({n})', 'مسجلة تلقائيًا': 'Logged automatically',
+  'مكالمة (تلقائي)': 'Call (auto)', 'مكالمات: {n} · مدة الحديث {d}': 'Calls: {n} · talk time {d}',
+});
+
+Object.assign(EN, {
+  '{h} ساعة و{m} دقيقة و{s} ثانية': '{h} h {m} mins {s} secs', '{m} دقيقة و{s} ثانية': '{m} mins {s} secs', 'ص': 'am', 'م': 'pm', 'أمس': 'Yesterday',
+  'مكالمة فائتة': 'Missed call', 'مكالمة واردة': 'Incoming call', 'مكالمة صادرة': 'Outgoing call',
+  'الأحد': 'Sunday', 'الاثنين': 'Monday', 'الثلاثاء': 'Tuesday', 'الأربعاء': 'Wednesday', 'الخميس': 'Thursday', 'الجمعة': 'Friday', 'السبت': 'Saturday',
+});
+
 </script>
 <script>
 // قارئ وكاتب xlsx من غير مكتبات خارجية، عشان النظام يشتغل بدون إنترنت
@@ -2117,7 +2150,7 @@ function followupCall(c, f) {
   if (real) return { state: 'verified', call: real };
   return near.length ? { state: 'attempt', count: near.length } : { state: 'none' };
 }
-const fmtDur = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+const fmtDur = s => { s = Math.round(+s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
 function callBadge(c, f) {
   const r = followupCall(c, f);
   if (r.state === 'verified') return `<span class="pill p-green" title="${esc(t('رصد تطبيق Delta Connect مكالمة فعلية مع العميل'))}">📞 ${t('مكالمة فعلية مؤكدة')} · <span dir="ltr">${fmtDur(r.call.d)}</span> · ${t(r.call.t === 'in' ? 'واردة' : 'صادرة')}</span>`;
@@ -2126,7 +2159,92 @@ function callBadge(c, f) {
   if (r.state === 'noapp') return `<span class="pill p-gray" title="${esc(t('لم يرفع تطبيق Delta Connect أي مكالمات لهذا الموظف بعد'))}">${t('غير موثقة: التطبيق غير مفعّل')}</span>`;
   return '';
 }
-function cloudCall(action, { base, rev, body, id } = {}) {
+// ------- سجل المكالمات التلقائي: كل مكالمة مع العميل تظهر في ملفه وفي «إنجاز اليوم» حتى لو لم تُكتب متابعة -------
+// المدة بالثانية من سجل الهاتف. سرعة الرد (w) والرنين (r) من تطبيق Delta Connect 1.9 فأحدث
+const CALL_FAST = 10, CALL_SLOW = 25;
+function callsOf(c) {
+  const keys = new Set(custPhones(c).map(phoneKey9).filter(k => k.length === 9));
+  return CALLS.items.filter(x => keys.has(x.n)).sort((a, b) => b.at - a.at);
+}
+// رقم الهاتف (آخر 9 أرقام) ← العميل
+function callCustomerIndex() {
+  const m = new Map();
+  liveCustomers().forEach(c => custPhones(c).forEach(p => { const k = phoneKey9(p); if (k.length === 9 && !m.has(k)) m.set(k, c); }));
+  return m;
+}
+const callAnswered = x => x.t !== 'missed' && x.d > 0;
+// لمكالمة فائتة من العميل: أول اتصال لاحق معه (صادر أو وارد تم الرد عليه)
+function callbackOf(x, list) {
+  if (x.t !== 'missed') return null;
+  return list.filter(y => y.at > x.at && (y.t === 'out' || callAnswered(y))).sort((a, b) => a.at - b.at)[0] || null;
+}
+const fmtGap = ms => { const m = Math.max(1, Math.round(ms / 60000)); return m < 60 ? t('{n} دقيقة', { n: m }) : m < 1440 ? t('{n} ساعة', { n: Math.round(m / 60) }) : t('{n} يوم', { n: Math.round(m / 1440) }); };
+const callDirText = x => t(x.t === 'missed' ? 'مكالمة فائتة من العميل' : x.t === 'in' ? 'مكالمة واردة من العميل' : 'مكالمة صادرة للعميل');
+function callSpeedPill(x, list) {
+  if (x.t === 'in' && x.w != null) {
+    const cls = x.w <= CALL_FAST ? 'p-green' : x.w <= CALL_SLOW ? 'p-orange' : 'p-red';
+    return `<span class="pill ${cls}">${t(x.w <= CALL_FAST ? 'رد سريع' : x.w <= CALL_SLOW ? 'رد متوسط' : 'رد متأخر')} · ${t('بعد {n} ث من الرنين', { n: x.w })}</span>`;
+  }
+  if (x.t === 'missed') {
+    const cb = list && callbackOf(x, list);
+    return `<span class="pill p-red">${t('لم يُرد عليها')}${x.r != null ? ` · ${t('رنّت {n} ث', { n: x.r })}` : ''}</span> ${cb ? `<span class="pill ${cb.at - x.at <= 3600000 ? 'p-green' : 'p-orange'}">${t('عاود الاتصال بعد {d}', { d: fmtGap(cb.at - x.at) })}</span>` : `<span class="pill p-red">⚠ ${t('لم يُعاوَد الاتصال')}</span>`}`;
+  }
+  if (x.t === 'out' && !x.d) return `<span class="pill p-orange">${t('لم يرد العميل')}${x.r != null ? ` · ${t('رنّت {n} ث', { n: x.r })}` : ''}</span>`;
+  if (x.t === 'out' && x.w != null) return `<span class="pill p-gray">${t('ردّ العميل بعد {n} ث', { n: x.w })}</span>`;
+  return '';
+}
+function callStats(list) {
+  const ans = list.filter(callAnswered), waits = list.filter(x => x.t === 'in' && x.w != null && callAnswered(x)).map(x => x.w);
+  const missed = list.filter(x => x.t === 'missed');
+  return {
+    total: list.length, answered: ans.length, talk: ans.reduce((s, x) => s + x.d, 0), longest: ans.reduce((m, x) => Math.max(m, x.d), 0),
+    avgWait: waits.length ? Math.round(waits.reduce((s, v) => s + v, 0) / waits.length) : null,
+    missed: missed.length, missedOpen: missed.filter(x => !callbackOf(x, list)).length,
+    out: list.filter(x => x.t === 'out').length, in: list.filter(x => x.t !== 'out').length,
+  };
+}
+function callsCard(c) {
+  const list = callsOf(c);
+  if (!list.length) return CALLS.items.length ? `<div class="card calls-card"><h3>📱 ${t('سجل المكالمات التلقائي')}</h3><div class="muted">${t('لم يرصد تطبيق Delta Connect أي مكالمة مع هذا العميل بعد')}</div></div>` : '';
+  const s = callStats(list);
+  const chip = (l, v, cls = '') => `<span class="chip ${cls}">${l}: <b>${v}</b></span>`, dur = v => `<span dir="ltr">${fmtDur(v)}</span>`;
+  // نفس شكل سجل مكالمات الهاتف: مجمعة باليوم، ولكل مكالمة الساعة والنوع والمدة بالدقيقة والثانية
+  const groups = [];
+  list.forEach(x => { const k = callDayLabel(x.at); const g = groups[groups.length - 1]; if (g && g.k === k) g.items.push(x); else groups.push({ k, items: [x] }); });
+  const row = x => `<div class="cl-row"><span class="cl-ic ${x.t === 'missed' || (x.t === 'out' && !x.d) ? 'miss' : x.t}" aria-hidden="true">${x.t === 'out' ? '↗' : x.t === 'in' ? '↙' : '↙'}</span><div class="cl-main"><div class="cl-time">${callClock(x.at)}</div><div class="cl-what">${esc(callPhoneText(x))}</div><div class="cl-by">${esc(userName(x.userId))} ${callSpeedPill(x, list)}</div></div></div>`;
+  const body = (gs) => gs.map(g => `<div class="cl-day">${esc(g.k)}</div><div class="cl-group">${g.items.map(row).join('')}</div>`).join('');
+  const firstN = []; let n = 0;
+  groups.forEach(g => { if (n < 10) { firstN.push(g); n += g.items.length; } });
+  const rest = groups.slice(firstN.length);
+  return `<div class="card calls-card"><h3>📱 ${t('سجل المكالمات التلقائي')}</h3>
+    <div class="chips">${chip(t('عدد المكالمات'), s.total)}${chip(t('تم الرد'), s.answered, 'p-green')}${chip(t('صادرة'), s.out)}${chip(t('واردة'), s.in)}${chip(t('إجمالي مدة الحديث'), esc(durWords(s.talk)))}${chip(t('أطول مكالمة'), esc(durWords(s.longest)))}${s.avgWait != null ? chip(t('متوسط سرعة الرد على العميل'), t('{n} ث', { n: s.avgWait })) : ''}${s.missed ? chip(t('فائتة'), s.missed, 'p-orange') : ''}${s.missedOpen ? chip(t('فائتة لم يُعاوَد الاتصال بها'), s.missedOpen, 'p-red') : ''}</div>
+    <div class="call-log mt">${body(firstN)}</div>
+    ${rest.length ? `<details class="mt"><summary>${t('عرض كل المكالمات ({n})', { n: list.length })}</summary><div class="call-log">${body(rest)}</div></details>` : ''}</div>`;
+}
+// «0 دقيقة و38 ثانية» كما يكتبها الهاتف
+function durWords(sec) {
+  sec = Math.round(+sec || 0);
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  return h ? t('{h} ساعة و{m} دقيقة و{s} ثانية', { h, m, s }) : t('{m} دقيقة و{s} ثانية', { m, s });
+}
+function callClock(ms) {
+  const d = new Date(ms), h = d.getHours(), m = String(d.getMinutes()).padStart(2, '0');
+  return `${h % 12 || 12}:${m} ${t(h < 12 ? 'ص' : 'م')}`;
+}
+function callDayLabel(ms) {
+  const d = new Date(ms), day = x => `${x.getFullYear()}-${x.getMonth()}-${x.getDate()}`;
+  const now = new Date(), y = new Date(now.getTime() - 86400000);
+  if (day(d) === day(now)) return t('اليوم');
+  if (day(d) === day(y)) return t('أمس');
+  const days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  return `${t(days[d.getDay()])} ${d.getDate()} ${monthName(d.getMonth())}${d.getFullYear() !== now.getFullYear() ? ` ${d.getFullYear()}` : ''}`;
+}
+// «مكالمة واردة، 0 دقيقة و38 ثانية» / «مكالمة صادرة» (لم يرد العميل) / «مكالمة فائتة»
+function callPhoneText(x) {
+  if (x.t === 'missed') return t('مكالمة فائتة');
+  const kind = t(x.t === 'in' ? 'مكالمة واردة' : 'مكالمة صادرة');
+  return x.d > 0 ? `${kind}، ${durWords(x.d)}` : kind;
+}function cloudCall(action, { base, rev, body, id } = {}) {
   const key = localStorage.getItem(CLOUD_KEY_STORE) || '';
   const call = window.google?.script?.run
     ? new Promise((ok, fail) => google.script.run.withSuccessHandler(s => ok(JSON.parse(s))).withFailureHandler(fail).rpc(action, key, base ?? '', rev ?? '', body ?? '{}', id ?? ''))
@@ -5382,6 +5500,9 @@ function relationTag(c, userId) {
 function customerTimeline(c) {
   const ev = [];
   followupsOf(c.id).forEach(f => ev.push({ at: f.at, fid: f.id, ic: f.viaVoice ? '🎙' : '📞', title: `${t(f.phase === 'after' ? 'متابعة ما بعد البيع' : 'متابعة')} · ${tv(f.outcome || '')}`, text: f.text, user: f.userId, extra: f.nextDate ? t('المتابعة التالية: {d}', { d: fmtDate(f.nextDate) }) : '', stage: stageById(f.stageId), html: callBadge(c, f) }));
+  // كل مكالمة رصدها تطبيق Delta Connect تظهر في المسار تلقائيًا، حتى لو لم تُكتب متابعة
+  const calls = callsOf(c);
+  calls.forEach(x => ev.push({ at: new Date(x.at).toISOString(), ic: '📱', title: callPhoneText(x), user: x.userId, html: `<span class="pill p-gray">${t('مسجلة تلقائيًا')}</span> ${callSpeedPill(x, calls)}` }));
   (c.stageHistory || []).forEach((h, i) => { if (i) ev.push({ at: h.at, ic: '➜', title: t('الانتقال إلى مرحلة: {s}', { s: label(stageById(h.stageId)) }), text: h.note, user: h.userId }); });
   DB.orders.filter(o => o.customerId === c.id && orderSeen(o)).forEach(o => ev.push({ at: o.createdAt, ic: '🧾', title: t('طلب {no}', { no: o.no }), text: `${money(o.total)} ${curLabel(o)} · ${t(PAY_TYPES[o.payType])} · ${t(ORDER_STATUS[o.status])}`, user: o.repId }));
   afterSalesOf(c.id).filter(a => a.status === 'done').forEach(a => ev.push({ at: a.doneAt, ic: '🤝', title: `${t('ما بعد البيع')} · ${tv(a.name)}`, text: a.feedback, user: a.doneBy, html: stars(a.satisfaction) }));
@@ -5459,7 +5580,7 @@ function openCustomer(id, tab = 'journey') {
     $$('.tab', dr).forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
     const body = $('#dbody', dr);
     if (tab === 'journey') {
-      body.innerHTML = customerTimeline(c);
+      body.innerHTML = callsCard(c) + customerTimeline(c);
       $$('[data-efu]', body).forEach(b => b.onclick = () => openFollowupEdit(b.dataset.efu, draw));
       // مكالمات جديدة من تطبيق Delta Connect: يُعاد رسم المسار لتظهر نتيجة التوثيق
       refreshCalls().then(n => { if (n && tab === 'journey' && document.body.contains(body)) draw(); });
@@ -5812,16 +5933,25 @@ function todayWork(day, who) {
     if (!mine(f.userId) || localDay(f.at) !== day) return;
     items.push({ at: f.at, kind: 'fu', userId: f.userId, c: custById(f.customerId), outcome: f.outcome, text: f.text, next: f.nextDate, voice: f.viaVoice });
   });
+  // المكالمات المرصودة من تطبيق Delta Connect تُحسب في إنجاز اليوم تلقائيًا حتى لو لم تُكتب متابعة
+  if (CALLS.items.length) {
+    const idx = callCustomerIndex();
+    CALLS.items.forEach(x => {
+      const at = new Date(x.at).toISOString(), c = idx.get(x.n);
+      if (!c || !customerVisible(c) || !mine(x.userId) || localDay(at) !== day) return;
+      items.push({ at, kind: 'call', userId: x.userId, c, call: x, text: callPhoneText(x) });
+    });
+  }
   return items.filter(i => i.c).sort((a, b) => String(b.at).localeCompare(String(a.at)));
 }
-const WORK_KINDS = { new: 'عميل جديد', fu: 'متابعة', order: 'طلب جديد' };
+const WORK_KINDS = { new: 'عميل جديد', fu: 'متابعة', order: 'طلب جديد', call: 'مكالمة (تلقائي)' };
 function workSection(items, td) {
   const all = todayWho === 'all';
   const cnt = k => items.filter(i => i.kind === k).length;
   const who = can('customers.view_all') ? `<select class="inp" id="who" style="width:auto" aria-label="${t('أعمال')}"><option value="${ME.id}" ${todayWho === ME.id ? 'selected' : ''}>${t('أعمالي')}</option><option value="all" ${all ? 'selected' : ''}>${t('كل الفريق')}</option>${DB.users.filter(u => u.active && u.id !== ME.id && inMyScope(u.id)).map(u => `<option value="${u.id}" ${todayWho === u.id ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select>` : '';
   return `<div class="section-bar jump-target" id="sec-work">${t('إنجاز اليوم ({n})', { n: items.length })}</div>
-  <div class="filters">${who}<span class="chips"><span class="chip">${t('عملاء جدد: {n}', { n: cnt('new') })}</span><span class="chip">${t('متابعات: {n}', { n: cnt('fu') })}</span>${cnt('order') ? `<span class="chip">${t('طلبات: {n}', { n: cnt('order') })}</span>` : ''}</span><span class="spacer"></span>${canExport() && items.length ? `<button class="btn" id="expWork">⬇ ${t('تصدير أعمال اليوم')}</button>` : ''}</div>
-  ${items.length ? `<div class="tbl-wrap" style="margin-bottom:14px"><table class="tbl"><thead><tr><th class="sticky-col">${t('العميل')}</th><th>${t('الوقت')}</th><th>${t('النوع')}</th>${all ? `<th>${t('الموظف')}</th>` : ''}<th>${t('النتيجة')}</th><th>${t('ما كُتب في المتابعة')}</th><th>${t('المتابعة التالية')}</th></tr></thead><tbody>${items.map(i => `<tr class="click" data-id="${i.c.id}"><td class="sticky-col card-title" data-label="">${esc(i.c.name)} <span class="muted">${esc(i.c.code)}</span></td><td data-label="${t('الوقت')}">${timeOf(i.at)}</td><td data-label="${t('النوع')}"><span class="pill ${i.kind === 'new' ? 'p-green' : i.kind === 'order' ? 'p-orange' : 'p-blue'}">${t(WORK_KINDS[i.kind])}</span></td>${all ? `<td data-label="${t('الموظف')}">${esc(userName(i.userId))}</td>` : ''}<td data-label="${t('النتيجة')}">${i.outcome ? esc(tv(i.outcome)) : '—'}${i.kind === 'fu' ? ` ${callBadge(i.c, { at: i.at, userId: i.userId, outcome: i.outcome, imported: i.imported })}` : ''}</td><td class="wrap card-wide" data-label="${t('ما كُتب في المتابعة')}">${i.voice ? '🎙 ' : ''}${esc(i.text || '')}</td><td data-label="${t('المتابعة التالية')}">${i.kind === 'fu' ? (i.next ? fmtDate(i.next) : t('بدون')) : '—'}</td></tr>`).join('')}</tbody></table></div>` : `<div class="card empty" style="margin-bottom:14px">${t('لم تُسجَّل أعمال اليوم بعد')}</div>`}`;
+  <div class="filters">${who}<span class="chips"><span class="chip">${t('عملاء جدد: {n}', { n: cnt('new') })}</span><span class="chip">${t('متابعات: {n}', { n: cnt('fu') })}</span>${cnt('order') ? `<span class="chip">${t('طلبات: {n}', { n: cnt('order') })}</span>` : ''}${cnt('call') ? `<span class="chip">📱 ${t('مكالمات: {n} · مدة الحديث {d}', { n: cnt('call'), d: fmtDur(items.filter(i => i.kind === 'call' && callAnswered(i.call)).reduce((s, i) => s + i.call.d, 0)) })}</span>` : ''}</span><span class="spacer"></span>${canExport() && items.length ? `<button class="btn" id="expWork">⬇ ${t('تصدير أعمال اليوم')}</button>` : ''}</div>
+  ${items.length ? `<div class="tbl-wrap" style="margin-bottom:14px"><table class="tbl"><thead><tr><th class="sticky-col">${t('العميل')}</th><th>${t('الوقت')}</th><th>${t('النوع')}</th>${all ? `<th>${t('الموظف')}</th>` : ''}<th>${t('النتيجة')}</th><th>${t('ما كُتب في المتابعة')}</th><th>${t('المتابعة التالية')}</th></tr></thead><tbody>${items.map(i => `<tr class="click" data-id="${i.c.id}"><td class="sticky-col card-title" data-label="">${esc(i.c.name)} <span class="muted">${esc(i.c.code)}</span></td><td data-label="${t('الوقت')}">${timeOf(i.at)}</td><td data-label="${t('النوع')}"><span class="pill ${i.kind === 'new' ? 'p-green' : i.kind === 'order' ? 'p-orange' : i.kind === 'call' ? 'p-gray' : 'p-blue'}">${t(WORK_KINDS[i.kind])}</span></td>${all ? `<td data-label="${t('الموظف')}">${esc(userName(i.userId))}</td>` : ''}<td data-label="${t('النتيجة')}">${i.kind === 'call' ? callSpeedPill(i.call, callsOf(i.c)) || '—' : i.outcome ? esc(tv(i.outcome)) : '—'}${i.kind === 'fu' ? ` ${callBadge(i.c, { at: i.at, userId: i.userId, outcome: i.outcome, imported: i.imported })}` : ''}</td><td class="wrap card-wide" data-label="${t('ما كُتب في المتابعة')}">${i.voice ? '🎙 ' : ''}${esc(i.text || '')}</td><td data-label="${t('المتابعة التالية')}">${i.kind === 'fu' ? (i.next ? fmtDate(i.next) : t('بدون')) : '—'}</td></tr>`).join('')}</tbody></table></div>` : `<div class="card empty" style="margin-bottom:14px">${t('لم تُسجَّل أعمال اليوم بعد')}</div>`}`;
 }
 function exportWork(items, td) {
   const all = todayWho === 'all';
