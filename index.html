@@ -1517,6 +1517,20 @@ Object.assign(EN, {
   'كل عملائك ومتابعاتك ومبيعاتك،': 'All your customers, follow-ups and sales,', 'في مكان واحد وبوضوح كامل.': 'in one place, perfectly clear.',
 });
 
+// توثيق المكالمات وضمان التقسيط والطلبية دون مراجعة
+Object.assign(EN, {
+  'رصد تطبيق Delta Connect مكالمة فعلية مع العميل': 'Delta Connect recorded a real call with the customer', 'مكالمة فعلية مؤكدة': 'Verified real call', 'واردة': 'incoming', 'صادرة': 'outgoing',
+  'محاولة اتصال لم يُرد عليها': 'Call attempt, no answer', 'لم تُرصد مكالمة على الهاتف': 'No call found on the phone', 'لم يرفع تطبيق Delta Connect أي مكالمات لهذا الموظف بعد': 'Delta Connect has not uploaded any calls for this user yet', 'غير موثقة: التطبيق غير مفعّل': 'Not verified: app not active',
+  'ضمان التقسيط': 'Installment guarantee', 'شيك بنكي': 'Bank cheque', 'إيصال أمانة': 'Promissory note', 'اسم البنك': 'Bank name', 'مثال: البنك الأهلي المصري': 'e.g. National Bank of Egypt',
+  'اختر ضمان التقسيط: شيك بنكي أو إيصال أمانة': 'Choose the installment guarantee: bank cheque or promissory note', 'اكتب اسم البنك الصادر منه الشيك': "Enter the cheque's bank name", 'لم يُحدد': 'Not set',
+  'تحويل الطلبية {no} إلى تقسيط': 'Convert order {no} to installments', 'تحويل إلى تقسيط': 'Convert to installments', 'التحويل إلى تقسيط': 'Conversion to installments', 'تم تحويل الطلبية إلى تقسيط': 'The order was converted to installments',
+  'الطلبية مسجلة نقدًا بقيمة {v}. اكتب سبب التحويل والجدول والضمان، ويُطبَّق التحويل مباشرة، ويبقى موضحًا في الطلبية أنها بدأت نقدًا.': 'The order is recorded as cash for {v}. Enter the reason, schedule and guarantee; the conversion applies immediately and the order keeps showing it started as cash.',
+  'حفظ الطلبية': 'Save order', 'تم حفظ الطلبية {no}. أرسلها إلى مجموعة الطلبيات من زر واتساب': 'Order {no} saved. Send it to the orders group with the WhatsApp button',
+  'تُحفظ الطلبية مباشرة ويصل إشعار للحسابات والإدارة. ويمكن تعديل جدول الأقساط لاحقًا من نافذة الطلبية، مع حفظ كل التواريخ السابقة.': 'The order is saved immediately and accounts and management are notified. The installment schedule can be edited later from the order window, keeping every earlier date.',
+  'سجّل الطلبية': 'recorded the order', 'سجّل طلبية جديدة للعميل {name}': 'recorded a new order for {name}', 'حوّل طلبية العميل {name} إلى تقسيط': 'converted the order of {name} to installments', 'حوّل الطلبية إلى تقسيط': 'converted the order to installments',
+  'يُعدَّل تاريخ الاستحقاق من «تعديل جدول الأقساط» أو «تأجيل القسط»، وتبقى التواريخ السابقة محفوظة': 'Due dates change through "Edit installment schedule" or "Postpone installment"; earlier dates are kept',
+});
+
 </script>
 <script>
 // قارئ وكاتب xlsx من غير مكتبات خارجية، عشان النظام يشتغل بدون إنترنت
@@ -1970,6 +1984,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 
 const RATINGS = ['مميز', 'جيد جدًا', 'جيد', 'ضعيف'];
 const PAY_TYPES = { cash: 'نقدًا', installment: 'تقسيط', deposit: 'مقدم' };
+// ضمان التقسيط والمقدم: شيك بنكي (مع اسم البنك) أو إيصال أمانة
+const GUARANTEE_TYPES = { cheque: 'شيك بنكي', promissory: 'إيصال أمانة' };
+const guaranteeText = g => g?.type ? `${t(GUARANTEE_TYPES[g.type] || g.type)}${g.type === 'cheque' && g.bank ? ` · ${g.bank}` : ''}` : '';
 const ORDER_STATUS = { active: 'سارية', postponed: 'مؤجلة', cancelled: 'ملغاة', delivered: 'تم التسليم', returned: 'مرتجعة' };
 const TICKET_STATUS = { new: 'جديد', assigned: 'مُسند', in_progress: 'قيد التنفيذ', resolved: 'تم الحل', closed: 'مغلق' };
 const TICKET_PRIORITY = { high: 'عاجل', normal: 'عادي', low: 'منخفض' };
@@ -2056,6 +2073,58 @@ async function cloudFetch(action, extra, post, body, key) {
     try { sessionStorage.setItem(RELAY_FLAG, String(Date.now() + 30 * 60 * 1000)); } catch {}
     return relay();
   }
+}
+// ------- توثيق المكالمات الفعلية من تطبيق Delta Connect -------
+// التطبيق يرفع مكالمات أرقام العملاء من سجل الهاتف، وتُطابق هنا مع كل متابعة: مكالمة رد فيها العميل واستمرت 10 ثوانٍ على الأقل
+// من الموظف نفسه وبرقم العميل، خلال 6 ساعات قبل تسجيل المتابعة أو نصف ساعة بعده
+const CALLS = { items: [], at: 0, fetchedAt: 0, loading: null };
+const CALLS_STORE = 'dw_calls_v1';
+const CALL_MIN_SEC = 10;
+const CALLS_START = Date.parse('2026-12-09T00:00:00Z');
+try { const s = JSON.parse(localStorage.getItem(CALLS_STORE) || 'null'); if (s) { CALLS.items = s.items || []; CALLS.at = s.at || 0; } } catch {}
+// يعيد عدد المكالمات الجديدة
+function refreshCalls(force) {
+  if (!cloudMode || !ME) return Promise.resolve(0);
+  if (!force && Date.now() - CALLS.fetchedAt < 2 * 60 * 1000) return Promise.resolve(0);
+  if (CALLS.loading) return CALLS.loading;
+  CALLS.loading = (async () => {
+    try {
+      const res = await cloudFetch('callsget', `&since=${CALLS.at || 0}`, false, null, localStorage.getItem(CLOUD_KEY_STORE) || '');
+      const out = await res.json();
+      if (!out.ok) return 0;
+      const ids = new Set(CALLS.items.map(c => c.id));
+      const fresh = (out.items || []).filter(c => !ids.has(c.id));
+      const min = Date.now() - 120 * 86400000;
+      CALLS.items = [...CALLS.items, ...fresh].filter(c => c.at >= min);
+      CALLS.at = out.at || Date.now();
+      CALLS.fetchedAt = Date.now();
+      try { localStorage.setItem(CALLS_STORE, JSON.stringify({ items: CALLS.items, at: CALLS.at })); } catch {}
+      return fresh.length;
+    } catch { return 0; } finally { CALLS.loading = null; }
+  })();
+  return CALLS.loading;
+}
+const phoneKey9 = p => normPhone(p).replace(/\D/g, '').slice(-9);
+// نتيجة توثيق متابعة: verified (مكالمة فعلية) / attempt (محاولة دون رد) / none (لا مكالمة) / noapp (الموظف لم يرفع أي مكالمات) / skip
+function followupCall(c, f) {
+  const at = Date.parse(f.at);
+  if (!at || at < CALLS_START || f.imported || f.outcome === 'رسالة واتساب') return { state: 'skip' };
+  const keys = new Set(custPhones(c).map(phoneKey9).filter(k => k.length === 9));
+  const mine = CALLS.items.filter(x => x.userId === f.userId);
+  if (!mine.length) return { state: 'noapp' };
+  const near = mine.filter(x => keys.has(x.n) && x.at >= at - 6 * 3600000 && x.at <= at + 30 * 60000);
+  const real = near.filter(x => x.t !== 'missed' && x.d >= CALL_MIN_SEC).sort((a, b) => b.d - a.d)[0];
+  if (real) return { state: 'verified', call: real };
+  return near.length ? { state: 'attempt', count: near.length } : { state: 'none' };
+}
+const fmtDur = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+function callBadge(c, f) {
+  const r = followupCall(c, f);
+  if (r.state === 'verified') return `<span class="pill p-green" title="${esc(t('رصد تطبيق Delta Connect مكالمة فعلية مع العميل'))}">📞 ${t('مكالمة فعلية مؤكدة')} · <span dir="ltr">${fmtDur(r.call.d)}</span> · ${t(r.call.t === 'in' ? 'واردة' : 'صادرة')}</span>`;
+  if (r.state === 'attempt') return `<span class="pill p-orange">📞 ${t('محاولة اتصال لم يُرد عليها')}</span>`;
+  if (r.state === 'none') return `<span class="pill p-red">⚠ ${t('لم تُرصد مكالمة على الهاتف')}</span>`;
+  if (r.state === 'noapp') return `<span class="pill p-gray" title="${esc(t('لم يرفع تطبيق Delta Connect أي مكالمات لهذا الموظف بعد'))}">${t('غير موثقة: التطبيق غير مفعّل')}</span>`;
+  return '';
 }
 function cloudCall(action, { base, rev, body, id } = {}) {
   const key = localStorage.getItem(CLOUD_KEY_STORE) || '';
@@ -2608,13 +2677,13 @@ const canTransferCustomer = c => !!c && customerVisible(c) && (ME.role === 'owne
 // ------- إشعارات التحويل: تظهر أعلى النظام بصوت، وتصل للموبايل فورًا حتى والنظام مغلق -------
 const NOTICE_KINDS = { follow: 'حوّل إليك العميل {name} للمتابعة', move: 'نقل إليك مسؤولية العميل {name}', support: 'حوّل إليك العميل {name} للدعم الفني', new: 'سجّل العميل {name} باسمك', social: 'حوّل إليك محادثة {name} من رسائل السوشيال',
   // الطلبيات والحسابات
-  ord_new: 'أرسل طلبية جديدة للعميل {name} وهي بانتظار المراجعة', ord_fwd: 'أرسل طلبية العميل {name} لاعتماد الإدارة', ord_ok: 'اعتمد طلبية العميل {name}',
+  ord_new: 'سجّل طلبية جديدة للعميل {name}', ord_fwd: 'أرسل طلبية العميل {name} لاعتماد الإدارة', ord_ok: 'اعتمد طلبية العميل {name}',
   ord_back: 'أعاد طلبية العميل {name} للحسابات للمراجعة', ord_edit: 'عدّل طلبية العميل {name}', ord_status: 'غيّر حالة طلبية العميل {name}',
   ord_paid: 'سجّل تحصيل قسط من العميل {name}',
   inst_post: 'طلب تغيير تاريخ قسط العميل {name} وبانتظار اعتماد الإدارة', inst_post_set: 'غيّر تاريخ قسط العميل {name}', inst_plan: 'عدّل جدول أقساط العميل {name}', inst_post_ok: 'اعتمد تغيير تاريخ قسط العميل {name}', inst_post_no: 'رفض تغيير تاريخ قسط العميل {name}',
   inst_note: 'كتب متابعة على قسط العميل {name}',
   inst_soon: 'تذكير: العميل {name} عليه قسط بعد أقل من أسبوع، يرجى المتابعة', inst_today: 'قسط العميل {name} مستحق اليوم', inst_late: 'قسط العميل {name} متأخر عن موعده',
-  conv_req: 'طلب تحويل طلبية العميل {name} من نقدي إلى تقسيط', conv_ok: 'وافق على تحويل طلبية العميل {name} إلى تقسيط', conv_no: 'رفض تحويل طلبية العميل {name} إلى تقسيط',
+  conv_req: 'طلب تحويل طلبية العميل {name} من نقدي إلى تقسيط', conv_ok: 'حوّل طلبية العميل {name} إلى تقسيط', conv_no: 'رفض تحويل طلبية العميل {name} إلى تقسيط',
   credit_set: 'غيّر الحالة الائتمانية للعميل {name}', ord_return: 'سجّل مرتجع على طلبية العميل {name}',
   referral: 'أحال العميل {name} إلى الوكيل وحوّله للإدارة' };
 // conv: تحويل محادثة من رسائل السوشيال (رقمها واسم صاحبها) بدل عميل مسجل
@@ -3300,8 +3369,8 @@ const customersToRows = (list, keys) => {
   return [cols.map(c => c[0].startsWith('cf_') ? c[1] : t(c[1])), ...list.map(x => cols.map(c => c[2](x)))];
 };
 const ordersToRows = list => [
-  ['رقم الطلب', 'التاريخ', 'العميل', 'رجل البيع', 'الجهاز', 'الكمية', 'الإجمالي', 'العملة', 'طريقة الدفع', 'المقدم', 'المحصّل', 'المتبقي', 'الحالة'].map(x => t(x)),
-  ...list.map(o => [o.no, fmtDate(o.date), custById(o.customerId)?.name || '', orderRepsName(o), o.items.map(i => deviceText(i.type, i.size)).join(' + '), o.items.reduce((s, i) => s + i.qty, 0), o.total, curLabel(o), t(PAY_TYPES[o.payType]), +o.deposit || 0, orderCollected(o), o.total - orderCollected(o), t(ORDER_STATUS[o.status])]),
+  ['رقم الطلب', 'التاريخ', 'العميل', 'رجل البيع', 'الجهاز', 'الكمية', 'الإجمالي', 'العملة', 'طريقة الدفع', 'ضمان التقسيط', 'المقدم', 'المحصّل', 'المتبقي', 'الحالة'].map(x => t(x)),
+  ...list.map(o => [o.no, fmtDate(o.date), custById(o.customerId)?.name || '', orderRepsName(o), o.items.map(i => deviceText(i.type, i.size)).join(' + '), o.items.reduce((s, i) => s + i.qty, 0), o.total, curLabel(o), t(PAY_TYPES[o.payType]), guaranteeText(o.guarantee), +o.deposit || 0, orderCollected(o), o.total - orderCollected(o), t(ORDER_STATUS[o.status])]),
 ];
 function grantRows(g) {
   const owner = userById(g.userId);
@@ -5312,7 +5381,7 @@ function relationTag(c, userId) {
 }
 function customerTimeline(c) {
   const ev = [];
-  followupsOf(c.id).forEach(f => ev.push({ at: f.at, fid: f.id, ic: f.viaVoice ? '🎙' : '📞', title: `${t(f.phase === 'after' ? 'متابعة ما بعد البيع' : 'متابعة')} · ${tv(f.outcome || '')}`, text: f.text, user: f.userId, extra: f.nextDate ? t('المتابعة التالية: {d}', { d: fmtDate(f.nextDate) }) : '', stage: stageById(f.stageId) }));
+  followupsOf(c.id).forEach(f => ev.push({ at: f.at, fid: f.id, ic: f.viaVoice ? '🎙' : '📞', title: `${t(f.phase === 'after' ? 'متابعة ما بعد البيع' : 'متابعة')} · ${tv(f.outcome || '')}`, text: f.text, user: f.userId, extra: f.nextDate ? t('المتابعة التالية: {d}', { d: fmtDate(f.nextDate) }) : '', stage: stageById(f.stageId), html: callBadge(c, f) }));
   (c.stageHistory || []).forEach((h, i) => { if (i) ev.push({ at: h.at, ic: '➜', title: t('الانتقال إلى مرحلة: {s}', { s: label(stageById(h.stageId)) }), text: h.note, user: h.userId }); });
   DB.orders.filter(o => o.customerId === c.id && orderSeen(o)).forEach(o => ev.push({ at: o.createdAt, ic: '🧾', title: t('طلب {no}', { no: o.no }), text: `${money(o.total)} ${curLabel(o)} · ${t(PAY_TYPES[o.payType])} · ${t(ORDER_STATUS[o.status])}`, user: o.repId }));
   afterSalesOf(c.id).filter(a => a.status === 'done').forEach(a => ev.push({ at: a.doneAt, ic: '🤝', title: `${t('ما بعد البيع')} · ${tv(a.name)}`, text: a.feedback, user: a.doneBy, html: stars(a.satisfaction) }));
@@ -5392,6 +5461,8 @@ function openCustomer(id, tab = 'journey') {
     if (tab === 'journey') {
       body.innerHTML = customerTimeline(c);
       $$('[data-efu]', body).forEach(b => b.onclick = () => openFollowupEdit(b.dataset.efu, draw));
+      // مكالمات جديدة من تطبيق Delta Connect: يُعاد رسم المسار لتظهر نتيجة التوثيق
+      refreshCalls().then(n => { if (n && tab === 'journey' && document.body.contains(body)) draw(); });
     } else if (tab === 'info') {
       const kv = (k, v) => `<div><div class="k">${k}</div><div class="val">${v || '<span class="muted">—</span>'}</div></div>`;
       const assistants = DB.users.filter(u => (u.assists || []).includes(c.ownerId) && !(c.assistantIds || []).includes(u.id)).map(u => u.id);
@@ -5750,7 +5821,7 @@ function workSection(items, td) {
   const who = can('customers.view_all') ? `<select class="inp" id="who" style="width:auto" aria-label="${t('أعمال')}"><option value="${ME.id}" ${todayWho === ME.id ? 'selected' : ''}>${t('أعمالي')}</option><option value="all" ${all ? 'selected' : ''}>${t('كل الفريق')}</option>${DB.users.filter(u => u.active && u.id !== ME.id && inMyScope(u.id)).map(u => `<option value="${u.id}" ${todayWho === u.id ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select>` : '';
   return `<div class="section-bar jump-target" id="sec-work">${t('إنجاز اليوم ({n})', { n: items.length })}</div>
   <div class="filters">${who}<span class="chips"><span class="chip">${t('عملاء جدد: {n}', { n: cnt('new') })}</span><span class="chip">${t('متابعات: {n}', { n: cnt('fu') })}</span>${cnt('order') ? `<span class="chip">${t('طلبات: {n}', { n: cnt('order') })}</span>` : ''}</span><span class="spacer"></span>${canExport() && items.length ? `<button class="btn" id="expWork">⬇ ${t('تصدير أعمال اليوم')}</button>` : ''}</div>
-  ${items.length ? `<div class="tbl-wrap" style="margin-bottom:14px"><table class="tbl"><thead><tr><th class="sticky-col">${t('العميل')}</th><th>${t('الوقت')}</th><th>${t('النوع')}</th>${all ? `<th>${t('الموظف')}</th>` : ''}<th>${t('النتيجة')}</th><th>${t('ما كُتب في المتابعة')}</th><th>${t('المتابعة التالية')}</th></tr></thead><tbody>${items.map(i => `<tr class="click" data-id="${i.c.id}"><td class="sticky-col card-title" data-label="">${esc(i.c.name)} <span class="muted">${esc(i.c.code)}</span></td><td data-label="${t('الوقت')}">${timeOf(i.at)}</td><td data-label="${t('النوع')}"><span class="pill ${i.kind === 'new' ? 'p-green' : i.kind === 'order' ? 'p-orange' : 'p-blue'}">${t(WORK_KINDS[i.kind])}</span></td>${all ? `<td data-label="${t('الموظف')}">${esc(userName(i.userId))}</td>` : ''}<td data-label="${t('النتيجة')}">${i.outcome ? esc(tv(i.outcome)) : '—'}</td><td class="wrap card-wide" data-label="${t('ما كُتب في المتابعة')}">${i.voice ? '🎙 ' : ''}${esc(i.text || '')}</td><td data-label="${t('المتابعة التالية')}">${i.kind === 'fu' ? (i.next ? fmtDate(i.next) : t('بدون')) : '—'}</td></tr>`).join('')}</tbody></table></div>` : `<div class="card empty" style="margin-bottom:14px">${t('لم تُسجَّل أعمال اليوم بعد')}</div>`}`;
+  ${items.length ? `<div class="tbl-wrap" style="margin-bottom:14px"><table class="tbl"><thead><tr><th class="sticky-col">${t('العميل')}</th><th>${t('الوقت')}</th><th>${t('النوع')}</th>${all ? `<th>${t('الموظف')}</th>` : ''}<th>${t('النتيجة')}</th><th>${t('ما كُتب في المتابعة')}</th><th>${t('المتابعة التالية')}</th></tr></thead><tbody>${items.map(i => `<tr class="click" data-id="${i.c.id}"><td class="sticky-col card-title" data-label="">${esc(i.c.name)} <span class="muted">${esc(i.c.code)}</span></td><td data-label="${t('الوقت')}">${timeOf(i.at)}</td><td data-label="${t('النوع')}"><span class="pill ${i.kind === 'new' ? 'p-green' : i.kind === 'order' ? 'p-orange' : 'p-blue'}">${t(WORK_KINDS[i.kind])}</span></td>${all ? `<td data-label="${t('الموظف')}">${esc(userName(i.userId))}</td>` : ''}<td data-label="${t('النتيجة')}">${i.outcome ? esc(tv(i.outcome)) : '—'}${i.kind === 'fu' ? ` ${callBadge(i.c, { at: i.at, userId: i.userId, outcome: i.outcome, imported: i.imported })}` : ''}</td><td class="wrap card-wide" data-label="${t('ما كُتب في المتابعة')}">${i.voice ? '🎙 ' : ''}${esc(i.text || '')}</td><td data-label="${t('المتابعة التالية')}">${i.kind === 'fu' ? (i.next ? fmtDate(i.next) : t('بدون')) : '—'}</td></tr>`).join('')}</tbody></table></div>` : `<div class="card empty" style="margin-bottom:14px">${t('لم تُسجَّل أعمال اليوم بعد')}</div>`}`;
 }
 function exportWork(items, td) {
   const all = todayWho === 'all';
@@ -5816,6 +5887,8 @@ function viewToday(root) {
   $$('[data-jump]', root).forEach(b => b.onclick = () => $(`#${b.dataset.jump}`, root)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   bindCallRows(root);
   $$('[data-ord]', root).forEach(b => b.onclick = () => openOrder(b.dataset.ord, route));
+  // توثيق المكالمات: عند وصول مكالمات جديدة من التطبيق تُحدَّث شارات «إنجاز اليوم»
+  refreshCalls().then(n => { if (n && document.body.contains(root) && location.hash.startsWith('#/today')) viewToday(root); });
 }
 function topSeason(m) {
   const counts = {};
@@ -6027,9 +6100,9 @@ function viewOrders(root, sub) {
   const all = visibleOrders();
   // قائمة المراجعة: الحسابات تشوف اللي بانتظارها، والإدارة تشوف اللي بانتظار اعتمادها
   const reviewQueue = all.filter(o => (canFinance() && reviewState(o) === 'accounts') || (isOwnerUser() && reviewState(o) === 'owner'));
-  if (st.tab === 'review' && !(canFinance() || isOwnerUser())) st.tab = 'orders';
+  if (st.tab === 'review' && !((canFinance() || isOwnerUser()) && reviewQueue.length)) st.tab = 'orders';
   root.innerHTML = `<div class="page-head"><h1>${t('الطلبات')}</h1><span class="spacer"></span>${canExport() && st.tab !== 'prices' ? `<button class="btn" id="exp">⬇ ${t('تصدير')}</button>` : ''}${can('orders.create') ? `<button class="btn primary" id="add">+ ${t('طلب جديد')}</button>` : ''}</div>
-  <div class="tabs">${canFinance() || isOwnerUser() ? `<button class="tab ${st.tab === 'review' ? 'on' : ''}" data-t="review">${t('بانتظار المراجعة')} <span class="c">(${reviewQueue.length})</span></button>` : ''}<button class="tab ${st.tab === 'orders' ? 'on' : ''}" data-t="orders">${t('جميع الطلبات')} <span class="c">(${all.length})</span></button><button class="tab ${st.tab === 'installments' ? 'on' : ''}" data-t="installments">${t('الأقساط')} <span class="c">(${installmentAlerts().length})</span></button><button class="tab ${st.tab === 'prices' ? 'on' : ''}" data-t="prices">${t('قائمة الأسعار')}</button></div><div id="ob"></div>`;
+  <div class="tabs">${(canFinance() || isOwnerUser()) && reviewQueue.length ? `<button class="tab ${st.tab === 'review' ? 'on' : ''}" data-t="review">${t('بانتظار المراجعة')} <span class="c">(${reviewQueue.length})</span></button>` : ''}<button class="tab ${st.tab === 'orders' ? 'on' : ''}" data-t="orders">${t('جميع الطلبات')} <span class="c">(${all.length})</span></button><button class="tab ${st.tab === 'installments' ? 'on' : ''}" data-t="installments">${t('الأقساط')} <span class="c">(${installmentAlerts().length})</span></button><button class="tab ${st.tab === 'prices' ? 'on' : ''}" data-t="prices">${t('قائمة الأسعار')}</button></div><div id="ob"></div>`;
   $$('.tab', root).forEach(b => b.onclick = () => { st.tab = b.dataset.t; if (location.hash !== '#/orders') history.replaceState(null, '', '#/orders'); viewOrders(root); });
   const add = $('#add', root);
   if (add) add.onclick = () => openOrderForm();
@@ -6061,7 +6134,7 @@ function viewOrders(root, sub) {
     filteredOrders = list;
     $('#ol', ob).innerHTML = list.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('الطلب')}</th><th>${t('التاريخ')}</th><th>${t('العميل')}</th>${can('orders.view_all') ? `<th>${t('رجل البيع')}</th>` : ''}<th>${t('الجهاز')}</th><th>${t('الكمية')}</th><th>${t('الإجمالي')}</th><th>${t('الدفع')}</th><th>${t('المحصّل')}</th><th>${t('المتبقي')}</th><th>${t('الحالة')}</th></tr></thead><tbody>${list.slice(0, 150).map(o => {
       const coll = orderCollected(o);
-      return `<tr class="click" data-o="${o.id}"><td><b>${o.no}</b></td><td>${fmtDate(o.date)}</td><td>${esc(custById(o.customerId)?.name)}</td>${can('orders.view_all') ? `<td>${esc(orderRepsName(o))}</td>` : ''}<td>${esc(o.items.map(i => deviceName(i.type, i.size)).join(' + '))}</td><td>${o.items.reduce((s, i) => s + i.qty, 0)}</td><td>${money(o.total)} ${curLabel(o)}</td><td>${t(PAY_TYPES[o.payType])}</td><td>${money(coll)}</td><td>${o.status === 'cancelled' ? '—' : money(o.total - coll)}</td><td>${statusPill(o.status)}${o.status === 'postponed' && o.postponedTo ? ` <span class="muted">${fmtDate(o.postponedTo)}</span>` : ''} ${reviewState(o) !== 'approved' ? reviewPill(o) : ''}${o.convRequest?.status === 'pending' ? ` <span class="pill p-orange">${t('طلب تحويل لتقسيط')}</span>` : ''}</td></tr>`;
+      return `<tr class="click" data-o="${o.id}"><td><b>${o.no}</b></td><td>${fmtDate(o.date)}</td><td>${esc(custById(o.customerId)?.name)}</td>${can('orders.view_all') ? `<td>${esc(orderRepsName(o))}</td>` : ''}<td>${esc(o.items.map(i => deviceName(i.type, i.size)).join(' + '))}</td><td>${o.items.reduce((s, i) => s + i.qty, 0)}</td><td>${money(o.total)} ${curLabel(o)}</td><td>${t(PAY_TYPES[o.payType])}</td><td>${money(coll)}</td><td>${o.status === 'cancelled' ? '—' : money(o.total - coll)}</td><td>${statusPill(o.status)}${o.status === 'postponed' && o.postponedTo ? ` <span class="muted">${fmtDate(o.postponedTo)}</span>` : ''} ${reviewState(o) !== 'approved' ? reviewPill(o) : ''}${o.convRequest?.status === 'pending' ? ` <span class="pill p-orange">${t('تحويل إلى تقسيط')}</span>` : ''}</td></tr>`;
     }).join('')}</tbody></table></div>` : `<div class="card empty">${t('لا توجد طلبات مطابقة')}</div>`;
     $$('[data-o]', ob).forEach(tr => tr.onclick = () => openOrder(tr.dataset.o, () => viewOrders(root)));
   };
@@ -6090,10 +6163,10 @@ function instRowsFiltered() {
 }
 // صفوف التصدير الكامل للأقساط (نفس أعمدة التقرير الشامل)
 function instExportRows(list) {
-  const head = ['الطلب', 'العميل', 'كود العميل', 'الهاتف', 'رجل البيع', 'تاريخ الشراء', 'تاريخ الاستحقاق الأصلي', 'تاريخ الاستحقاق الحالي', 'آخر تأجيل وسببه', 'قيمة القسط', 'المسدد', 'المتبقي', 'العملة', 'الحالة', 'أيام التأخير من الأصلي', 'أيام التأخير من الحالي', 'آخر تحصيل', 'آخر متابعة على القسط'].map(x => t(x));
+  const head = ['الطلب', 'العميل', 'كود العميل', 'الهاتف', 'رجل البيع', 'تاريخ الشراء', 'تاريخ الاستحقاق الأصلي', 'تاريخ الاستحقاق الحالي', 'آخر تأجيل وسببه', 'قيمة القسط', 'المسدد', 'المتبقي', 'العملة', 'الحالة', 'أيام التأخير من الأصلي', 'أيام التأخير من الحالي', 'آخر تحصيل', 'آخر متابعة على القسط', 'ضمان التقسيط'].map(x => t(x));
   return [head, ...list.map(({ o, i, c }) => {
     const ld = instLateDays(i), lastPost = (i.postpones || []).filter(p => p.status === 'approved').slice(-1)[0], lastPay = (i.payments || []).slice(-1)[0], lastNote = (i.notes || []).slice(-1)[0];
-    return [o.no, c?.name || '', c?.code || '', c?.phone1 || '', orderRepsName(o), fmtDate(o.date), fmtDate(instOrigDue(i)), fmtDate(i.due), lastPost ? `${fmtDate(lastPost.from)} ← ${fmtDate(lastPost.to)}: ${lastPost.reason}` : '', +i.amount || 0, instPaid(i), instRemain(i), curLabel(o), t(INST_STATUS[instStatus(i)]), ld.orig, ld.cur, lastPay ? `${fmtDate(lastPay.date)} ${money(lastPay.amount)} (${t(lastPay.kind === 'full' ? 'كلي' : 'جزئي')})` : (i.paid ? fmtDate(i.paidAt) : ''), lastNote ? `${fmtDT(lastNote.at)} ${userName(lastNote.by)}: ${lastNote.text}` : ''];
+    return [o.no, c?.name || '', c?.code || '', c?.phone1 || '', orderRepsName(o), fmtDate(o.date), fmtDate(instOrigDue(i)), fmtDate(i.due), lastPost ? `${fmtDate(lastPost.from)} ← ${fmtDate(lastPost.to)}: ${lastPost.reason}` : '', +i.amount || 0, instPaid(i), instRemain(i), curLabel(o), t(INST_STATUS[instStatus(i)]), ld.orig, ld.cur, lastPay ? `${fmtDate(lastPay.date)} ${money(lastPay.amount)} (${t(lastPay.kind === 'full' ? 'كلي' : 'جزئي')})` : (i.paid ? fmtDate(i.paidAt) : ''), lastNote ? `${fmtDT(lastNote.at)} ${userName(lastNote.by)}: ${lastNote.text}` : '', guaranteeText(o.guarantee)];
   })];
 }
 function drawInstallments(ob) {
@@ -6172,8 +6245,8 @@ function openOrderForm(customerId) {
     <div class="field"><label>${t('عنوان التسليم')}</label><input class="inp" id="ora" value="${esc(preset ? custAddress(preset) : '')}"></div>
     <div class="grid3"><div class="field"><label>${t('نسبة عمولة الموزع %')}</label><input class="inp" type="number" min="0" max="100" step="any" id="ocom" value="0"></div><div class="field"><label>${t('مشترك مع زميل')}</label><select class="inp" id="oshare">${opts(sellers().filter(u => u.id !== (preset?.ownerId || ME.id)).map(u => [u.id, u.name]), (preset?.assistantIds || [])[0] || '', t('بدون'))}</select></div><div class="field"><label>${t('نسبة الزميل %')}</label><input class="inp" type="number" min="0" max="100" step="any" id="osp" value="0"></div></div>
     <div class="field"><label>${t('ملاحظات')}</label><textarea class="inp" id="onote" rows="2" placeholder="${t('أي ملاحظات للحسابات أو للتوريد')}"></textarea></div>
-    <p class="muted">${t('بعد الإرسال تُحال الطلبية إلى الحسابات للمراجعة ثم لاعتماد الإدارة، ولن يمكنك تعديلها.')}</p>`,
-    footer: `<button class="btn primary" id="sv">${t('إرسال الطلبية للمراجعة')}</button>`,
+    <p class="muted">${t('تُحفظ الطلبية مباشرة ويصل إشعار للحسابات والإدارة. ويمكن تعديل جدول الأقساط لاحقًا من نافذة الطلبية، مع حفظ كل التواريخ السابقة.')}</p>`,
+    footer: `<button class="btn primary" id="sv">${t('حفظ الطلبية')}</button>`,
   });
   // طريقة الدفع تبدأ بما سجّله رجل البيع في بيانات العميل (تقسيط أو مقدم)
   let payType = preset && preset.market !== 'intl' && ['installment', 'deposit'].includes(preset.payType) ? preset.payType : 'cash';
@@ -6193,6 +6266,8 @@ function openOrderForm(customerId) {
   };
   // جدول الأقساط من محرر order-flow.js (توزيع مقترح متساوي، وكل قسط يتعدل تاريخه ومبلغه)
   let planEd = null;
+  // ضمان التقسيط (يبدأ بما سُجّل للعميل إن وُجد)
+  const gu = { type: preset?.payGuarantee?.type || '', bank: preset?.payGuarantee?.bank || '' };
   const rest = () => Math.max(0, total() - (+($('#dep', m.el)?.value) || 0));
   const schedule = () => {
     if (payType === 'cash') return [];
@@ -6214,7 +6289,8 @@ function openOrderForm(customerId) {
   const drawPay = () => {
     const box = $('#payBox', m.el);
     planEd = null;
-    box.innerHTML = payType === 'cash' ? '' : `<div class="grid3"><div class="field"><label>${t('قيمة المقدم')}</label><input class="inp" type="number" min="0" id="dep" value="0"></div>${payType === 'deposit' ? `<div class="field"><label>${t('تاريخ سداد المتبقي')}</label><input class="inp" type="date" id="first" value="${addMonths(today(), 1)}"></div>` : ''}</div><div id="plan"></div>`;
+    box.innerHTML = payType === 'cash' ? '' : `<div class="grid3"><div class="field"><label>${t('قيمة المقدم')}</label><input class="inp" type="number" min="0" id="dep" value="0"></div>${payType === 'deposit' ? `<div class="field"><label>${t('تاريخ سداد المتبقي')}</label><input class="inp" type="date" id="first" value="${addMonths(today(), 1)}"></div>` : ''}</div><div id="plan"></div><div id="guBox">${guaranteeField(gu)}</div>`;
+    if (payType !== 'cash') bindGuarantee($('#guBox', box), gu);
     const dep = $('#dep', box), first = $('#first', box);
     // جدول الأقساط المحدد في بيانات العميل (العدد والتواريخ والمبالغ) ومقدمه يُستخدمان كبداية، ويمكن تعديلهما
     const cp = selCust(), saved = payType === 'installment' ? (cp?.payPlan || []).filter(p => p.due) : [];
@@ -6262,6 +6338,8 @@ function openOrderForm(customerId) {
     if (deposit >= tot && payType === 'deposit') { toast(t('عند سداد المبلغ كاملًا يرجى اختيار نقدًا'), 'err'); return; }
     if (payType !== 'cash' && c.market === 'intl') { toast(t('عملاء الخارج نقدًا فقط، بدون تقسيط أو مقدم'), 'err'); return; }
     if (payType === 'installment') { const err = planEd?.error(); if (err) { toast(err, 'err'); return; } }
+    const guar = payType === 'cash' ? null : readGuarantee(gu);
+    if (guar?.error) { toast(guar.error, 'err'); return; }
     const orderItems = items.map(i => {
       const p = DB.products.find(x => x.id === i.productId);
       return { productId: p.id, type: p.type, size: p.size, qty: +i.qty, price: +i.price };
@@ -6273,13 +6351,16 @@ function openOrderForm(customerId) {
       deliveryDate: $('#odel', m.el).value, receiver: { name: $('#orn', m.el).value.trim() || c.name, phone: $('#orp', m.el).value.trim() || c.phone1, address: $('#ora', m.el).value.trim() || custAddress(c) },
       commissionPct: +$('#ocom', m.el).value || 0, shareWith, sharePct: shareWith ? (+$('#osp', m.el).value || 0) : 0, notes: $('#onote', m.el).value.trim(),
       payHistory: [{ payType, deposit, at: nowStamp(), by: ME.id }],
+      ...(guar ? { guarantee: guar.value } : {}),
     });
+    if (guar) c.payGuarantee = guar.value;
     if (shareWith && !o.shareIds.includes(shareWith)) o.shareIds.push(shareWith);
-    // الطلبية تروح للحسابات فورًا، ورجل البيع بيبقى مشاهد بس
-    submitOrderForReview(o);
+    // الطلبية تُسجَّل مباشرة دون مراجعة أو اعتماد، ويصل إشعار لرجل البيع وزميله والحسابات والإدارة
+    orderLog(o, 'created');
+    notifyOrder(o, 'ord_new', '', orderEveryone(o));
     saveDB();
     m.close();
-    toast(t('تم إرسال الطلبية {no} للمراجعة. أرسلها إلى مجموعة الطلبيات من زر واتساب', { no: o.no }), 'ok');
+    toast(t('تم حفظ الطلبية {no}. أرسلها إلى مجموعة الطلبيات من زر واتساب', { no: o.no }), 'ok');
     route();
     openOrder(o.id);
   };
@@ -6293,10 +6374,10 @@ function openOrder(id, onChange) {
   // بعد إرسال الطلبية: الحسابات (أ. علي) بتعدّل وتحصّل وتغيّر الحالة، والإدارة بتعتمد، ورجل البيع مشاهد بس
   const fin = canFinance(), owner = isOwnerUser(), mine = orderPeople(o).includes(ME.id), st = reviewState(o);
   const conv = o.convRequest;
-  const canAskConvert = mine && !fin && o.payType === 'cash' && o.status !== 'cancelled' && !isIntlOrder(o) && conv?.status !== 'pending';
+  const canAskConvert = (mine || owner) && !fin && o.payType === 'cash' && o.status !== 'cancelled' && !isIntlOrder(o) && conv?.status !== 'pending';
   const statusBtns = !(fin || owner) ? '' : o.status === 'cancelled' ? `<button class="btn" id="re">${t('إعادة تفعيل الطلب')}</button>` : `${o.status !== 'delivered' ? `<button class="btn" id="del">✓ ${t('تم التسليم')}</button>` : ''}${o.status === 'postponed' ? `<button class="btn" id="re">${t('تفعيل الطلب')}</button>` : `<button class="btn" id="post">${t('تأجيل')}</button>`}<button class="btn danger" id="can">${t('إلغاء الطلب')}</button>`;
   const footer = `<button class="btn" id="wa">📤 ${t('إرسال على واتساب')}</button><button class="btn" id="pdf">📄 ${t('ملف وورد')}</button>${c ? `<button class="btn" id="cpage">👤 ${t('صفحة العميل')}</button>` : ''}`
-    + (canAskConvert ? `<button class="btn" id="conv">${t('طلب تحويل لتقسيط')}</button>` : '')
+    + (canAskConvert ? `<button class="btn" id="conv">${t('تحويل إلى تقسيط')}</button>` : '')
     + (canPostponeInst(o) && o.status !== 'cancelled' && o.installments.some(i => !i.stopped && instRemain(i) > 0) ? `<button class="btn" id="planEd">✎ ${t('تعديل جدول الأقساط')}</button>` : '')
     + (fin ? `<button class="btn" id="edit">✎ ${t('تعديل')}</button>` : '')
     + (fin && !['cancelled', 'returned'].includes(o.status) ? `<button class="btn" id="ret">↩ ${t('تسجيل مرتجع')}</button>` : '')
@@ -6304,7 +6385,7 @@ function openOrder(id, onChange) {
     + (owner && st === 'owner' ? `<button class="btn primary" id="ok">✓ ${t('اعتماد الطلبية')}</button><button class="btn" id="back">${t('إرجاع للحسابات')}</button>` : '')
     + statusBtns;
   const kv = (k, v) => `<div><div class="k">${t(k)}</div><div class="val">${v}</div></div>`;
-  const convCard = conv ? `<div class="card mt conv-card ${conv.status}"><b>${t('طلب تحويل إلى تقسيط')}</b> · ${conv.status === 'pending' ? `<span class="pill p-orange">${t('بانتظار موافقة الإدارة')}</span>` : conv.status === 'approved' ? `<span class="pill p-green">${t('تمت الموافقة')}</span>` : `<span class="pill p-red">${t('مرفوض')}</span>`}
+  const convCard = conv ? `<div class="card mt conv-card ${conv.status}"><b>${t('التحويل إلى تقسيط')}</b> · ${conv.status === 'pending' ? `<span class="pill p-orange">${t('بانتظار موافقة الإدارة')}</span>` : conv.status === 'approved' ? `<span class="pill p-green">${t('تمت الموافقة')}</span>` : `<span class="pill p-red">${t('مرفوض')}</span>`}
       <div class="muted">${t('من')} ${esc(userName(conv.by))} · ${fmtDT(conv.at)} · ${t('السبب')}: ${esc(conv.reason)}</div>
       <div class="muted">${t('المقدم')} ${money(conv.deposit)} ${cur} · ${conv.plan.map(p => `${fmtDate(p.due)}: ${money(p.amount)}`).join('، ')}</div>
       ${conv.decidedBy ? `<div class="muted">${t('القرار')}: ${esc(userName(conv.decidedBy))} · ${fmtDT(conv.decidedAt)}${conv.note ? ` · ${esc(conv.note)}` : ''}</div>` : ''}
@@ -6312,8 +6393,8 @@ function openOrder(id, onChange) {
   const m = openModal({
     title: t('طلب {no}', { no: o.no }), wide: true,
     body: `<div class="kv">${kv('العميل', esc(c?.name))}${kv('الهاتف', phoneLink(c?.phone1))}${kv('التاريخ', fmtDate(o.date))}${kv('الحالة', `${statusPill(o.status)} ${o.statusReason ? `<span class="muted">${esc(tv(o.statusReason))}</span>` : ''} ${o.postponedTo ? `<span class="muted">${fmtDate(o.postponedTo)}</span>` : ''}`)}
-      ${kv('المراجعة', reviewPill(o) || '—')}${kv('رجل البيع', esc(orderRepsName(o)))}${kv('الدفع', `${t(PAY_TYPES[o.payType])}${o.deposit ? ` · ${t('المقدم')} ${money(o.deposit)}` : ''}${o.payHistory?.length > 1 && o.payHistory[0].payType !== o.payType ? ` <span class="muted">(${t('بدأت {p} بتاريخ {d}', { p: t(PAY_TYPES[o.payHistory[0].payType]), d: fmtDate(String(o.payHistory[0].at).slice(0, 10)) })})</span>` : ''}`)}
-      ${kv('الموزع', `${esc(DB.distributors.find(d => d.id === o.distributorId)?.name || '—')}${o.commissionPct ? ` · ${t('عمولة')} ${o.commissionPct}%` : ''}`)}
+      ${reviewState(o) !== 'approved' ? kv('المراجعة', reviewPill(o)) : ''}${kv('رجل البيع', esc(orderRepsName(o)))}${kv('الدفع', `${t(PAY_TYPES[o.payType])}${o.deposit ? ` · ${t('المقدم')} ${money(o.deposit)}` : ''}${o.payHistory?.length > 1 && o.payHistory[0].payType !== o.payType ? ` <span class="muted">(${t('بدأت {p} بتاريخ {d}', { p: t(PAY_TYPES[o.payHistory[0].payType]), d: fmtDate(String(o.payHistory[0].at).slice(0, 10)) })})</span>` : ''}`)}
+      ${o.payType !== 'cash' ? kv('ضمان التقسيط', o.guarantee?.type ? esc(guaranteeText(o.guarantee)) : `<span class="pill p-orange">${t('لم يُحدد')}</span>`) : ''}${kv('الموزع', `${esc(DB.distributors.find(d => d.id === o.distributorId)?.name || '—')}${o.commissionPct ? ` · ${t('عمولة')} ${o.commissionPct}%` : ''}`)}
       ${o.deliveryDate ? kv('تاريخ التوريد', fmtDate(o.deliveryDate)) : ''}${o.receiver ? kv('المستلم', `${esc(o.receiver.name || '')} · ${phoneLink(o.receiver.phone)}<br><span class="muted">${esc(o.receiver.address || '')}</span>`) : ''}
       ${o.shareWith ? kv('مشترك مع', `${esc(userName(o.shareWith))}${o.sharePct ? ` · ${o.sharePct}%` : ''}`) : ''}</div>
     ${o.notes ? `<div class="mt"><b>${t('ملاحظات')}:</b> ${esc(o.notes)}</div>` : ''}
@@ -6369,6 +6450,8 @@ function openOrder(id, onChange) {
 // وكل خطوة بيوصل عنها إشعار للكل (رجل البيع وزميله المشترك، والحسابات، والإدارة).
 
 const REVIEW_LABELS = { accounts: 'بانتظار مراجعة الحسابات', owner: 'بانتظار اعتماد الإدارة', approved: 'معتمدة' };
+// منذ 2026-12-09 بطلب الإدارة: الطلبية تُسجَّل مباشرة دون مراجعة الحسابات أو اعتماد الإدارة، ويصل الإشعار للجميع.
+// دوال المراجعة باقية فقط للطلبيات القديمة التي ما زالت بانتظار المراجعة
 // صاحب الشركة عنده كل الصلاحيات تلقائيًا، لكن التعديل المالي لمدير الحسابات وحده، والإدارة بتعتمد بس
 const canFinance = () => !!ME && ME.role !== 'owner' && can('finance.manage');
 const isOwnerUser = () => ME?.role === 'owner';
@@ -6389,7 +6472,7 @@ function orderLog(o, action, note = '', extra = {}) {
   o.log = o.log || [];
   o.log.push({ at: nowStamp(), by: ME?.id || '', action, note: String(note || '').slice(0, 500), ...extra });
 }
-const LOG_LABELS = { submitted: 'أرسل الطلبية للمراجعة', forwarded: 'راجعها وأرسلها لاعتماد الإدارة', approved: 'اعتمد الطلبية', returned: 'أعادها للحسابات', edited: 'عدّل الطلبية', status: 'غيّر الحالة', conv_req: 'طلب التحويل لتقسيط', conv_ok: 'وافق على التحويل لتقسيط', conv_no: 'رفض التحويل لتقسيط', paid: 'سجّل تحصيل قسط', post_req: 'طلب تغيير تاريخ قسط', post_ok: 'اعتمد تغيير تاريخ قسط', post_no: 'رفض تغيير تاريخ قسط', post_set: 'غيّر تاريخ قسط', plan_edit: 'عدّل جدول الأقساط', inst_note: 'كتب متابعة على قسط', return: 'سجّل مرتجع' };
+const LOG_LABELS = { created: 'سجّل الطلبية', submitted: 'أرسل الطلبية للمراجعة', forwarded: 'راجعها وأرسلها لاعتماد الإدارة', approved: 'اعتمد الطلبية', returned: 'أعادها للحسابات', edited: 'عدّل الطلبية', status: 'غيّر الحالة', conv_req: 'طلب التحويل لتقسيط', conv_ok: 'حوّل الطلبية إلى تقسيط', conv_no: 'رفض التحويل لتقسيط', paid: 'سجّل تحصيل قسط', post_req: 'طلب تغيير تاريخ قسط', post_ok: 'اعتمد تغيير تاريخ قسط', post_no: 'رفض تغيير تاريخ قسط', post_set: 'غيّر تاريخ قسط', plan_edit: 'عدّل جدول الأقساط', inst_note: 'كتب متابعة على قسط', return: 'سجّل مرتجع' };
 
 function submitOrderForReview(o) {
   o.review = { state: 'accounts', at: nowStamp() };
@@ -6462,34 +6545,62 @@ function mountPlanEditor(box, getRest, { count = 3, first = addMonths(today(), 1
   };
 }
 
-// ------- التحويل من نقدي لتقسيط: رجل البيع يطلب بالسبب والجدول، وصاحب الشركة يوافق -------
+// ------- ضمان التقسيط: شيك بنكي (ويُكتب اسم البنك) أو إيصال أمانة، إلزامي في طلبيات التقسيط والمقدم -------
+function guaranteeField(g) {
+  const type = g?.type || '';
+  return `<div class="grid2 gu-box"><div class="field"><label>${t('ضمان التقسيط')} <span class="req">*</span></label><div class="chips" data-gu-types>${Object.entries(GUARANTEE_TYPES).map(([k, v]) => `<button type="button" class="chip ${k === type ? 'on' : ''}" data-gu="${k}">${t(v)}</button>`).join('')}</div></div>
+    <div class="field" data-gu-bankw ${type === 'cheque' ? '' : 'hidden'}><label>${t('اسم البنك')} <span class="req">*</span></label><input class="inp" data-gu-bank value="${esc(g?.bank || '')}" placeholder="${t('مثال: البنك الأهلي المصري')}"></div></div>`;
+}
+// يربط اختيار الضمان داخل box، ويحفظ الاختيار في state (حتى لا يضيع عند إعادة رسم الجزء)
+function bindGuarantee(box, state) {
+  const bankW = box.querySelector('[data-gu-bankw]'), bank = box.querySelector('[data-gu-bank]');
+  box.querySelectorAll('[data-gu]').forEach(b => b.onclick = () => {
+    state.type = b.dataset.gu;
+    box.querySelectorAll('[data-gu]').forEach(x => x.classList.toggle('on', x === b));
+    if (bankW) bankW.hidden = state.type !== 'cheque';
+    if (state.type === 'cheque' && bank) bank.focus();
+  });
+  if (bank) bank.oninput = () => { state.bank = bank.value; };
+}
+function readGuarantee(state) {
+  if (!state.type) return { error: t('اختر ضمان التقسيط: شيك بنكي أو إيصال أمانة') };
+  const bank = String(state.bank || '').trim();
+  if (state.type === 'cheque' && !bank) return { error: t('اكتب اسم البنك الصادر منه الشيك') };
+  return { value: { type: state.type, bank: state.type === 'cheque' ? bank.slice(0, 80) : '' } };
+}
+
+// ------- التحويل من نقدي لتقسيط: يطبقه رجل البيع أو الإدارة مباشرة بالسبب والجدول والضمان، دون انتظار موافقة -------
+// تبقى طريقة الدفع الأولى (النقدي) محفوظة في تاريخ طرق الدفع، ويصل إشعار للحسابات والإدارة
 function openConvertRequest(o, onDone) {
+  const gu = { type: '', bank: '' };
   const m = openModal({
-    title: t('طلب تحويل الطلبية {no} إلى تقسيط', { no: o.no }), wide: true,
-    body: `<p class="muted" style="margin-top:0">${t('الطلبية مسجلة نقدًا بقيمة {v}. اكتب سبب التحويل والجدول المقترح، وسيُرسَل الطلب إلى الإدارة للموافقة، وسيبقى موضحًا في الطلبية أنها بدأت نقدًا.', { v: `${money(o.total)} ${curLabel(o)}` })}</p>
+    title: t('تحويل الطلبية {no} إلى تقسيط', { no: o.no }), wide: true,
+    body: `<p class="muted" style="margin-top:0">${t('الطلبية مسجلة نقدًا بقيمة {v}. اكتب سبب التحويل والجدول والضمان، ويُطبَّق التحويل مباشرة، ويبقى موضحًا في الطلبية أنها بدأت نقدًا.', { v: `${money(o.total)} ${curLabel(o)}` })}</p>
       <div class="field"><label>${t('سبب التحويل لتقسيط')} <span class="req">*</span></label><textarea class="inp" id="cvR" rows="2"></textarea></div>
       <div class="field"><label>${t('قيمة المقدم')}</label><input class="inp" type="number" min="0" id="cvD" value="0"></div>
-      <div id="cvPlan"></div>`,
-    footer: `<button class="btn primary" id="cvS">${t('إرسال الطلب للإدارة')}</button>`,
+      <div id="cvPlan"></div><div id="cvGu">${guaranteeField(gu)}</div>`,
+    footer: `<button class="btn primary" id="cvS">${t('تحويل إلى تقسيط')}</button>`,
   });
   const rest = () => Math.max(0, o.total - (+$('#cvD', m.el).value || 0));
   const ed = mountPlanEditor($('#cvPlan', m.el), rest);
+  bindGuarantee($('#cvGu', m.el), gu);
   $('#cvD', m.el).oninput = () => ed.refresh();
   $('#cvS', m.el).onclick = () => {
     const reason = $('#cvR', m.el).value.trim();
     if (!reason) { toast(t('اكتب سبب التحويل'), 'err'); return; }
     const err = ed.error();
     if (err) { toast(err, 'err'); return; }
+    const g = readGuarantee(gu);
+    if (g.error) { toast(g.error, 'err'); return; }
     o.convRequest = { status: 'pending', reason, deposit: +$('#cvD', m.el).value || 0, plan: ed.plan(), by: ME.id, at: nowStamp() };
+    o.guarantee = g.value;
     orderLog(o, 'conv_req', reason);
-    audit('update', 'order', o.id, 'طلب تحويل الطلبية {no} إلى تقسيط', { no: o.no }, [{ field: 'السبب', from: '', to: reason }]);
-    notifyOrder(o, 'conv_req', reason, orderEveryone(o));
-    saveDB(); m.close();
-    toast(t('أُرسل الطلب إلى الإدارة'), 'ok');
+    decideConvert(o, true, `${t('ضمان التقسيط')}: ${guaranteeText(g.value)}`);
+    m.close();
+    toast(t('تم تحويل الطلبية إلى تقسيط'), 'ok');
     onDone && onDone();
   };
-}
-function decideConvert(o, ok, note) {
+}function decideConvert(o, ok, note) {
   const r = o.convRequest;
   if (!r || r.status !== 'pending') return;
   Object.assign(r, { status: ok ? 'approved' : 'rejected', decidedBy: ME.id, decidedAt: nowStamp(), note: note || '' });
@@ -6531,7 +6642,7 @@ function orderSheetRaw(o) {
     deliver: o.deliveryDate ? `${AR_DAYS[new Date(`${o.deliveryDate}T12:00:00`).getDay()]} ${dmy(o.deliveryDate)}` : '',
     rep: userName(o.repId), date: dmy(o.date),
     customer: [['اسم العميل', c.name], ['رقم التليفون', intlPhoneText(c.phone1)], ['عنوان المزرعة', custAddress(c)], ['كود المنطقة', c.subCode || c.govCode || (c.market === 'intl' ? c.country : '')], ['مصدر معرفة العميل', tv(c.source)]],
-    money: [['الجهاز المطلوب', o.items.map(i => `${deviceName(i.type, i.size)}${+i.qty > 1 ? ` × ${i.qty}` : ''}`).join(' + ')], ['قيمة الجهاز بالسعر الرسمي', `${money(official)} ${cur}`], ['قيمة الخصم الممنوح', `${money(discount)} ${cur}`], ['نسبة الخصم', `${pct}% ${t('تقريبًا')}`], ['المبلغ المطلوب', `${money(o.total)} ${cur}`], ['العمولة واسم الموزع', dist ? `${o.commissionPct ? `${o.commissionPct}% - ` : ''}${dist.name}` : o.commissionPct ? `${o.commissionPct}% (${t('بدون موزع')})` : '—'], ['طريقة السداد', pay]],
+    money: [['الجهاز المطلوب', o.items.map(i => `${deviceName(i.type, i.size)}${+i.qty > 1 ? ` × ${i.qty}` : ''}`).join(' + ')], ['قيمة الجهاز بالسعر الرسمي', `${money(official)} ${cur}`], ['قيمة الخصم الممنوح', `${money(discount)} ${cur}`], ['نسبة الخصم', `${pct}% ${t('تقريبًا')}`], ['المبلغ المطلوب', `${money(o.total)} ${cur}`], ['العمولة واسم الموزع', dist ? `${o.commissionPct ? `${o.commissionPct}% - ` : ''}${dist.name}` : o.commissionPct ? `${o.commissionPct}% (${t('بدون موزع')})` : '—'], ['طريقة السداد', pay], ...(o.guarantee?.type ? [['ضمان التقسيط', guaranteeText(o.guarantee)]] : [])],
     ship: [['اسم المستلم للجهاز', o.receiver?.name || c.name], ['رقم تليفون المستلم', intlPhoneText(o.receiver?.phone || c.phone1)], ['عنوان التسليم', o.receiver?.address || custAddress(c)]],
     tech: [['درجة ملوحة المياه', c.salinity || '—'], ['درجة ملوحة التربة', c.soilSalinity || '—'], ['نوع الزراعة وحالتها', [crops, c.farmState].filter(Boolean).join(' - ') || '—'], ['المساحة', c.area ? `${c.area} ${t('فدان')}` : '—'], ['نوع الري', tv(c.irrigation) || '—']],
     notes: [o.notes, share].filter(Boolean).join(' · '),
@@ -8115,14 +8226,17 @@ function openDistributorImport(onDone) {
 // ------- تعديل أي تفصيلة -------
 function openOrderEdit(o, onDone) {
   const items = o.items.map(i => ({ ...i }));
+  const gu = { type: o.guarantee?.type || '', bank: o.guarantee?.bank || '' };
   const m = openModal({
     title: t('تعديل الطلب {no}', { no: o.no }), wide: true,
     body: `<div class="grid2"><div class="field"><label>${t('تاريخ الطلب')}</label><input class="inp" type="date" id="od" value="${o.date}"></div><div class="field"><label>${t('عن طريق الموزع')}</label><select class="inp" id="odist">${opts(DB.distributors.map(d => [d.id, d.name]), o.distributorId || '', t('بدون موزع'))}</select></div></div>
     ${items.map((it, i) => `<div class="grid3" style="grid-template-columns:minmax(0,3fr) minmax(0,1fr) minmax(0,1.3fr)"><div class="field"><label>${t('الجهاز')}</label><select class="inp" data-i="${i}" data-k="productId">${opts(DB.products.map(p => [p.id, `${tv(p.type)} - ${tv(p.size)}`]), it.productId, `${tv(it.type)} ${tv(it.size)}`)}</select></div><div class="field"><label>${t('الكمية')}</label><input class="inp" type="number" min="1" data-i="${i}" data-k="qty" value="${it.qty}"></div><div class="field"><label>${t('سعر الوحدة')}</label><input class="inp" type="number" min="0" data-i="${i}" data-k="price" value="${it.price}"></div></div>`).join('')}
     <div class="grid2"><div class="field"><label>${t('الخصم')}</label><div style="display:flex;gap:6px"><input class="inp" type="number" min="0" step="any" id="disc" value="${o.discount || 0}" style="flex:1;min-width:0"><select class="inp" id="dkind" style="width:auto" aria-label="${t('نوع الخصم')}"><option value="amt">${t('مبلغ')}</option><option value="pct">%</option></select></div></div>${isIntlOrder(o) ? '<div></div>' : `<div class="field"><label>${t('قيمة المقدم')}</label><input class="inp" type="number" min="0" id="dep" value="${o.deposit || 0}"></div>`}</div>
-    ${o.installments.length ? `<h4>${t('جدول السداد')}</h4>${o.installments.map((x, i) => `<div class="grid2"><div class="field"><label>${t('الاستحقاق')}</label><input class="inp" type="date" value="${x.due}" disabled title="${t('يُعدَّل تاريخ الاستحقاق من نافذة القسط باعتماد الإدارة')}"></div><div class="field"><label>${t('المبلغ')}</label><input class="inp" type="number" min="0" data-ins="${i}" data-k="amount" value="${x.amount}" ${x.paid ? 'disabled' : ''}></div></div>`).join('')}` : ''}`,
+    ${o.installments.length ? `<h4>${t('جدول السداد')}</h4>${o.installments.map((x, i) => `<div class="grid2"><div class="field"><label>${t('الاستحقاق')}</label><input class="inp" type="date" value="${x.due}" disabled title="${t('يُعدَّل تاريخ الاستحقاق من «تعديل جدول الأقساط» أو «تأجيل القسط»، وتبقى التواريخ السابقة محفوظة')}"></div><div class="field"><label>${t('المبلغ')}</label><input class="inp" type="number" min="0" data-ins="${i}" data-k="amount" value="${x.amount}" ${x.paid ? 'disabled' : ''}></div></div>`).join('')}` : ''}${o.payType !== 'cash' ? `<div id="oeGu">${guaranteeField(o.guarantee)}</div>` : ''}`,
     footer: `<button class="btn primary" id="sv">${t('حفظ التعديلات')}</button>`,
   });
+  const gb = $('#oeGu', m.el);
+  if (gb) bindGuarantee(gb, gu);
   $('#sv', m.el).onclick = () => {
     const changes = [];
     const note = (field, from, to) => { if (String(from ?? '') !== String(to ?? '')) changes.push({ field, from: String(from ?? ''), to: String(to ?? '') }); };
@@ -8134,6 +8248,8 @@ function openOrderEdit(o, onDone) {
       } else it[el.dataset.k] = +el.value || 0;
     });
     if (items.some(i => !(i.qty > 0))) { toast(t('يرجى اختيار الجهاز والكمية'), 'err'); return; }
+    const guar = o.payType !== 'cash' ? readGuarantee(gu) : null;
+    if (guar?.error) { toast(guar.error, 'err'); return; }
     const gross = items.reduce((s, i) => s + i.qty * i.price, 0), dv = Math.max(0, +$('#disc', m.el).value || 0);
     const discount = Math.round($('#dkind', m.el).value === 'pct' ? gross * Math.min(100, dv) / 100 : Math.min(dv, gross));
     const total = Math.max(0, gross - discount);
@@ -8148,6 +8264,7 @@ function openOrderEdit(o, onDone) {
       if (el.dataset.k === 'due' && v !== x.due && !x.originalDue) x.originalDue = x.due;
       note(`قسط ${fmtDate(x.due)}`, x[el.dataset.k], v); x[el.dataset.k] = v;
     });
+    if (guar) { note('ضمان التقسيط', guaranteeText(o.guarantee), guaranteeText(guar.value)); o.guarantee = guar.value; }
     Object.assign(o, { date: $('#od', m.el).value || o.date, distributorId: $('#odist', m.el).value, items, discount, total, deposit: +($('#dep', m.el)?.value ?? o.deposit) || 0 });
     if (changes.length) {
       audit('update', 'order', o.id, 'تعديل الطلب {no}', { no: o.no }, changes);
