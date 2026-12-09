@@ -1564,6 +1564,12 @@ Object.assign(EN, {
   'الأحد': 'Sunday', 'الاثنين': 'Monday', 'الثلاثاء': 'Tuesday', 'الأربعاء': 'Wednesday', 'الخميس': 'Thursday', 'الجمعة': 'Friday', 'السبت': 'Saturday',
 });
 
+Object.assign(EN, {
+  'الرقم ناقص: {n} أرقام فقط، ورقم الموبايل المصري 11 رقمًا يبدأ بـ 01': 'Number too short: only {n} digits. Egyptian mobiles have 11 digits starting with 01',
+  'الرقم زائد: {n} رقمًا، ورقم الموبايل المصري 11 رقمًا فقط يبدأ بـ 01': 'Number too long: {n} digits. Egyptian mobiles have exactly 11 digits starting with 01',
+  'رقم الموبايل المصري يجب أن يبدأ بـ 01': 'Egyptian mobile numbers must start with 01',
+});
+
 </script>
 <script>
 // قارئ وكاتب xlsx من غير مكتبات خارجية، عشان النظام يشتغل بدون إنترنت
@@ -2113,8 +2119,9 @@ async function cloudFetch(action, extra, post, body, key) {
 const CALLS = { items: [], at: 0, fetchedAt: 0, loading: null };
 const CALLS_STORE = 'dw_calls_v1';
 const CALL_MIN_SEC = 10;
-const CALLS_START = Date.parse('2026-12-09T00:00:00Z');
-try { const s = JSON.parse(localStorage.getItem(CALLS_STORE) || 'null'); if (s) { CALLS.items = s.items || []; CALLS.at = s.at || 0; } } catch {}
+// لا يظهر في CRM سجل المكالمات القديم: فقط المكالمات من بداية 9 ديسمبر 2026 بتوقيت الجهاز (بداية التوثيق) وما بعدها
+const CALLS_START = new Date(2026, 11, 9).getTime();
+try { const s = JSON.parse(localStorage.getItem(CALLS_STORE) || 'null'); if (s) { CALLS.items = (s.items || []).filter(c => c.at >= CALLS_START); CALLS.at = s.at || 0; } } catch {}
 // يعيد عدد المكالمات الجديدة
 function refreshCalls(force) {
   if (!cloudMode || !ME) return Promise.resolve(0);
@@ -2126,7 +2133,7 @@ function refreshCalls(force) {
       const out = await res.json();
       if (!out.ok) return 0;
       const ids = new Set(CALLS.items.map(c => c.id));
-      const fresh = (out.items || []).filter(c => !ids.has(c.id));
+      const fresh = (out.items || []).filter(c => !ids.has(c.id) && c.at >= CALLS_START);
       const min = Date.now() - 120 * 86400000;
       CALLS.items = [...CALLS.items, ...fresh].filter(c => c.at >= min);
       CALLS.at = out.at || Date.now();
@@ -2136,6 +2143,16 @@ function refreshCalls(force) {
     } catch { return 0; } finally { CALLS.loading = null; }
   })();
   return CALLS.loading;
+}
+// تحذير طول رقم الموبايل المصري (11 رقمًا يبدأ بـ 01) لعملاء داخل مصر. يقبل +20 و0020 في أول الرقم
+function egPhoneWarn(v) {
+  let d = String(v || '').replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\D/g, '');
+  if (!d) return '';
+  if (d.startsWith('0020')) d = '0' + d.slice(4); else if (d.startsWith('20') && d.length > 11) d = '0' + d.slice(2);
+  if (d.length < 11) return t('الرقم ناقص: {n} أرقام فقط، ورقم الموبايل المصري 11 رقمًا يبدأ بـ 01', { n: d.length });
+  if (d.length > 11) return t('الرقم زائد: {n} رقمًا، ورقم الموبايل المصري 11 رقمًا فقط يبدأ بـ 01', { n: d.length });
+  if (!d.startsWith('01')) return t('رقم الموبايل المصري يجب أن يبدأ بـ 01');
+  return '';
 }
 const phoneKey9 = p => normPhone(p).replace(/\D/g, '').slice(-9);
 // نتيجة توثيق متابعة: verified (مكالمة فعلية) / attempt (محاولة دون رد) / none (لا مكالمة) / noapp (الموظف لم يرفع أي مكالمات) / skip
@@ -5378,7 +5395,7 @@ function openWizard(market = 'egypt', preset = {}, opts = {}) {
       () => `<div class="grid2"><div class="field"><label>${t('اسم العميل')} <span class="req">*</span></label><input class="inp" data-f="name" value="${esc(d.name)}" autofocus></div>
         ${can('customers.assign') || (d.social && typeof socialMembers === 'function' && socialMembers().includes(ME.id)) ? `<div class="field"><label>${t('رجل البيع المسؤول')}</label><select class="inp" data-f="ownerId">${repOptions(d.ownerId, '')}</select>${d.social ? `<small class="muted">${t('من سيتابع العميل ويبيع له، وقد يختلف عن مسؤول المحادثة')}</small>` : ''}</div>` : forLeader ? `<div class="field"><label>${t('يُسجَّل باسم')}</label><select class="inp" data-f="ownerId">${opts([[forLeader, userName(forLeader)], [ME.id, ME.name]], d.ownerId)}</select></div>` : '<div></div>'}
         <div class="field"><label>${t('رقم الهاتف 1')} <span class="req">*</span></label><input class="inp" dir="ltr" data-f="phone1" id="ph1" value="${esc(d.phone1)}"><small id="ph1m"></small></div>
-        <div class="field"><label>${t('رقم الهاتف 2')}</label><input class="inp" dir="ltr" data-f="phone2" value="${esc(d.phone2)}"></div>
+        <div class="field"><label>${t('رقم الهاتف 2')}</label><input class="inp" dir="ltr" data-f="phone2" id="ph2" value="${esc(d.phone2)}"><small id="ph2m"></small></div>
         ${emailInputs(d)}
         ${activeDomains().length > 1 ? `<div class="field"><label>${t('المجال')}</label><select class="inp" data-f="domainId">${opts(activeDomains().map(x => [x.id, label(x)]), d.domainId)}</select></div>` : ''}</div>
         <div class="field"><label>${t('نوع العميل')}</label><div class="chips"><button type="button" class="chip ${d.market === 'egypt' ? 'on' : ''}" data-mk="egypt">${t('داخل مصر')}</button><button type="button" class="chip ${d.market === 'intl' ? 'on' : ''}" data-mk="intl">${t('خارج مصر')}</button></div></div>
@@ -5407,13 +5424,14 @@ function openWizard(market = 'egypt', preset = {}, opts = {}) {
     $('#bk', m.el).disabled = step === 0;
     $('#nx', m.el).textContent = t(step === STEPS.length - 1 ? 'حفظ العميل' : 'التالي');
     if (step === 0) {
-      const ph = $('#ph1', box);
-      ph.oninput = () => {
-        const dup = findDuplicate([ph.value]);
-        const el = $('#ph1m', box);
-        el.className = dup ? 'bad' : '';
-        el.textContent = dup ? t('هذا الرقم مسجل باسم "{name}" لدى {owner}', { name: dup.name, owner: userName(dup.ownerId) }) : '';
+      // تحت كل رقم: تكرار الرقم، أو تحذير طول الموبايل المصري لعملاء داخل مصر
+      const phoneCheck = (inp, msg) => {
+        const dup = findDuplicate([inp.value]);
+        const warn = d.market === 'egypt' ? egPhoneWarn(inp.value) : '';
+        msg.className = dup || warn ? 'bad' : '';
+        msg.textContent = dup ? t('هذا الرقم مسجل باسم "{name}" لدى {owner}', { name: dup.name, owner: userName(dup.ownerId) }) : warn ? `⚠ ${warn}` : '';
       };
+      [['#ph1', '#ph1m'], ['#ph2', '#ph2m']].forEach(([i, s]) => { const inp = $(i, box), msg = $(s, box); inp.oninput = () => phoneCheck(inp, msg); if (inp.value) phoneCheck(inp, msg); });
       $$('[data-mk]', box).forEach(b => b.onclick = () => { collect(); d.market = b.dataset.mk; d.deviceType = ''; d.deviceSize = ''; d.devices = []; render(); });
       bindCategory(box, d);
     }
