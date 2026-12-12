@@ -1000,6 +1000,19 @@ button.stage-box:hover { transform: translateY(-2px); }
 
 .ai-tts{border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:10px 14px 14px}.ai-tts legend{font-weight:700;padding:0 6px}
 
+/* أداء الفريق والمكالمات */
+.kpi .hint { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.perf-bars { display: flex; flex-direction: column; gap: 9px; }
+.pb-row { display: grid; grid-template-columns: minmax(90px, 140px) 1fr auto auto; align-items: center; gap: 10px; font-size: 13px; }
+.pb-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; color: var(--navy); }
+.pb-track { display: flex; height: 12px; background: #EEF3F9; border-radius: 99px; overflow: hidden; }
+.pb-track i { display: block; height: 100%; transition: width .25s ease; }
+.pb-track i.ans { background: linear-gradient(90deg, var(--teal), var(--cyan-bar)); }
+.pb-track i.mis { background: #F2A65A; }
+.pb-track i.ld { background: linear-gradient(90deg, #6D8FD6, #3F63C2); border-radius: 99px; }
+.pb-track i.hot { background: linear-gradient(90deg, #F5A23A, #E2562F); border-radius: 99px; }
+.pb-val { min-width: 26px; text-align: end; }
+.first-contact { background: #F2F8FD; border: 1px solid #D8E9F6; border-radius: 10px; padding: 8px 10px; font-size: 13px; line-height: 1.9; }
 </style>
 </head>
 <body>
@@ -1674,6 +1687,22 @@ Object.assign(EN, {
   'عند تجهيز سيرفر الصوت داخل الشركة (صوت مستنسخ من تسجيل معتمد)، اكتب عنوانه هنا. المتصفح يكلّمه مباشرة، فلا يخرج النص ولا الصوت من الشركة. اتركه فارغًا لاستخدام صوت المتصفح.': 'When the in-house voice server is ready (a voice cloned from an approved recording), enter its address here. The browser talks to it directly, so neither text nor audio leaves the company. Leave empty to use the browser voice.',
 });
 
+// أداء الفريق والمكالمات، وأول تواصل
+Object.assign(EN, {
+  'أداء الفريق والمكالمات': 'Team performance & calls', 'أداء الفريق': 'Team performance', 'أدائي': 'My performance', 'آخر 7 أيام': 'Last 7 days', 'هذا الشهر': 'This month',
+  'مكالمات': 'Calls', 'تم الرد': 'Answered', 'فائتة': 'Missed', 'متوسط سرعة الرد': 'Average answer speed', 'متابعات مسجلة': 'Logged follow-ups', 'تذكير الأقساط': 'Installment reminders',
+  'صادرة {o} · واردة {i}': 'Outgoing {o} · incoming {i}', 'مدة الحديث {d}': 'Talk time {d}', 'لم يُعاوَد الاتصال: {n}': 'Not called back: {n}', 'موثقة بمكالمة: {p}': 'Backed by a call: {p}', '{a} من {b} قسطًا استحق': '{a} of {b} due installments',
+  'مكالمات كل موظف': 'Calls per employee', 'لم يتم الرد / فائتة': 'Not answered / missed', 'ضغط العمل الآن': 'Workload now', 'متابعات اليوم + المتأخرة': "today's + overdue follow-ups", 'عليه ضغط': 'Overloaded',
+  'تفاصيل كل موظف': 'Per-employee details', 'لم يرد العميل': 'Customer did not answer', 'واردة تم الرد عليها': 'Incoming answered', 'فائتة لم يُعاوَد الاتصال بها': 'Missed, not called back', 'مدة الحديث': 'Talk time',
+  'عملاء تم التواصل معهم': 'Customers contacted', 'موثقة بمكالمة': 'Backed by a call', 'عملاء جدد': 'New customers', 'متأخرة': 'Overdue',
+  'تذكير العملاء بالأقساط (من {a} إلى {b})': 'Installment reminders ({a} to {b})', 'التذكير': 'Reminder', 'آخر تواصل': 'Last contact',
+  'يُعد القسط مُذكَّرًا إذا تواصل رجل البيع مع العميل (مكالمة رصدها التطبيق أو متابعة مسجلة) خلال 7 أيام قبل الاستحقاق حتى يومه.': 'An installment counts as reminded when the sales rep contacted the customer (a call recorded by the app or a logged follow-up) within the 7 days before the due date, up to that day.',
+  'ذُكِّر قبل الموعد': 'Reminded before due date', 'ذُكِّر يوم الاستحقاق': 'Reminded on the due date', 'اتصل ولم يرد العميل': 'Called, no answer', 'لم يُذكَّر بعد': 'Not reminded yet', 'لم يُذكَّر والموعد خلال يومين': 'Not reminded, due within 2 days', 'لم يُذكَّر قبل الموعد': 'Not reminded before due date', 'سُدد دون تذكير مسجل': 'Paid, no reminder recorded',
+  'محاولات دون رد: {n}': 'Unanswered attempts: {n}', 'لا توجد أقساط مستحقة في هذه الفترة': 'No installments due in this period', 'لا توجد مكالمات في هذه الفترة': 'No calls in this period', 'لا توجد متابعات مستحقة': 'No follow-ups due',
+  'لم تصل مكالمات من تطبيق Delta Connect بعد. تظهر المكالمات بعد تثبيت التطبيق على هواتف الفريق وتسجيل الدخول فيه.': 'No calls from Delta Connect yet. Calls appear once the app is installed and signed in on the team phones.',
+  'متوسط سرعة الرد (ث)': 'Average answer speed (s)', 'مسدد': 'Paid',
+  'أول تواصل': 'First contact', 'مدة المكالمة': 'Call duration', 'لم يتم الرد': 'Not answered', 'مدة الرنين': 'Ring time', 'الرد بعد': 'Answered after', 'على هاتف': 'On the phone of', 'قبل تسجيل العميل بـ {d}': '{d} before the customer was registered',
+});
 </script>
 <script>
 // قارئ وكاتب xlsx من غير مكتبات خارجية، عشان النظام يشتغل بدون إنترنت
@@ -2339,8 +2368,25 @@ function callsCard(c) {
   const rest = groups.slice(firstN.length);
   return `<div class="card calls-card"><h3>📱 ${t('سجل المكالمات التلقائي')}</h3>
     <div class="chips">${chip(t('عدد المكالمات'), s.total)}${chip(t('تم الرد'), s.answered, 'p-green')}${chip(t('صادرة'), s.out)}${chip(t('واردة'), s.in)}${chip(t('إجمالي مدة الحديث'), esc(durWords(s.talk)))}${chip(t('أطول مكالمة'), esc(durWords(s.longest)))}${s.avgWait != null ? chip(t('متوسط سرعة الرد على العميل'), t('{n} ث', { n: s.avgWait })) : ''}${s.missed ? chip(t('فائتة'), s.missed, 'p-orange') : ''}${s.missedOpen ? chip(t('فائتة لم يُعاوَد الاتصال بها'), s.missedOpen, 'p-red') : ''}</div>
+    ${firstContactBox(c, list)}
     <div class="call-log mt">${body(firstN)}</div>
     ${rest.length ? `<details class="mt"><summary>${t('عرض كل المكالمات ({n})', { n: list.length })}</summary><div class="call-log">${body(rest)}</div></details>` : ''}</div>`;
+}
+// أول تواصل مع العميل: أول مكالمة رصدها التطبيق، حتى لو كانت قبل تسجيله في النظام (يحفظها الهاتف ثم يرفعها عند التسجيل)
+function firstContactBox(c, list) {
+  const x = list[list.length - 1];
+  if (!x) return '';
+  const reg = Date.parse(c.createdAt || '');
+  const before = reg && x.at < reg - 60000;
+  const bits = [
+    `<b>${esc(callDayLabel(x.at))} · ${callClock(x.at)}</b>`,
+    esc(callDirText(x)),
+    x.d > 0 ? `${t('مدة المكالمة')}: ${esc(durWords(x.d))}` : esc(t('لم يتم الرد')),
+    x.r != null && !(x.d > 0 && x.t === 'in') ? `${t('مدة الرنين')}: ${t('{n} ث', { n: x.r })}` : '',
+    x.t === 'in' && x.w != null ? `${t('الرد بعد')}: ${t('{n} ث', { n: x.w })}` : '',
+    `${t('على هاتف')}: ${esc(userName(x.userId))}`,
+  ].filter(Boolean);
+  return `<div class="first-contact mt"><span class="pill p-blue">☎ ${t('أول تواصل')}</span> ${bits.join(' · ')}${before ? ` <span class="pill p-gray">${t('قبل تسجيل العميل بـ {d}', { d: fmtGap(reg - x.at) })}</span>` : ''}</div>`;
 }
 // «0 دقيقة و38 ثانية» كما يكتبها الهاتف
 function durWords(sec) {
@@ -6338,6 +6384,134 @@ function previewMail(u, date) {
 function openMailLog() {
   const list = (can('calendar.team') ? DB.mails : DB.mails.filter(x => x.userId === ME.id)).slice(0, 80);
   openModal({ title: t('سجل البريد اليومي'), wide: true, body: list.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('الوقت')}</th><th>${t('إلى')}</th><th>${t('متابعات')}</th><th>${t('متأخرة')}</th><th>${t('أقساط')}</th><th>${t('الحالة')}</th></tr></thead><tbody>${list.map(x => `<tr><td>${fmtDT(x.at)}</td><td class="ltr">${esc(x.to)}</td><td>${x.due}</td><td>${x.late}</td><td>${x.inst}</td><td><span class="pill p-gray">${t('محاكاة')}</span></td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${t('لا توجد رسائل بعد')}</div>` });
+}
+
+</script>
+<script>
+// ------- أداء الفريق: المكالمات وسرعة الرد وضغط العمل وتذكير الأقساط لكل موظف -------
+// المكالمات من تطبيق Delta Connect، والمتابعات والعملاء من النظام. المدير يرى فريقه، والموظف يرى نفسه فقط
+const perfState = { period: 'today' };
+const PERF_PERIODS = [['today', 'اليوم'], ['yesterday', 'أمس'], ['7d', 'آخر 7 أيام'], ['month', 'هذا الشهر']];
+const canSeeTeamPerf = () => can('customers.view_all') || isTeamLeader() || isSalesManager();
+function perfRange(p) {
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  const day = 86400000, s = d0.getTime();
+  if (p === 'yesterday') return [s - day, s];
+  if (p === '7d') return [s - 6 * day, s + day];
+  if (p === 'month') return [new Date(d0.getFullYear(), d0.getMonth(), 1).getTime(), s + day];
+  return [s, s + day];
+}
+function perfUsers() {
+  if (!canSeeTeamPerf()) return [ME];
+  const callers = new Set(CALLS.items.map(x => x.userId));
+  return DB.users.filter(u => u.active && inMyScope(u.id) && (userCan(u, 'customers.hold') || callers.has(u.id)));
+}
+// كل الصفوف لكل موظف في الفترة
+function perfRows(from, to) {
+  const td = today();
+  const inRange = ms => ms >= from && ms < to;
+  // معاودة الاتصال تُحسب على كل مكالمات الرقم (أي موظف رد عليه لاحقًا)
+  const byNum = new Map();
+  CALLS.items.forEach(x => { if (!byNum.has(x.n)) byNum.set(x.n, []); byNum.get(x.n).push(x); });
+  return perfUsers().map(u => {
+    const calls = CALLS.items.filter(x => x.userId === u.id && inRange(x.at));
+    const s = callStats(calls);
+    const missedOpen = calls.filter(x => x.t === 'missed' && !callbackOf(x, byNum.get(x.n) || [])).length;
+    const noAnswer = calls.filter(x => x.t === 'out' && !x.d).length;
+    const fus = DB.followups.filter(f => f.userId === u.id && inRange(Date.parse(f.at)));
+    const verified = fus.filter(f => { const c = custById(f.customerId); return c && followupCall(c, f).state === 'verified'; }).length;
+    const created = DB.audit.filter(a => a.userId === u.id && a.action === 'create' && a.entity === 'customer' && inRange(Date.parse(a.at))).length;
+    const mine = liveCustomers().filter(c => c.ownerId === u.id && c.followupDate);
+    const dueToday = mine.filter(c => c.followupDate === td).length, overdue = mine.filter(c => c.followupDate < td).length;
+    return { u, calls: s.total, out: s.out, inAns: calls.filter(x => x.t === 'in' && callAnswered(x)).length, missed: s.missed, missedOpen, noAnswer,
+      answered: s.answered, talk: s.talk, avgWait: s.avgWait, people: new Set(calls.map(x => x.n)).size,
+      fus: fus.length, verified, created, dueToday, overdue, load: dueToday + overdue };
+  });
+}
+// تذكير الأقساط: هل تواصل رجل البيع (أو شريكه في الطلب) مع العميل خلال الأيام السبعة قبل الاستحقاق حتى يومه؟
+const REMIND_DAYS = 7;
+function instReminders() {
+  const td = today(), from = addDays(td, -REMIND_DAYS), to = addDays(td, REMIND_DAYS);
+  const users = new Set(perfUsers().map(u => u.id));
+  const out = [];
+  visibleOrders().forEach(o => {
+    if (o.status === 'cancelled') return;
+    const reps = orderReps(o);
+    if (!reps.some(id => users.has(id))) return;
+    const c = custById(o.customerId);
+    if (!c) return;
+    const keys = new Set(custPhones(c).map(phoneKey9).filter(k => k.length === 9));
+    (o.installments || []).forEach(i => {
+      if (i.stopped || i.due < from || i.due > to) return;
+      const start = new Date(`${addDays(i.due, -REMIND_DAYS)}T00:00:00`).getTime(), end = new Date(`${i.due}T23:59:59`).getTime();
+      const contacts = [
+        ...CALLS.items.filter(x => reps.includes(x.userId) && keys.has(x.n) && x.at >= start && x.at <= end && (x.t === 'out' || callAnswered(x))).map(x => ({ at: x.at, by: x.userId, via: x.t === 'out' && !x.d ? 'try' : 'call' })),
+        ...DB.followups.filter(f => f.customerId === c.id && reps.includes(f.userId)).map(f => ({ at: Date.parse(f.at), by: f.userId, via: 'fu' })).filter(f => f.at >= start && f.at <= end),
+      ].sort((a, b) => a.at - b.at);
+      const done = contacts.find(x => x.via !== 'try');
+      const paid = instRemain(i) <= 0;
+      let state;
+      if (done) state = localDay(new Date(done.at).toISOString()) < i.due ? 'before' : 'onday';
+      else if (i.due < td) state = paid ? 'paid' : 'missed';
+      else state = contacts.length ? 'trying' : daysBetween(td, i.due) <= 2 ? 'urgent' : 'open';
+      out.push({ o, i, c, reps, done, tries: contacts.filter(x => x.via === 'try').length, state, paid });
+    });
+  });
+  return out.sort((a, b) => a.i.due.localeCompare(b.i.due));
+}
+const REMIND_STATE = {
+  before: ['p-green', 'ذُكِّر قبل الموعد'], onday: ['p-blue', 'ذُكِّر يوم الاستحقاق'], trying: ['p-orange', 'اتصل ولم يرد العميل'],
+  open: ['p-gray', 'لم يُذكَّر بعد'], urgent: ['p-orange', 'لم يُذكَّر والموعد خلال يومين'], missed: ['p-red', 'لم يُذكَّر قبل الموعد'], paid: ['p-gray', 'سُدد دون تذكير مسجل'],
+};
+function viewPerformance(root) {
+  const [from, to] = perfRange(perfState.period);
+  const rows = perfRows(from, to);
+  const team = canSeeTeamPerf();
+  const sum = k => rows.reduce((s, r) => s + (r[k] || 0), 0);
+  const waits = rows.filter(r => r.avgWait != null);
+  const avgWait = waits.length ? Math.round(waits.reduce((s, r) => s + r.avgWait, 0) / waits.length) : null;
+  // «عليه ضغط»: أعلى من متوسط من عليهم متابعات بمرة ونصف، و5 متابعات على الأقل
+  const loaded = rows.filter(r => r.load), avgLoad = loaded.length ? loaded.reduce((s, r) => s + r.load, 0) / loaded.length : 0, maxLoad = Math.max(1, ...rows.map(r => r.load));
+  const rem = instReminders();
+  const remDue = rem.filter(r => r.i.due <= today());
+  const remOk = remDue.filter(r => r.state === 'before' || r.state === 'onday').length;
+  const pct = (a, b) => b ? `${Math.round(a / b * 100)}%` : '—';
+  const kpi = (l, v, cls = '', sub = '') => `<div class="kpi ${cls}"><div class="l">${l}</div><div class="v">${v}</div>${sub ? `<div class="hint">${sub}</div>` : ''}</div>`;
+  const sorted = rows.slice().sort((a, b) => b.calls - a.calls || b.fus - a.fus);
+  root.innerHTML = `
+  <div class="page-head"><h1>${t(team ? 'أداء الفريق' : 'أدائي')}</h1><span class="spacer"></span>
+    <div class="chips">${PERF_PERIODS.map(([k, l]) => `<button class="chip ${perfState.period === k ? 'on' : ''}" data-p="${k}">${t(l)}</button>`).join('')}</div>
+    ${canExport() ? `<button class="btn" id="expPerf">⬇ ${t('تصدير')}</button>` : ''}</div>
+  ${!CALLS.items.length ? `<div class="notice-bar">📱 ${t('لم تصل مكالمات من تطبيق Delta Connect بعد. تظهر المكالمات بعد تثبيت التطبيق على هواتف الفريق وتسجيل الدخول فيه.')}</div>` : ''}
+  <div class="kpis">
+    ${kpi(t('مكالمات'), sum('calls'), '', t('صادرة {o} · واردة {i}', { o: sum('out'), i: sum('calls') - sum('out') }))}
+    ${kpi(t('تم الرد'), sum('answered'), 'ok', t('مدة الحديث {d}', { d: fmtDur(sum('talk')) }))}
+    ${kpi(t('فائتة'), sum('missed'), sum('missedOpen') ? 'alert' : '', t('لم يُعاوَد الاتصال: {n}', { n: sum('missedOpen') }))}
+    ${kpi(t('متوسط سرعة الرد'), avgWait == null ? '—' : t('{n} ث', { n: avgWait }), avgWait == null ? '' : avgWait <= CALL_FAST ? 'ok' : avgWait <= CALL_SLOW ? 'warn' : 'alert')}
+    ${kpi(t('متابعات مسجلة'), sum('fus'), '', t('موثقة بمكالمة: {p}', { p: pct(sum('verified'), sum('fus')) }))}
+    ${kpi(t('تذكير الأقساط'), pct(remOk, remDue.length), remDue.length && remOk < remDue.length ? 'warn' : 'ok', t('{a} من {b} قسطًا استحق', { a: remOk, b: remDue.length }))}
+  </div>
+  <div class="cols2">
+    <div class="card"><h3>📞 ${t('مكالمات كل موظف')}</h3>${sorted.some(r => r.calls) ? `<div class="perf-bars">${sorted.filter(r => r.calls).map(r => `<div class="pb-row"><span class="pb-name">${esc(r.u.name)}</span><span class="pb-track"><i class="ans" style="width:${r.answered / Math.max(1, ...rows.map(x => x.calls)) * 100}%"></i><i class="mis" style="width:${(r.calls - r.answered) / Math.max(1, ...rows.map(x => x.calls)) * 100}%"></i></span><b class="pb-val">${r.calls}</b></div>`).join('')}</div><div class="legend mt"><span><i style="background:var(--teal)"></i>${t('تم الرد')}</span><span><i style="background:#F2A65A"></i>${t('لم يتم الرد / فائتة')}</span></div>` : `<div class="empty">${t('لا توجد مكالمات في هذه الفترة')}</div>`}</div>
+    <div class="card"><h3>🔥 ${t('ضغط العمل الآن')} <span class="muted">(${t('متابعات اليوم + المتأخرة')})</span></h3>${rows.some(r => r.load) ? `<div class="perf-bars">${rows.slice().sort((a, b) => b.load - a.load).filter(r => r.load).map(r => { const hot = loaded.length > 1 && r.load >= 5 && r.load > avgLoad * 1.5; return `<div class="pb-row"><span class="pb-name">${esc(r.u.name)}</span><span class="pb-track"><i class="${hot ? 'hot' : 'ld'}" style="width:${r.load / maxLoad * 100}%"></i></span><b class="pb-val">${r.load}</b>${hot ? `<span class="pill p-orange">${t('عليه ضغط')}</span>` : ''}</div>`; }).join('')}</div>` : `<div class="empty">${t('لا توجد متابعات مستحقة')}</div>`}</div>
+  </div>
+  <div class="section-bar">${t('تفاصيل كل موظف')}</div>
+  <div class="tbl-wrap" style="margin-bottom:14px"><table class="tbl"><thead><tr><th class="sticky-col">${t('الموظف')}</th><th>${t('مكالمات')}</th><th>${t('صادرة')}</th><th>${t('لم يرد العميل')}</th><th>${t('واردة تم الرد عليها')}</th><th>${t('فائتة')}</th><th>${t('فائتة لم يُعاوَد الاتصال بها')}</th><th>${t('متوسط سرعة الرد')}</th><th>${t('مدة الحديث')}</th><th>${t('عملاء تم التواصل معهم')}</th><th>${t('متابعات مسجلة')}</th><th>${t('موثقة بمكالمة')}</th><th>${t('عملاء جدد')}</th><th>${t('متابعات اليوم')}</th><th>${t('متأخرة')}</th></tr></thead>
+  <tbody>${sorted.map(r => `<tr><td class="sticky-col card-title" data-label="">${esc(r.u.name)}</td><td data-label="${t('مكالمات')}"><b>${r.calls}</b></td><td data-label="${t('صادرة')}">${r.out}</td><td data-label="${t('لم يرد العميل')}">${r.noAnswer}</td><td data-label="${t('واردة تم الرد عليها')}">${r.inAns}</td><td data-label="${t('فائتة')}">${r.missed}</td><td data-label="${t('فائتة لم يُعاوَد الاتصال بها')}">${r.missedOpen ? `<span class="pill p-red">${r.missedOpen}</span>` : 0}</td><td data-label="${t('متوسط سرعة الرد')}">${r.avgWait == null ? '—' : `<span class="pill ${r.avgWait <= CALL_FAST ? 'p-green' : r.avgWait <= CALL_SLOW ? 'p-orange' : 'p-red'}">${t('{n} ث', { n: r.avgWait })}</span>`}</td><td data-label="${t('مدة الحديث')}"><span dir="ltr">${fmtDur(r.talk)}</span></td><td data-label="${t('عملاء تم التواصل معهم')}">${r.people}</td><td data-label="${t('متابعات مسجلة')}">${r.fus}</td><td data-label="${t('موثقة بمكالمة')}">${r.fus ? pct(r.verified, r.fus) : '—'}</td><td data-label="${t('عملاء جدد')}">${r.created}</td><td data-label="${t('متابعات اليوم')}">${r.dueToday}</td><td data-label="${t('متأخرة')}">${r.overdue ? `<span class="pill p-red">${r.overdue}</span>` : 0}</td></tr>`).join('')}</tbody></table></div>
+  <div class="section-bar">💳 ${t('تذكير العملاء بالأقساط (من {a} إلى {b})', { a: fmtDate(addDays(today(), -REMIND_DAYS)), b: fmtDate(addDays(today(), REMIND_DAYS)) })}</div>
+  <p class="muted">${t('يُعد القسط مُذكَّرًا إذا تواصل رجل البيع مع العميل (مكالمة رصدها التطبيق أو متابعة مسجلة) خلال 7 أيام قبل الاستحقاق حتى يومه.')}</p>
+  ${rem.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th class="sticky-col">${t('العميل')}</th><th>${t('الطلب')}</th><th>${t('رجل البيع')}</th><th>${t('الاستحقاق')}</th><th>${t('المبلغ')}</th><th>${t('التذكير')}</th><th>${t('آخر تواصل')}</th></tr></thead><tbody>${rem.map(r => { const [cls, lab] = REMIND_STATE[r.state]; return `<tr class="click" data-ord="${r.o.id}"><td class="sticky-col card-title" data-label="">${esc(r.c.name)}</td><td data-label="${t('الطلب')}">${esc(r.o.no)}</td><td data-label="${t('رجل البيع')}">${esc(r.reps.map(userName).join(' + '))}</td><td data-label="${t('الاستحقاق')}">${fmtDate(r.i.due)}${r.i.due === today() ? ` <span class="pill p-orange">${t('اليوم')}</span>` : ''}</td><td data-label="${t('المبلغ')}">${money(r.i.amount)} ${curLabel(r.o)}${r.paid ? ` <span class="pill p-green">${t('مسدد')}</span>` : ''}</td><td data-label="${t('التذكير')}"><span class="pill ${cls}">${t(lab)}</span>${r.tries ? ` <span class="muted">${t('محاولات دون رد: {n}', { n: r.tries })}</span>` : ''}</td><td data-label="${t('آخر تواصل')}">${r.done ? `${fmtDate(localDay(new Date(r.done.at).toISOString()))} · ${esc(userName(r.done.by))} · ${t(r.done.via === 'call' ? 'مكالمة' : 'متابعة')}` : '—'}</td></tr>`; }).join('')}</tbody></table></div>` : `<div class="card empty">${t('لا توجد أقساط مستحقة في هذه الفترة')}</div>`}`;
+  $$('[data-p]', root).forEach(b => b.onclick = () => { perfState.period = b.dataset.p; viewPerformance(root); });
+  $$('[data-ord]', root).forEach(tr => tr.onclick = () => openOrder(tr.dataset.ord, route));
+  const ex = $('#expPerf', root);
+  if (ex) ex.onclick = () => exportSheet(`${t('أداء الفريق')} - ${t(PERF_PERIODS.find(p => p[0] === perfState.period)[1])}`, [
+    [t('الموظف'), t('مكالمات'), t('صادرة'), t('لم يرد العميل'), t('واردة تم الرد عليها'), t('فائتة'), t('فائتة لم يُعاوَد الاتصال بها'), t('متوسط سرعة الرد (ث)'), t('مدة الحديث'), t('عملاء تم التواصل معهم'), t('متابعات مسجلة'), t('موثقة بمكالمة'), t('عملاء جدد'), t('متابعات اليوم'), t('متأخرة')],
+    ...sorted.map(r => [r.u.name, r.calls, r.out, r.noAnswer, r.inAns, r.missed, r.missedOpen, r.avgWait ?? '', fmtDur(r.talk), r.people, r.fus, r.verified, r.created, r.dueToday, r.overdue]),
+    [],
+    [t('العميل'), t('الطلب'), t('رجل البيع'), t('الاستحقاق'), t('المبلغ'), t('التذكير'), t('آخر تواصل')],
+    ...rem.map(r => [r.c.name, r.o.no, r.reps.map(userName).join(' + '), fmtDate(r.i.due), r.i.amount, t(REMIND_STATE[r.state][1]), r.done ? `${fmtDate(localDay(new Date(r.done.at).toISOString()))} ${userName(r.done.by)}` : '']),
+  ]);
+  refreshCalls().then(n => { if (n && document.body.contains(root) && location.hash.startsWith('#/performance')) viewPerformance(root); });
 }
 
 </script>
@@ -12791,6 +12965,7 @@ const NAV = [
   { path: 'aftersales', label: 'متابعات ما بعد البيع', ic: '🤝', view: viewAfterSales, show: () => can('aftersales.view') },
   { path: 'support', label: 'الدعم الفني', ic: '🛠', view: viewSupport, show: () => can('support.view') },
   { group: 'التقارير' },
+  { path: 'performance', label: 'أداء الفريق والمكالمات', ic: '📞', view: viewPerformance },
   { path: 'dashboard', label: 'تحليل المبيعات', ic: '📊', view: viewDashboard, show: () => can('analytics.own') || can('analytics.team') },
   { path: 'exports', label: 'تصدير البيانات', ic: '⬇', view: viewExports },
   { group: 'الإدارة', show: () => can('activity.view') || canTeam() || settingsTabs().length > 0 || isTeamLeader() },
