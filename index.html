@@ -1028,6 +1028,15 @@ button.stage-box:hover { transform: translateY(-2px); }
 .modal-h:has(.go-back) .modal-x { margin-inline-start: 0; }
 @media print { .go-back { display: none !important; } }#backSlot { display: flex; justify-content: flex-start; }
 #backSlot:empty { display: none; }
+/* أعمدة التحليل القابلة للضغط: تفتح قائمة العملاء وراء كل رقم */
+.hb-dd [data-ad]{cursor:pointer}
+.hb-dd .lab[data-ad]:hover,.hb-dd .val[data-ad]:hover,.hb-dd .lab[data-ad]:focus-visible{color:var(--blue,#1075a3);text-decoration:underline;outline:none}
+.hb-dd .track[data-ad]:hover .fill{filter:brightness(1.15)}
+.leg-dd{cursor:pointer;border-radius:6px;padding:0 4px}
+.leg-dd:hover,.leg-dd:focus-visible{background:rgba(16,117,163,.1);outline:none}
+.season-head .count .perf-dd{font-weight:inherit}
+button.pill.rc-dd{cursor:pointer;border:0;font:inherit}
+button.pill.rc-dd:hover,button.pill.rc-dd:focus-visible{filter:brightness(.95);outline:2px solid rgba(16,117,163,.35)}
 
 </style>
 </head>
@@ -1730,6 +1739,7 @@ Object.assign(EN, { 'هذه الصفحة متاحة للإدارة ومسؤول�
 Object.assign(EN, { 'اضغط لعرض التفاصيل': 'Click for details', 'رقم غير مسجل': 'Unregistered number', 'عدد المكالمات': 'Calls', 'آخر مكالمة': 'Last call', 'الوقت': 'Time', 'المكالمة': 'Call', 'المدة': 'Duration', 'التفاصيل': 'Details', 'النتيجة': 'Outcome', 'الملاحظة': 'Note', 'التوثيق': 'Verification', 'المكان': 'Location', 'المرحلة': 'Stage', 'تاريخ التسجيل': 'Registered on', 'المتابعة القادمة': 'Next follow-up', 'موعد المتابعة': 'Follow-up date', 'التأخير': 'Delay', 'متأخر {n} يوم': '{n} days late', 'الوضع الحالي': 'Current status', 'اضغط على أي عميل لفتح ملفه': 'Click a customer to open their file' });
 Object.assign(EN, { 'الرجوع إلى المكان السابق': 'Go back to the previous place' });
 Object.assign(EN, { 'مكان العميل': 'Customer location', 'محلي': 'Local', 'دولي': 'International', 'اسم المعرض': 'Exhibition name', 'مثال: معرض صحارى 2026': 'e.g. Sahara Expo 2026', 'يرجى كتابة اسم المعرض': 'Please enter the exhibition name', 'المعرض': 'Exhibition', 'جميع المعارض': 'All exhibitions' });
+Object.assign(EN, { 'اضغط لعرض العملاء': 'Click to see the customers', 'لا يوجد عملاء': 'No customers', 'اشترى': 'Bought', 'مطلوب': 'Requested', 'القيمة (ج.م)': 'Value (EGP)', 'عملاء مشتركون بين فريقين': 'Customers shared between two teams', 'عملاء مشتركون بين فريقين: {n}': 'Customers shared between two teams: {n}', 'يُحتسب لفريق': 'Counted for team', 'لم يُحدَّد': 'Not set', 'لم تحدده الإدارة': 'Not set by management', 'عميل مشترك بين فريقين': 'Shared between two teams', 'تحديد الفريق': 'Set the team', 'تم تحديد الفريق': 'Team set', 'كل الفرق': 'All teams', 'الفريق': 'Team', 'فريق {u}': 'Team of {u}', 'تم تحديد فريق كل العملاء المشتركين': 'Every shared customer has a team', 'لم تحدد الإدارة فريق {n} منهم، فيُحتسبون لفريق المسؤول عنهم': 'Management has not set the team for {n} of them, so they count for their owner\'s team', 'يتابع العميل زملاء من فريقين، فتحدد الإدارة الفريق الذي يُحتسب له في تحليل المبيعات ويراه مسؤوله. إن لم يُحدَّد يُحتسب لفريق المسؤول عنه.': 'Colleagues from two teams follow this customer. Management picks the team it counts for in sales analytics and whose leader sees it. If not set, it counts for the owner\'s team.' });
 
 </script>
 <script>
@@ -2972,17 +2982,29 @@ const myMembership = () => { const tm = myTeam(); return tm && tm.leaderId !== M
 // المستخدمون الذين تظهر أسماؤهم لي في القوائم: فريقي فقط
 const scopeUserIds = () => { const tm = myTeam(); return tm ? new Set(teamUserIds(tm)) : null; };
 const inMyScope = userId => { const s = scopeUserIds(); return !s || s.has(userId); };
+// العميل المشترك بين فريقين: الإدارة تحدد الفريق الذي يُحتسب له (c.teamId)، وإلا فهو فريق المسؤول عنه
+const custTeams = c => [...new Set([c.ownerId, ...(c.assistantIds || [])].map(id => teamOfUser(id)?.id).filter(Boolean))];
+const crossTeam = c => custTeams(c).length > 1;
+const custTeamId = c => { const ids = custTeams(c); return ids.includes(c.teamId) ? c.teamId : teamOfUser(c.ownerId)?.id || ids[0] || ''; };
+const canPickTeam = () => !!ME && (ME.role === 'owner' || (can('customers.assign') && !myTeam()));
+const teamName = id => { const tm = teamsAll().find(x => x.id === id); return tm ? tm.name || t('فريق {u}', { u: userName(tm.leaderId) }) : ''; };
+function setCustomerTeam(c, teamId) {
+  const from = teamName(custTeamId(c));
+  c.teamId = teamId;
+  audit('edit', 'customer', c.id, 'تحديد فريق العميل المشترك: {name}', { name: c.name }, [{ field: 'الفريق', from, to: teamName(teamId) }]);
+  saveDB();
+}
 const teamSees = c => {
   const tm = myTeam();
   if (!tm) return can('customers.view_all');
   const ids = teamUserIds(tm);
-  // مسؤول الفريق ومن يرى كل العملاء يريان عملاء الفريق فقط
-  if (tm.leaderId === ME.id || can('customers.view_all')) return ids.includes(c.ownerId);
+  // مسؤول الفريق ومن يرى كل العملاء يريان عملاء الفريق فقط، والعميل المشترك بين فريقين يراه الفريق الذي حددته الإدارة
+  if (tm.leaderId === ME.id || can('customers.view_all')) return crossTeam(c) ? custTeamId(c) === tm.id : ids.includes(c.ownerId);
   // عضو سمح له المسؤول برؤية كل عملائه
   return !!myMembership()?.seeLeader && c.ownerId === tm.leaderId;
 };
 // عضو الفريق لا يرى أي عميل مسؤوله خارج فريقه، حتى لو عُيّن له قبل إنشاء الفرق
-const customerVisible = c => !c.archived && inUserScope(c, ME) && (c.ownerId === ME.id || !myTeam() || inMyScope(c.ownerId)) && (isMineOrAssisted(c) || teamSees(c));
+const customerVisible = c => !c.archived && inUserScope(c, ME) && (c.ownerId === ME.id || !myTeam() || inMyScope(c.ownerId) || (crossTeam(c) && custTeamId(c) === myTeam().id)) && (isMineOrAssisted(c) || teamSees(c));
 // من يمكن التحويل إليه: زملاء الفريق، والإدارة ومن خارج الفرق يحوّلون لأي رجل بيع
 const transferTargets = () => DB.users.filter(u => u.active && u.id !== ME.id && userCan(u, 'customers.hold') && inMyScope(u.id));
 const canTransferCustomer = c => !!c && customerVisible(c) && (ME.role === 'owner' || can('customers.assign') || c.ownerId === ME.id || sharedWith(c, ME.id) || ledTeam()?.leaderId === ME.id);
@@ -5092,13 +5114,15 @@ function hbars(rows, opt = {}) {
   if (!rows.length) return `<div class="empty">${t('لا توجد بيانات في هذه الفترة')}</div>`;
   const max = Math.max(1, ...rows.map(r => r[1]));
   const fmt = opt.fmt || money;
-  return `<div class="hb">${rows.map(r => `<div class="lab" title="${esc(r[0])}">${esc(r[0])}</div><div class="track" data-tip="${esc(r[0])}: ${esc(r[2] ?? fmt(r[1]))}"><div class="fill" style="width:${r[1] / max * 100}%"></div></div><div class="val">${esc(r[2] ?? fmt(r[1]))}</div>`).join('')}</div>${tableView(rows.map(r => [r[0], fmt(r[1]), r[2]]), opt.h1 || t('البند'), opt.h2 || t('القيمة'))}`;
+  // opt.dd: يجعل كل صف قابلًا للضغط (data-ad="id:index") لعرض العملاء وراءه
+  const ad = i => opt.dd ? ` data-ad="${opt.dd}:${i}"` : '';
+  return `<div class="hb${opt.dd ? ' hb-dd' : ''}">${rows.map((r, i) => `<div class="lab"${ad(i)}${opt.dd ? ' role="button" tabindex="0"' : ''} title="${esc(r[0])}">${esc(r[0])}</div><div class="track"${ad(i)} data-tip="${esc(r[0])}: ${esc(r[2] ?? fmt(r[1]))}"><div class="fill" style="width:${r[1] / max * 100}%"></div></div><div class="val"${ad(i)}>${esc(r[2] ?? fmt(r[1]))}</div>`).join('')}</div>${tableView(rows.map(r => [r[0], fmt(r[1]), r[2]]), opt.h1 || t('البند'), opt.h2 || t('القيمة'))}`;
 }
 const SERIES = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)', 'var(--s6)', 'var(--s7)', 'var(--s8)'];
-function stackBar(rows, fmt = money) {
+function stackBar(rows, fmt = money, dd = '') {
   const total = rows.reduce((s, r) => s + r[1], 0) || 1;
   return `<div class="stack">${rows.filter(r => r[1] > 0).map(r => `<div style="flex:${r[1]} 0 0;background:${SERIES[rows.indexOf(r)]}" data-tip="${esc(r[0])}: ${fmt(r[1])} (${Math.round(r[1] / total * 100)}%)"></div>`).join('')}</div>
-  <div class="legend">${rows.map((r, i) => `<span><i style="background:${SERIES[i]}"></i>${esc(r[0])}: <b>${fmt(r[1])}</b> (${Math.round(r[1] / total * 100)}%)</span>`).join('')}</div>`;
+  <div class="legend">${rows.map((r, i) => `<span${dd && r[1] ? ` class="leg-dd" role="button" tabindex="0" data-ad="${dd}:${i}"` : ''}><i style="background:${SERIES[i]}"></i>${esc(r[0])}: <b>${fmt(r[1])}</b> (${Math.round(r[1] / total * 100)}%)</span>`).join('')}</div>`;
 }
 
 // زر الميكروفون: يكتب الكلام في حقل نصي ويخبر المستدعي إن استُخدم الصوت
@@ -5882,9 +5906,11 @@ function openCustomer(id, tab = 'journey') {
         ${kv(t('تاريخ المتابعة'), followPill(c.followupDate))}${salesHiddenFor(c) ? '' : kv(t('حالة الشراء'), payPill(c))}
         ${kv(t('قيمة المقدم'), c.deposit ? money(c.deposit) : '')}${kv(t('تاريخ السداد'), fmtDate(c.payDate))}
         ${orders.length ? kv(t('الحالة الائتمانية'), `${creditPill(c)}${c.credit?.history?.length ? ` <span class="muted">${esc(c.credit.history.slice(-1)[0].reason)}</span>` : ''}`) : ''}
-        ${kv(t('يتابعه أيضًا'), shared)}${assistants.length ? kv(t('الزملاء المساعدون'), esc(assistants.map(userName).join('، '))) : ''}
+        ${crossTeam(c) ? kv(t('يُحتسب لفريق'), canPickTeam() ? `<select class="inp" id="ctTeam" style="width:auto;min-height:0;padding:2px 6px">${opts(custTeams(c).map(id => [id, teamName(id)]), custTeamId(c))}</select>${custTeams(c).includes(c.teamId) ? '' : ` <span class="pill p-orange">${t('لم تحدده الإدارة')}</span>`}<div class="muted">${t('عميل مشترك بين فريقين')}</div>` : esc(teamName(custTeamId(c)))) : ''}${kv(t('يتابعه أيضًا'), shared)}${assistants.length ? kv(t('الزملاء المساعدون'), esc(assistants.map(userName).join('، '))) : ''}
         ${activeFields(c.domainId).map(f => kv(esc(label(f)), esc(c.custom?.[f.id] ?? ''))).join('')}
       </div></div>`;
+      const ctSel = $('#ctTeam', body);
+      if (ctSel) ctSel.onchange = () => { setCustomerTeam(c, ctSel.value); toast(t('تم تحديد الفريق'), 'ok'); draw(); };
     } else if (tab === 'files') {
       const files = c.files || [];
       const canDel = f => f.by === ME.id || can('customers.edit');
@@ -8934,7 +8960,7 @@ function openTicketEdit(id, onDone) {
 </script>
 <script>
 // تحليل المبيعات: يرى كل مستخدم أداءه ويصدّره، ويرى صاحب الصلاحية الفريق ويصفّي بالشخص والمنطقة
-const dashState = { period: 'year', rep: '', gov: '', market: '', from: '', to: '', subGov: '' };
+const dashState = { period: 'year', rep: '', gov: '', market: '', from: '', to: '', subGov: '', team: '' };
 
 function periodRange(p, st = {}) {
   const n = new Date(), td = iso(n);
@@ -8965,14 +8991,16 @@ function computeAnalytics(st) {
     if (st.gov && regionByCode(c?.govCode)?.gov !== st.gov) return false;
     return true;
   };
-  const base = DB.orders.filter(o => orderSeen(o) && orderMatch(o));
+  // st.team: فريق تختاره الإدارة، والعميل المشترك بين فريقين يُحتسب للفريق الذي حددته
+  const inTeam = c => !st.team || (!!c && custTeamId(c) === st.team);
+  const base = DB.orders.filter(o => orderSeen(o) && orderMatch(o) && inTeam(custById(o.customerId)));
   const sale = base.filter(countsAsSale);
   const inRange = sale.filter(o => o.date >= r.from && o.date <= r.to);
   const prev = sale.filter(o => o.date >= r.prevFrom && o.date <= r.prevTo);
   const sum = list => list.reduce((s, o) => s + orderValue(o), 0);
   const units = list => list.reduce((s, o) => s + o.items.reduce((a, i) => a + i.qty, 0), 0);
   const collected = list => list.reduce((s, o) => s + orderCollected(o) * fx(o), 0);
-  const custs = liveCustomers().filter(c => (!st.rep || followedBy(c, st.rep)) && (!st.ids || st.ids.some(id => followedBy(c, id))) && (!st.market || c.market === st.market) && (!st.gov || regionByCode(c.govCode)?.gov === st.gov));
+  const custs = liveCustomers().filter(c => (!st.rep || followedBy(c, st.rep)) && (!st.ids || st.ids.some(id => followedBy(c, id))) && (!st.market || c.market === st.market) && (!st.gov || regionByCode(c.govCode)?.gov === st.gov) && inTeam(c));
   const custIds = new Set(custs.map(c => c.id));
   const fups = DB.followups.filter(f => (!st.rep || f.userId === st.rep) && inIds(f.userId) && f.at.slice(0, 10) >= r.from);
   const after = DB.afterSales.filter(a => custIds.has(a.customerId));
@@ -8992,11 +9020,12 @@ function computeAnalytics(st) {
   }
   const devices = {};
   inRange.forEach(o => o.items.forEach(i => { const k = MODEL_RX.test(i.type) ? deviceName(i.type, i.size) : `${tv(i.type).replace(t('جهاز معالجة مغناطيسية - '), '')} ${tv(i.size)}`; devices[k] = (devices[k] || 0) + i.qty; }));
-  const repRows = sellers().filter(u => inIds(u.id)).map(u => {
+  const teamIds = st.team ? teamUserIds(teamsAll().find(x => x.id === st.team)) : null;
+  const repRows = sellers().filter(u => inIds(u.id) && (!teamIds || teamIds.includes(u.id))).map(u => {
     // البيع لعميل مشترك يُحتسب كاملًا لكل من يتابعه
     const list = sale.filter(o => creditedTo(o, u.id) && o.date >= r.from && o.date <= r.to);
-    const uc = liveCustomers().filter(c => followedBy(c, u.id));
-    return { u, shared: list.filter(o => orderReps(o).length > 1).length, sales: sum(list), orders: list.length, units: units(list), coll: collected(list), cust: uc.length, fu: DB.followups.filter(f => f.userId === u.id && f.at.slice(0, 10) >= r.from).length, late: uc.filter(c => c.followupDate && c.followupDate < today()).length };
+    const uc = liveCustomers().filter(c => followedBy(c, u.id) && inTeam(c));
+    return { u, list, ucList: uc, lateList: uc.filter(c => c.followupDate && c.followupDate < today()), shared: list.filter(o => orderReps(o).length > 1).length, sales: sum(list), orders: list.length, units: units(list), coll: collected(list), cust: uc.length, fu: DB.followups.filter(f => f.userId === u.id && f.at.slice(0, 10) >= r.from).length, late: uc.filter(c => c.followupDate && c.followupDate < today()).length };
   }).sort((a, b) => b.sales - a.sales);
   const sales = sum(inRange), coll = collected(inRange);
   // الأجهزة كما في قائمة الأسعار: العدد والقيمة لكل موديل (X1 إلى X4)، ولكل مقاس، ولكل جهاز (المقاس + الموديل)
@@ -9025,7 +9054,7 @@ function computeAnalytics(st) {
   };
   const byAgent = (() => {
     const m = {};
-    inRange.forEach(o => { const d = agentOf(o); if (!d) return; const k = d.id; m[k] = m[k] || { name: d.name, area: coverageLabel(d), units: 0, value: 0 }; m[k].units += o.items.reduce((s, i) => s + i.qty, 0); m[k].value += orderValue(o); });
+    inRange.forEach(o => { const d = agentOf(o); if (!d) return; const k = d.id; m[k] = m[k] || { id: d.id, name: d.name, area: coverageLabel(d), units: 0, value: 0 }; m[k].units += o.items.reduce((s, i) => s + i.qty, 0); m[k].value += orderValue(o); });
     return Object.values(m).sort((a, b) => b.value - a.value);
   })();
   // أعلى المناطق الفرعية (قرى وأحياء) داخل المحافظة المختارة
@@ -9038,7 +9067,32 @@ function computeAnalytics(st) {
     inRange.forEach(o => { if (!o.distributorId) return; const d = DB.distributors.find(x => x.id === o.distributorId); if (!d || isAgent(d)) return; const k = d.name; m[k] = m[k] || { units: 0, value: 0, type: d.type }; m[k].units += o.items.reduce((s, i) => s + i.qty, 0); m[k].value += orderValue(o); });
     return Object.entries(m).sort((a, b) => b[1].units - a[1].units);
   })();
+  // تفاصيل كل رقم: العملاء وراء كل عمود (بنفس مفتاح التجميع)، لفتح قائمتهم بالضغط
+  const qtyOf = o => o.items.reduce((s, i) => s + i.qty, 0);
+  const byOrd = (list, keyFn) => { const m = {}; list.forEach(o => [].concat(keyFn(o)).forEach(k => { if (k) (m[k] = m[k] || []).push({ o, qty: qtyOf(o), v: orderValue(o) }); })); return m; };
+  const byItem = (keyFn) => { const m = {}; inRange.forEach(o => { const tot = Math.max(1, o.items.reduce((s, x) => s + x.qty * x.price, 0)); o.items.forEach(i => { const k = keyFn(i); if (k) (m[k] = m[k] || []).push({ o, qty: i.qty, v: o.total ? orderValue(o) * (i.qty * i.price) / tot : 0 }); }); }); return m; };
+  const byCust = (list, keyFn) => { const m = {}; list.forEach(c => { const k = keyFn(c); if (k) (m[k] = m[k] || []).push(c); }); return m; };
+  const drill = {
+    gov: byOrd(inRange, o => { const c = custById(o.customerId); return c ? custLocation(c) : ''; }),
+    device: byItem(i => MODEL_RX.test(i.type) ? deviceName(i.type, i.size) : `${tv(i.type).replace(t('جهاز معالجة مغناطيسية - '), '')} ${tv(i.size)}`),
+    crop: byOrd(inRange, o => (custById(o.customerId)?.crops || []).map(tv)),
+    source: byOrd(inRange, o => tv(custById(o.customerId)?.source) || t('غير محدد')),
+    category: byOrd(inRange, o => tv(custById(o.customerId)?.category) || t('غير محدد')),
+    pay: byOrd(inRange, o => t(PAY_TYPES[o.payType] || '')),
+    type: byItem(i => modelLabel(i.type)),
+    inch: byItem(i => MODEL_RX.test(i.type) ? tv(i.size) : ''),
+    size: byItem(i => `${i.type}|${i.size}`),
+    sub: byOrd(govOrders.filter(o => regionByCode(custById(o.customerId).govCode)?.gov === subGov), o => { const c = custById(o.customerId); return custSubName(c) || `${t('بدون منطقة فرعية')} (${c.govCode})`; }),
+    agent: byOrd(inRange, o => agentOf(o)?.id || ''),
+    dist: byOrd(inRange, o => { const d = o.distributorId && DB.distributors.find(x => x.id === o.distributorId); return d && !isAgent(d) ? d.name : ''; }),
+    buyers: byOrd(inRange, () => 'all').all || [],
+    rating: byCust(custs, c => tv(c.rating)),
+    stage: byCust(custs, c => label(stageById(c.stageId))),
+    newCust: custs.filter(c => c.createdAt.slice(0, 10) >= r.from),
+    late: custs.filter(c => c.followupDate && c.followupDate < today()),
+  };
   return {
+    drill,
     byType: Object.entries(typeMap).sort((a, b) => a[1].order - b[1].order || b[1].value - a[1].value).map(([k, v]) => [k, v.units, v.value]),
     bySize: Object.values(sizeMap).sort((a, b) => b.units - a.units),
     byInch: Object.values(inchMap).sort((a, b) => inchOf(a.size) - inchOf(b.size)),
@@ -9133,6 +9187,59 @@ async function analyticsDocx(st, a, aiSummary) {
   toast(t('تم إنشاء التقرير'), 'ok');
 }
 
+// أجهزة العميل في سطر: ما اشتراه فعلًا، وإلا الأجهزة المطلوبة
+const custDevicesBrief = c => {
+  const m = {};
+  DB.orders.filter(o => o.customerId === c.id && countsAsSale(o)).forEach(o => o.items.forEach(i => { const k = deviceText(i.type, i.size); m[k] = (m[k] || 0) + i.qty; }));
+  const bought = Object.entries(m).map(([k, q]) => `${k}${q > 1 ? ` ×${q}` : ''}`).join(' + ');
+  return bought ? `${t('اشترى')}: ${bought}` : devicesText(c) ? `${t('مطلوب')}: ${devicesText(c)}` : '';
+};
+// قائمة العملاء وراء أي رقم: من الطلبات (طلبات وأجهزة وقيمة كل عميل) أو قائمة عملاء مباشرة، والضغط يفتح ملف العميل
+function custDrill(title, src, opt = {}) {
+  src = src || [];
+  const fromOrders = !!(src.length && src[0].o);
+  let rows;
+  if (fromOrders) {
+    const m = new Map();
+    src.forEach(({ o, qty, v }) => {
+      const c = custById(o.customerId);
+      if (!c) return;
+      const e = m.get(c.id) || { c, ords: new Set(), units: 0, value: 0, reps: new Set() };
+      e.ords.add(o.id); e.units += qty; e.value += v; orderReps(o).forEach(id => e.reps.add(id));
+      m.set(c.id, e);
+    });
+    rows = [...m.values()].sort((a, b) => b.value - a.value);
+  } else rows = src.map(c => ({ c }));
+  const td = today();
+  const head = fromOrders ? ['العميل', 'المكان', 'رجل البيع', 'الطلبات', 'الأجهزة', 'القيمة (ج.م)'] : ['العميل', 'المكان', 'رجل البيع', 'الأجهزة', 'المرحلة', 'المتابعة'];
+  const tr = e => {
+    const c = e.c;
+    return `<tr ${customerVisible(c) ? `class="click" data-cust="${c.id}"` : ''}><td><b>${esc(c.name)}</b> <span class="muted">${esc(c.code || '')}</span></td><td>${esc(custLocation(c) || '—')}</td><td>${esc(fromOrders ? [...e.reps].map(userName).join(' + ') : userName(c.ownerId))}</td>${fromOrders
+      ? `<td>${e.ords.size}</td><td><b>${e.units}</b></td><td>${money(e.value)}</td>`
+      : `<td class="wrap">${esc(custDevicesBrief(c) || '—')}</td><td>${esc(label(stageById(c.stageId)) || '—')}</td><td>${c.followupDate ? c.followupDate < td ? `<span class="pill p-red">${fmtDate(c.followupDate)}</span>` : fmtDate(c.followupDate) : '—'}</td>`}</tr>`;
+  };
+  const sum = fromOrders ? ` · ${t('الأجهزة')}: <b>${rows.reduce((s, e) => s + e.units, 0)}</b> · ${t('القيمة')}: <b>${money(rows.reduce((s, e) => s + e.value, 0))}</b> ${t('ج.م')}` : '';
+  const m = openModal({
+    title: `${esc(title)} <span class="muted">(${rows.length})</span>`, wide: true,
+    body: `<p class="muted" style="margin-top:0">${opt.sub ? `${esc(opt.sub)} · ` : ''}${t('اضغط على أي عميل لفتح ملفه')}${sum}</p>
+      ${rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr>${head.map(h => `<th>${t(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>` : `<div class="empty">${t('لا يوجد عملاء')}</div>`}`,
+  });
+  rememberPlace('dd:' + (opt.key || title), () => custDrill(title, src, opt), m.el);
+  $$('[data-cust]', m.el).forEach(x => x.onclick = () => { m.close(); openCustomer(x.dataset.cust); });
+}
+// العملاء المشتركون بين فريقين: الإدارة تختار الفريق الذي يُحتسب له كل عميل
+function crossTeamModal(onDone) {
+  const list = liveCustomers().filter(crossTeam);
+  const m = openModal({
+    title: `${t('عملاء مشتركون بين فريقين')} <span class="muted">(${list.length})</span>`, wide: true,
+    body: `<p class="muted" style="margin-top:0">${t('يتابع العميل زملاء من فريقين، فتحدد الإدارة الفريق الذي يُحتسب له في تحليل المبيعات ويراه مسؤوله. إن لم يُحدَّد يُحتسب لفريق المسؤول عنه.')}</p>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('العميل')}</th><th>${t('المسؤول')}</th><th>${t('يتابعه أيضًا')}</th><th>${t('يُحتسب لفريق')}</th></tr></thead><tbody>${list.map(c => `<tr><td><button type="button" class="perf-dd" data-cust="${c.id}"><b>${esc(c.name)}</b></button> <span class="muted">${esc(c.code || '')}</span></td><td>${esc(userName(c.ownerId))}</td><td>${esc((c.assistantIds || []).map(userName).join('، '))}</td><td><select class="inp" data-ct="${c.id}" style="min-width:180px">${opts(custTeams(c).map(id => [id, teamName(id)]), custTeamId(c))}</select>${custTeams(c).includes(c.teamId) ? '' : ` <span class="pill p-orange">${t('لم يُحدَّد')}</span>`}</td></tr>`).join('')}</tbody></table></div>`,
+    onClose: onDone,
+  });
+  rememberPlace('crossTeam', () => crossTeamModal(onDone), m.el);
+  $$('[data-ct]', m.el).forEach(s => s.onchange = () => { const c = custById(s.dataset.ct); setCustomerTeam(c, s.value); const pill = s.parentElement.querySelector('.pill'); if (pill) pill.remove(); toast(t('تم تحديد الفريق'), 'ok'); });
+  $$('[data-cust]', m.el).forEach(b => b.onclick = () => { m.close(); openCustomer(b.dataset.cust); });
+}
 function viewDashboard(root) {
   const st = dashState;
   const team = can('analytics.team');
@@ -9146,6 +9253,13 @@ function viewDashboard(root) {
   const canExport = st.rep === ME.id ? can('analytics.export_own') || can('analytics.export_team') : can('analytics.export_team');
   const exportLabel = st.rep === ME.id ? 'تصدير تحليلي' : st.rep ? 'تصدير تحليل رجل البيع' : 'تصدير تحليل الفريق';
   const egp = t('ج.م');
+  const teamPick = canPickTeam() && teamsAll().length > 1;
+  if (!teamPick) st.team = '';
+  const cross = teamPick ? liveCustomers().filter(crossTeam) : [];
+  const crossOpen = cross.filter(c => !custTeams(c).includes(c.teamId)).length;
+  // رقم قابل للضغط يفتح قائمة العملاء وراءه (الصفر يبقى نصًا عاديًا)
+  const DDX = {};
+  const ddNum = (key, title, list, inner) => { if (!list || !list.length) return inner; DDX[key] = [title, list]; return `<button type="button" class="perf-dd" data-adx="${key}" title="${esc(t('اضغط لعرض العملاء'))}">${inner}</button>`; };
   root.innerHTML = `<div class="page-head"><h1>${t(team ? 'تحليل المبيعات' : 'تحليل أدائي')}</h1><span class="spacer"></span>${canExport ? `<button class="btn" id="xp">⬇ ${t(exportLabel)}</button><button class="btn primary" id="xpDoc">📄 ${t('تقرير وورد')}</button>` : ''}<div class="hint">${t('القيم بالجنيه المصري. تُحسب طلبات الدولار بسعر {r} ج.م، ولا تدخل الطلبات الملغاة والمؤجلة في المبيعات', { r: DB.settings.usdRate })}</div></div>
   <div class="filters">
     <select class="inp" id="period" aria-label="${t('الفترة')}">${optsT([['week', 'آخر 7 أيام'], ['month', 'هذا الشهر'], ['lastmonth', 'الشهر الماضي'], ['quarter', 'آخر 3 أشهر'], ['thisyear', 'هذه السنة'], ['year', 'آخر 12 شهرًا'], ['all', 'كل الفترات'], ['custom', 'فترة أحددها']], st.period)}</select>
@@ -9153,49 +9267,70 @@ function viewDashboard(root) {
     ${team ? `<select class="inp" id="rep" aria-label="${t('رجل البيع')}">${repOptions(st.rep)}</select>` : ''}
     <select class="inp" id="market" aria-label="${t('السوق')}">${optsT([['egypt', 'مصر'], ['intl', 'الخارج']], st.market, t('مصر والخارج'))}</select>
     <select class="inp" id="gov" aria-label="${t('المحافظة')}">${govOptions(st.gov)}</select>
+    ${teamPick ? `<select class="inp" id="team" aria-label="${t('الفريق')}">${opts(teamsAll().map(x => [x.id, x.name]), st.team, t('كل الفرق'))}</select>` : ''}
   </div>
+  ${cross.length ? `<div class="card soft row-card"><div class="grow"><b>🔗 ${t('عملاء مشتركون بين فريقين: {n}', { n: cross.length })}</b><div class="muted">${crossOpen ? t('لم تحدد الإدارة فريق {n} منهم، فيُحتسبون لفريق المسؤول عنهم', { n: crossOpen }) : t('تم تحديد فريق كل العملاء المشتركين')}</div></div><button class="btn sm" id="crossBtn">${t('تحديد الفريق')}</button></div>` : ''}
   <div class="section-bar">${t('المبيعات والتحصيل')}</div>
   <div class="kpis">
     <div class="kpi"><div class="l">${t('قيمة المبيعات')}</div><div class="v">${money(a.sales)} <small>${egp}</small></div><div class="d">${delta(a.sales, a.prevSales)}</div></div>
-    <div class="kpi"><div class="l">${t('الطلبات')}</div><div class="v">${a.count}</div><div class="d">${delta(a.count, a.prevCount)}</div></div>
-    <div class="kpi"><div class="l">${t('الأجهزة المباعة')}</div><div class="v">${a.unitsCount}</div><div class="d">${t('متوسط الطلب {v} ج.م', { v: money(a.count ? a.sales / a.count : 0) })}</div></div>
+    <div class="kpi"><div class="l">${t('الطلبات')}</div><div class="v">${ddNum('orders', t('الطلبات'), a.drill.buyers, a.count)}</div><div class="d">${delta(a.count, a.prevCount)}</div></div>
+    <div class="kpi"><div class="l">${t('الأجهزة المباعة')}</div><div class="v">${ddNum('units', t('الأجهزة المباعة'), a.drill.buyers, a.unitsCount)}</div><div class="d">${t('متوسط الطلب {v} ج.م', { v: money(a.count ? a.sales / a.count : 0) })}</div></div>
     <div class="kpi ok"><div class="l">${t('المحصّل')}</div><div class="v">${money(a.coll)} <small>${egp}</small></div><div class="d">${t('{p}% من المبيعات', { p: a.sales ? Math.round(a.coll / a.sales * 100) : 0 })}</div></div>
     <div class="kpi warn"><div class="l">${t('المتبقي للتحصيل')}</div><div class="v">${money(a.sales - a.coll)} <small>${egp}</small></div></div>
   </div>
   <div class="card"><h3>${t('المبيعات الشهرية')}</h3><div class="sub">${t('آخر 12 شهرًا، والعمود الأغمق هو الشهر الحالي')}</div>${barChart(a.months)}</div>
-  ${team && !st.rep ? `<div class="card"><h3>${t('أداء رجال البيع')}</h3><div class="sub">${t(a.r.label)}</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('رجل البيع')}</th><th>${t('المبيعات')}</th><th>${t('الطلبات')}</th><th>${t('الأجهزة')}</th><th>${t('المحصّل')}</th><th>${t('عدد العملاء')}</th><th>${t('متابعات')}</th><th>${t('متأخرة')}</th></tr></thead><tbody>${a.repRows.map(x => `<tr class="click" data-rep="${x.u.id}"><td><b>${esc(x.u.name)}</b></td><td>${money(x.sales)}</td><td>${x.orders}${x.shared ? ` <span class="pill p-after" title="${t('مبيعات مشتركة مع زميل تُحتسب للاثنين')}">🔗 ${x.shared}</span>` : ''}</td><td>${x.units}</td><td>${money(x.coll)}</td><td>${x.cust}</td><td>${x.fu}</td><td>${x.late ? `<span class="pill p-red">⚠ ${x.late}</span>` : '<span class="pill p-green">✓ 0</span>'}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
+  ${team && !st.rep ? `<div class="card"><h3>${t('أداء رجال البيع')}</h3><div class="sub">${t(a.r.label)}</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('رجل البيع')}</th><th>${t('المبيعات')}</th><th>${t('الطلبات')}</th><th>${t('الأجهزة')}</th><th>${t('المحصّل')}</th><th>${t('عدد العملاء')}</th><th>${t('متابعات')}</th><th>${t('متأخرة')}</th></tr></thead><tbody>${a.repRows.map(x => `<tr class="click" data-rep="${x.u.id}"><td><b>${esc(x.u.name)}</b></td><td>${money(x.sales)}</td><td>${ddNum('ro' + x.u.id, ` · ${x.u.name}`, x.list.map(o => ({ o, qty: o.items.reduce((s, i) => s + i.qty, 0), v: orderValue(o) })), x.orders)}${x.shared ? ` <span class="pill p-after" title="${t('مبيعات مشتركة مع زميل تُحتسب للاثنين')}">🔗 ${x.shared}</span>` : ''}</td><td>${ddNum('ru' + x.u.id, ` · ${x.u.name}`, x.list.map(o => ({ o, qty: o.items.reduce((s, i) => s + i.qty, 0), v: orderValue(o) })), x.units)}</td><td>${money(x.coll)}</td><td>${ddNum('rc' + x.u.id, ` · ${x.u.name}`, x.ucList, x.cust)}</td><td>${x.fu}</td><td>${x.late ? ddNum('rl' + x.u.id, ` · ${x.u.name}`, x.lateList, `<span class="pill p-red">⚠ ${x.late}</span>`) : '<span class="pill p-green">✓ 0</span>'}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
   <div class="cols2">
-    <div class="card"><h3>${t('المبيعات حسب المنطقة')}</h3><div class="sub">${t('أعلى 10 مناطق')} · ${egp}</div>${hbars(a.byGov, { fmt: moneyShort, h1: t('المنطقة') })}</div>
-    <div class="card"><h3>${t('الأجهزة الأكثر مبيعًا')}</h3><div class="sub">${t('عدد الأجهزة')}</div>${hbars(a.byDevice, { h1: t('الجهاز'), h2: t('العدد') })}</div>
-    <div class="card"><h3>${t('المبيعات حسب المحصول')}</h3><div class="sub">${egp} · ${t('يُحتسب العميل في كل محصول يزرعه')}</div>${hbars(a.byCrop, { fmt: moneyShort, h1: t('المحصول') })}</div>
-    <div class="card"><h3>${t('مصدر المعرفة')}</h3><div class="sub">${t('المبيعات حسب مصدر العميل')} · ${egp}</div>${hbars(a.bySource, { fmt: moneyShort, h1: t('المصدر') })}</div>
-    <div class="card"><h3>${t('طريقة الدفع')}</h3><div class="sub">${t('توزيع قيمة المبيعات')}</div>${stackBar(a.payMix, moneyShort)}</div>
-    <div class="card"><h3>${t('تقييم العملاء')}</h3><div class="sub">${t('عدد العملاء في كل درجة')}</div>${stackBar(a.ratingCounts, v => `${v}`)}</div>
+    <div class="card"><h3>${t('المبيعات حسب المنطقة')}</h3><div class="sub">${t('أعلى 10 مناطق')} · ${egp}</div>${hbars(a.byGov, { fmt: moneyShort, h1: t('المنطقة'), dd: 'gov' })}</div>
+    <div class="card"><h3>${t('الأجهزة الأكثر مبيعًا')}</h3><div class="sub">${t('عدد الأجهزة')}</div>${hbars(a.byDevice, { h1: t('الجهاز'), h2: t('العدد'), dd: 'device' })}</div>
+    <div class="card"><h3>${t('المبيعات حسب المحصول')}</h3><div class="sub">${egp} · ${t('يُحتسب العميل في كل محصول يزرعه')}</div>${hbars(a.byCrop, { fmt: moneyShort, h1: t('المحصول'), dd: 'crop' })}</div>
+    <div class="card"><h3>${t('مصدر المعرفة')}</h3><div class="sub">${t('المبيعات حسب مصدر العميل')} · ${egp}</div>${hbars(a.bySource, { fmt: moneyShort, h1: t('المصدر'), dd: 'source' })}</div>
+    <div class="card"><h3>${t('طريقة الدفع')}</h3><div class="sub">${t('توزيع قيمة المبيعات')}</div>${stackBar(a.payMix, moneyShort, 'pay')}</div>
+    <div class="card"><h3>${t('تقييم العملاء')}</h3><div class="sub">${t('عدد العملاء في كل درجة')}</div>${stackBar(a.ratingCounts, v => `${v}`, 'rating')}</div>
   </div>
   <div class="section-bar">${t('الأجهزة حسب قائمة الأسعار')}</div>
   <div class="cols2">
-    <div class="card"><h3>${t('المبيعات حسب الموديل')}</h3><div class="sub">${t('الموديل يحدد درجة الملوحة التي يعالجها الجهاز')} · ${egp}</div>${hbars(a.byType.map(x => [x[0], x[2], `${moneyShort(x[2])} · ${t('العدد')} ${x[1]}`]), { fmt: moneyShort, h1: t('الموديل') })}</div>
-    <div class="card"><h3>${t('المبيعات حسب المقاس')}</h3><div class="sub">${t('كل الموديلات')} · ${egp}</div>${hbars(a.byInch.map(x => [tv(x.size), x.value, `${moneyShort(x.value)} · ${t('العدد')} ${x.units}`]), { fmt: moneyShort, h1: t('المقاس') })}</div>
+    <div class="card"><h3>${t('المبيعات حسب الموديل')}</h3><div class="sub">${t('الموديل يحدد درجة الملوحة التي يعالجها الجهاز')} · ${egp}</div>${hbars(a.byType.map(x => [x[0], x[2], `${moneyShort(x[2])} · ${t('العدد')} ${x[1]}`]), { fmt: moneyShort, h1: t('الموديل'), dd: 'type' })}</div>
+    <div class="card"><h3>${t('المبيعات حسب المقاس')}</h3><div class="sub">${t('كل الموديلات')} · ${egp}</div>${hbars(a.byInch.map(x => [tv(x.size), x.value, `${moneyShort(x.value)} · ${t('العدد')} ${x.units}`]), { fmt: moneyShort, h1: t('المقاس'), dd: 'inch' })}</div>
   </div>
-  <div class="card"><h3>${t('الأجهزة المباعة بالتفصيل')}</h3><div class="sub">${t('كل مقاس مع موديله، من الأكثر مبيعًا')}</div>${a.bySize.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('الجهاز')}</th><th>${t('العدد')}</th><th>${t('القيمة')} (${egp})</th></tr></thead><tbody>${a.bySize.map(x => `<tr><td>${esc(deviceName(x.type, x.size))}</td><td><b>${x.units}</b></td><td>${money(x.value)}</td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${t('لا توجد بيانات في هذه الفترة')}</div>`}</div>
+  <div class="card"><h3>${t('الأجهزة المباعة بالتفصيل')}</h3><div class="sub">${t('كل مقاس مع موديله، من الأكثر مبيعًا')}</div>${a.bySize.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('الجهاز')}</th><th>${t('العدد')}</th><th>${t('القيمة')} (${egp})</th></tr></thead><tbody>${a.bySize.map(x => `<tr><td>${esc(deviceName(x.type, x.size))}</td><td><b>${ddNum('sz' + a.bySize.indexOf(x), deviceName(x.type, x.size), a.drill.size[`${x.type}|${x.size}`], x.units)}</b></td><td>${money(x.value)}</td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${t('لا توجد بيانات في هذه الفترة')}</div>`}</div>
   <div class="section-bar">${t('العملاء والوكلاء')}</div>
   <div class="cols2">
-    <div class="card"><h3>${t('المبيعات حسب تصنيف العميل')}</h3><div class="sub">${t('مزارع، مهندس زراعي، وكيل، موزع')} · ${egp}</div>${hbars(a.byCategory, { fmt: moneyShort, h1: t('التصنيف') })}</div>
-    ${agentAccess() === 'none' ? '' : `<div class="card"><h3>${t('مبيعات الوكلاء خارج مصر')}</h3><div class="sub">${t('حسب دولة العميل أو الوكيل المختار في الطلب')} · ${egp}</div>${a.byAgent.length ? hbars(a.byAgent.slice(0, 10).map(x => [`${x.name} (${x.area})`, x.value, `${moneyShort(x.value)} · ${t('العدد')} ${x.units}`]), { fmt: moneyShort, h1: t('الوكيل') }) : `<div class="empty">${t('لا توجد مبيعات خارج مصر في هذه الفترة')}</div>`}</div>`}
+    <div class="card"><h3>${t('المبيعات حسب تصنيف العميل')}</h3><div class="sub">${t('مزارع، مهندس زراعي، وكيل، موزع')} · ${egp}</div>${hbars(a.byCategory, { fmt: moneyShort, h1: t('التصنيف'), dd: 'category' })}</div>
+    ${agentAccess() === 'none' ? '' : `<div class="card"><h3>${t('مبيعات الوكلاء خارج مصر')}</h3><div class="sub">${t('حسب دولة العميل أو الوكيل المختار في الطلب')} · ${egp}</div>${a.byAgent.length ? hbars(a.byAgent.slice(0, 10).map(x => [`${x.name} (${x.area})`, x.value, `${moneyShort(x.value)} · ${t('العدد')} ${x.units}`]), { fmt: moneyShort, h1: t('الوكيل'), dd: 'agent' }) : `<div class="empty">${t('لا توجد مبيعات خارج مصر في هذه الفترة')}</div>`}</div>`}
   </div>
   <div class="section-bar">${t('المناطق الأعلى مبيعًا داخل المحافظة')}</div>
-  <div class="card"><div class="filters"><select class="inp" id="subGov" aria-label="${t('المحافظة')}" ${st.gov ? 'disabled' : ''}>${opts(a.govList.map(g => [g, govLabel(g)]), a.subGov)}</select><span class="muted">${t('القرى والأحياء والمراكز الأعلى مبيعًا')}</span></div>${hbars(a.bySubArea, { fmt: moneyShort, h1: t('المنطقة') })}</div>
-  ${a.byDistributor.length ? `<div class="card"><h3>${t('الموزعون داخل مصر')}</h3><div class="sub">${t('عدد الأجهزة المباعة عن طريق كل موزع')}</div>${hbars(a.byDistributor.slice(0, 10).map(([n, v]) => [n, v.units, `${v.units} · ${tv(v.type)}`]), { h1: t('الموزع'), h2: t('الأجهزة') })}</div>` : ''}
+  <div class="card"><div class="filters"><select class="inp" id="subGov" aria-label="${t('المحافظة')}" ${st.gov ? 'disabled' : ''}>${opts(a.govList.map(g => [g, govLabel(g)]), a.subGov)}</select><span class="muted">${t('القرى والأحياء والمراكز الأعلى مبيعًا')}</span></div>${hbars(a.bySubArea, { fmt: moneyShort, h1: t('المنطقة'), dd: 'sub' })}</div>
+  ${a.byDistributor.length ? `<div class="card"><h3>${t('الموزعون داخل مصر')}</h3><div class="sub">${t('عدد الأجهزة المباعة عن طريق كل موزع')}</div>${hbars(a.byDistributor.slice(0, 10).map(([n, v]) => [n, v.units, `${v.units} · ${tv(v.type)}`]), { h1: t('الموزع'), h2: t('الأجهزة'), dd: 'dist' })}</div>` : ''}
   <div class="section-bar">${t('مسار العملاء وما بعد البيع')}</div>
   <div class="kpis">
-    <div class="kpi"><div class="l">${t('عملاء جدد')}</div><div class="v">${a.newCust}</div><div class="d">${t('اشترى منهم في الفترة: {n}', { n: a.buyers })}</div></div>
+    <div class="kpi"><div class="l">${t('عملاء جدد')}</div><div class="v">${ddNum('newCust', t('عملاء جدد'), a.drill.newCust, a.newCust)}</div><div class="d">${t('اشترى منهم في الفترة: {n}', { n: a.buyers })}</div></div>
     <div class="kpi"><div class="l">${t('متابعات مسجلة')}</div><div class="v">${a.fups.length}</div><div class="d">${t('الصوتية منها: {n}', { n: a.voice })}</div></div>
-    <div class="kpi ${a.late ? 'alert' : 'ok'}"><div class="l">${t('متابعات متأخرة')}</div><div class="v">${a.late}</div><div class="d">${t('ملغاة: {a} · مؤجلة: {b}', { a: a.cancelled, b: a.postponed })}</div></div>
+    <div class="kpi ${a.late ? 'alert' : 'ok'}"><div class="l">${t('متابعات متأخرة')}</div><div class="v">${ddNum('late', t('متابعات متأخرة'), a.drill.late, a.late)}</div><div class="d">${t('ملغاة: {a} · مؤجلة: {b}', { a: a.cancelled, b: a.postponed })}</div></div>
     <div class="kpi"><div class="l">${t('متوسط رضا العملاء')}</div><div class="v">${a.satisfaction ? a.satisfaction.toFixed(1) : '—'} <small>/ 5</small></div><div class="d">${t('متابعات ما بعد البيع المنجزة: {n}', { n: a.afterDone })}</div></div>
     <div class="kpi ${a.openTickets ? 'warn' : 'ok'}"><div class="l">${t('طلبات دعم فني مفتوحة')}</div><div class="v">${a.openTickets}</div></div>
   </div>
-  <div class="card"><h3>${t('العملاء حسب المرحلة')}</h3>${hbars(a.funnel.filter(x => x[1]), { h1: t('المرحلة'), h2: t('العملاء') })}</div>`;
-  ['period', 'rep', 'market', 'gov', 'subGov'].forEach(k => {
+  <div class="card"><h3>${t('العملاء حسب المرحلة')}</h3>${hbars(a.funnel.filter(x => x[1]), { h1: t('المرحلة'), h2: t('العملاء'), dd: 'stage' })}</div>`;
+  // الضغط على أي عمود أو رقم: قائمة العملاء وراءه
+  const DD = {
+    gov: [t('المبيعات حسب المنطقة'), a.byGov.map(x => x[0])], device: [t('الأجهزة الأكثر مبيعًا'), a.byDevice.map(x => x[0])],
+    crop: [t('المبيعات حسب المحصول'), a.byCrop.map(x => x[0])], source: [t('مصدر المعرفة'), a.bySource.map(x => x[0])],
+    pay: [t('طريقة الدفع'), a.payMix.map(x => x[0])], rating: [t('تقييم العملاء'), a.ratingCounts.map(x => x[0])],
+    type: [t('المبيعات حسب الموديل'), a.byType.map(x => x[0])], inch: [t('المبيعات حسب المقاس'), a.byInch.map(x => tv(x.size))],
+    category: [t('المبيعات حسب تصنيف العميل'), a.byCategory.map(x => x[0])], agent: [t('مبيعات الوكلاء خارج مصر'), a.byAgent.slice(0, 10).map(x => x.id), a.byAgent.slice(0, 10).map(x => x.name)],
+    sub: [govLabel(a.subGov), a.bySubArea.map(x => x[0])], dist: [t('الموزعون داخل مصر'), a.byDistributor.slice(0, 10).map(x => x[0])],
+    stage: [t('العملاء حسب المرحلة'), a.funnel.filter(x => x[1]).map(x => x[0])],
+  };
+  $$('[data-ad]', root).forEach(el => el.onclick = () => {
+    const [id, i] = el.dataset.ad.split(':'), d = DD[id];
+    if (!d) return;
+    const key = d[1][+i], name = (d[2] || d[1])[+i];
+    custDrill(`${String(name).replace(/[\u2066-\u2069]/g, '')}`, a.drill[id]?.[key], { sub: `${d[0]} · ${t(a.r.label)}`, key: `${id}:${key}` });
+  });
+  $$('[data-adx]', root).forEach(b => b.onclick = e => { e.stopPropagation(); const [title, list] = DDX[b.dataset.adx]; custDrill(title, list, { sub: t(a.r.label), key: b.dataset.adx }); });
+  const crossBtn = $('#crossBtn', root);
+  if (crossBtn) crossBtn.onclick = () => crossTeamModal(() => viewDashboard(root));
+  ['period', 'rep', 'market', 'gov', 'subGov', 'team'].forEach(k => {
     const el = $('#' + k, root);
     if (el) el.onchange = () => { st[k] = el.value; viewDashboard(root); };
   });
@@ -9537,7 +9672,12 @@ function viewRegions(root) {
       const hit = !q || r.code.toLowerCase() === q.toLowerCase() || r.gov.includes(q) || r.main.includes(q) || govLabel(r.gov).toLowerCase().includes(q.toLowerCase());
       return { r, items: hit ? r.items : r.items.filter(i => i.name.includes(q) || i.code.toLowerCase() === q.toLowerCase()) };
     }).filter(x => x.items.length);
-    $('#rl', root).innerHTML = list.length ? list.map(({ r, items }) => `<div class="season-card"><div class="season-head" style="cursor:default"><span class="code-tag">${r.code}</span><b>${esc(govLabel(r.gov))}</b><span class="muted">${esc(r.main === 'المناطق الرئيسية' ? t('المناطق الرئيسية') : r.main)}</span><span class="count">${t('العملاء: {n}', { n: counts[r.code] || 0 })}</span></div><div class="season-body"><div class="chips">${items.map(i => `<span class="pill p-gray" title="${esc(i.section)}"><span class="code-tag">${i.code}</span> ${esc(i.name)}${counts[i.code] ? ` <b>(${counts[i.code]})</b>` : ''}</span>`).join('')}</div></div></div>`).join('') : `<div class="card empty">${t('لا توجد نتائج')}</div>`;
+    $('#rl', root).innerHTML = list.length ? list.map(({ r, items }) => `<div class="season-card"><div class="season-head" style="cursor:default"><span class="code-tag">${r.code}</span><b>${esc(govLabel(r.gov))}</b><span class="muted">${esc(r.main === 'المناطق الرئيسية' ? t('المناطق الرئيسية') : r.main)}</span><span class="count">${counts[r.code] ? `<button type="button" class="perf-dd" data-rc="${r.code}" title="${esc(t('اضغط لعرض العملاء'))}">${t('العملاء: {n}', { n: counts[r.code] })}</button>` : t('العملاء: {n}', { n: 0 })}</span></div><div class="season-body"><div class="chips">${items.map(i => counts[i.code] ? `<button type="button" class="pill p-blue rc-dd" data-rc="${i.code}" title="${esc(i.section)} · ${esc(t('اضغط لعرض العملاء'))}"><span class="code-tag">${i.code}</span> ${esc(i.name)} <b>(${counts[i.code]})</b></button>` : `<span class="pill p-gray" title="${esc(i.section)}"><span class="code-tag">${i.code}</span> ${esc(i.name)}</span>`).join('')}</div></div></div>`).join('') : `<div class="card empty">${t('لا توجد نتائج')}</div>`;
+    $$('[data-rc]', root).forEach(b => b.onclick = () => {
+      const code = b.dataset.rc, reg = REGIONS.find(r => r.code === code), item = REGIONS.flatMap(r => r.items).find(i => i.code === code);
+      const list = visibleCustomers().filter(c => c.govCode === code || c.subCode === code);
+      custDrill(reg ? `${govLabel(reg.gov)} · ${reg.main === 'المناطق الرئيسية' ? t('المناطق الرئيسية') : reg.main}` : item.name, list, { sub: `${t('كود المنطقة')} ${code}`, key: 'rc:' + code });
+    });
   };
   $('#q', root).oninput = draw;
   $('#g', root).onchange = draw;
