@@ -1729,6 +1729,7 @@ Object.assign(EN, { 'هذه الصفحة متاحة للإدارة ومسؤول�
 
 Object.assign(EN, { 'اضغط لعرض التفاصيل': 'Click for details', 'رقم غير مسجل': 'Unregistered number', 'عدد المكالمات': 'Calls', 'آخر مكالمة': 'Last call', 'الوقت': 'Time', 'المكالمة': 'Call', 'المدة': 'Duration', 'التفاصيل': 'Details', 'النتيجة': 'Outcome', 'الملاحظة': 'Note', 'التوثيق': 'Verification', 'المكان': 'Location', 'المرحلة': 'Stage', 'تاريخ التسجيل': 'Registered on', 'المتابعة القادمة': 'Next follow-up', 'موعد المتابعة': 'Follow-up date', 'التأخير': 'Delay', 'متأخر {n} يوم': '{n} days late', 'الوضع الحالي': 'Current status', 'اضغط على أي عميل لفتح ملفه': 'Click a customer to open their file' });
 Object.assign(EN, { 'الرجوع إلى المكان السابق': 'Go back to the previous place' });
+Object.assign(EN, { 'مكان العميل': 'Customer location', 'محلي': 'Local', 'دولي': 'International', 'اسم المعرض': 'Exhibition name', 'مثال: معرض صحارى 2026': 'e.g. Sahara Expo 2026', 'يرجى كتابة اسم المعرض': 'Please enter the exhibition name', 'المعرض': 'Exhibition', 'جميع المعارض': 'All exhibitions' });
 
 </script>
 <script>
@@ -2194,7 +2195,7 @@ const curLabel = o => t(o.currency === 'USD' ? 'دولار' : 'ج.م');
 
 const FIELD_LABELS = {
   payPlan: 'جدول الأقساط',
-  name: 'الاسم', mapLink: 'موقع المزرعة', category: 'تصنيف العميل',buyerClass: 'تصنيف العميل المشتري', viaDistributorId: 'عن طريق الوكيل أو الموزع', phone1: 'رقم الهاتف 1', phone2: 'رقم الهاتف 2', phone3: 'رقم الهاتف 3', phone4: 'رقم الهاتف 4', address: 'العنوان', govCode: 'كود المحافظة', subCode: 'كود المنطقة الفرعية', country: 'الدولة', area: 'المساحة', irrigation: 'نوع الري', crops: 'نوع المحصول', salinity: 'درجة ملوحة المياه', soilSalinity: 'درجة ملوحة التربة', farmState: 'حالة المزرعة', waterSource: 'مصدر المياه', deviceType: 'نوع الجهاز المطلوب', deviceSize: 'مقاس الجهاز المطلوب', source: 'مصدر المعرفة', rating: 'تقييم العميل', contactDate: 'تاريخ الاتصال', followupDate: 'تاريخ المتابعة', ownerId: 'رجل البيع', payType: 'حالة الشراء', deposit: 'قيمة المقدم', payDate: 'تاريخ السداد', domainId: 'المجال', assistantIds: 'الزملاء المساعدون', asNextDate: 'موعد متابعة ما بعد البيع', asLastDate: 'آخر متابعة بعد البيع', purchased: 'عميل مشترٍ', purchaseDate: 'تاريخ الشراء', waters: 'مصادر المياه ودرجة ملوحتها', devices: 'الأجهزة المطلوبة', email1: 'البريد الإلكتروني 1', email2: 'البريد الإلكتروني 2',
+  name: 'الاسم', mapLink: 'موقع المزرعة', category: 'تصنيف العميل',buyerClass: 'تصنيف العميل المشتري', viaDistributorId: 'عن طريق الوكيل أو الموزع', exhibition: 'اسم المعرض', phone1: 'رقم الهاتف 1', phone2: 'رقم الهاتف 2', phone3: 'رقم الهاتف 3', phone4: 'رقم الهاتف 4', address: 'العنوان', govCode: 'كود المحافظة', subCode: 'كود المنطقة الفرعية', country: 'الدولة', area: 'المساحة', irrigation: 'نوع الري', crops: 'نوع المحصول', salinity: 'درجة ملوحة المياه', soilSalinity: 'درجة ملوحة التربة', farmState: 'حالة المزرعة', waterSource: 'مصدر المياه', deviceType: 'نوع الجهاز المطلوب', deviceSize: 'مقاس الجهاز المطلوب', source: 'مصدر المعرفة', rating: 'تقييم العميل', contactDate: 'تاريخ الاتصال', followupDate: 'تاريخ المتابعة', ownerId: 'رجل البيع', payType: 'حالة الشراء', deposit: 'قيمة المقدم', payDate: 'تاريخ السداد', domainId: 'المجال', assistantIds: 'الزملاء المساعدون', asNextDate: 'موعد متابعة ما بعد البيع', asLastDate: 'آخر متابعة بعد البيع', purchased: 'عميل مشترٍ', purchaseDate: 'تاريخ الشراء', waters: 'مصادر المياه ودرجة ملوحتها', devices: 'الأجهزة المطلوبة', email1: 'البريد الإلكتروني 1', email2: 'البريد الإلكتروني 2',
 };
 // البريد الإلكتروني للعميل اختياري (بريد واحد أو اثنان)، ويُقبل فقط بصيغة صحيحة
 const EMAIL_RX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -3104,7 +3105,7 @@ const nextCustomerCode = () => {
 };
 function createCustomer(data, opts = {}) {
   const c = {
-    id: uid(), code: nextCustomerCode(), market: 'egypt', country: '', govCode: '', subCode: '', name: '', category: '', viaDistributorId: '', files: [], phone1: '', phone2: '', email1: '', email2: '', address: '', mapLink: '', area: '', irrigation: '', crops: [], salinity: '', soilSalinity: '', farmState: '', waterSource: '', deviceType: '', deviceSize: '', source: '', rating: 'جيد', contactDate: today(), followupDate: '', payType: '', deposit: '', payDate: '', ownerId: ME?.id, createdAt: nowStamp(), archived: false, domainId: DB.domains[0]?.id, custom: {}, assistantIds: [], shares: [], stageId: '', stageHistory: [], ...data,
+    id: uid(), code: nextCustomerCode(), market: 'egypt', country: '', govCode: '', subCode: '', name: '', category: '', viaDistributorId: '', exhibition: '', files: [], phone1: '', phone2: '', email1: '', email2: '', address: '', mapLink: '', area: '', irrigation: '', crops: [], salinity: '', soilSalinity: '', farmState: '', waterSource: '', deviceType: '', deviceSize: '', source: '', rating: 'جيد', contactDate: today(), followupDate: '', payType: '', deposit: '', payDate: '', ownerId: ME?.id, createdAt: nowStamp(), archived: false, domainId: DB.domains[0]?.id, custom: {}, assistantIds: [], shares: [], stageId: '', stageHistory: [], ...data,
   };
   if (!c.stageId) c.stageId = stagesFor(c)[0]?.id || '';
   c.stageHistory = [{ stageId: c.stageId, at: nowStamp(), userId: ME?.id || c.ownerId, note: '' }];
@@ -3665,6 +3666,7 @@ const BASE_COLUMNS = [
   ['devices', 'الأجهزة المطلوبة', c => devicesText(c)],
   ['source', 'مصدر المعرفة', c => tv(c.source)],
   ['via', 'عن طريق الوكيل أو الموزع', c => distName(c.viaDistributorId)],
+  ['exhibition', 'اسم المعرض', c => c.exhibition || ''],
   ['rating', 'تقييم العميل', c => tv(c.rating)],
   ['stage', 'المرحلة', c => label(stageById(c.stageId))],
   ['contactDate', 'تاريخ الاتصال', c => fmtDate(c.contactDate)],
@@ -5180,6 +5182,7 @@ function filterCustomers(market, f) {
     if (f.rating && c.rating !== f.rating) return false;
     if (f.crop && !c.crops.includes(f.crop)) return false;
     if (f.ctg && c.category !== f.ctg) return false;
+    if (f.exh && (c.exhibition || '').trim() !== f.exh) return false;
     if (f.rep && !followedBy(c, f.rep)) return false;
     if (f.stage && c.stageId !== f.stage) return false;
     if (f.pay === 'none' ? c.payType : f.pay && c.payType !== f.pay) return false;
@@ -5195,7 +5198,7 @@ function filterCustomers(market, f) {
   });
 }
 
-const activeFilters = st => ['gov', 'code', 'stage', 'rating', 'crop', 'ctg', 'rep', 'pay', 'follow', 'from', 'to', 'season'].filter(k => st[k]).length;
+const activeFilters = st => ['gov', 'code', 'stage', 'rating', 'crop', 'ctg', 'exh', 'rep', 'pay', 'follow', 'from', 'to', 'season'].filter(k => st[k]).length;
 function viewCustomers(root, market) {
   const st = custState[market];
   const usedCrops = [...new Set(visibleCustomers().flatMap(c => c.crops))].sort((a, b) => a.localeCompare(b, 'ar'));
@@ -5218,6 +5221,7 @@ function viewCustomers(root, market) {
     <select class="inp" id="rating" aria-label="${t('التقييم')}">${optsT(RATINGS, st.rating, t('جميع التقييمات'))}</select>
     <select class="inp" id="crop" aria-label="${t('المحصول')}">${cropOptions(usedCrops, st.crop, t('جميع المحاصيل'))}</select>
     <select class="inp" id="ctg" aria-label="${t('تصنيف العميل')}">${optsT(DB.lists.customerCategory || CUSTOMER_CATEGORIES, st.ctg, t('جميع التصنيفات'))}</select>
+    ${exhibitionNames().length || st.exh ? `<select class="inp" id="exh" aria-label="${t('المعرض')}">${opts(exhibitionNames(), st.exh, t('جميع المعارض'))}</select>` : ''}
     ${can('customers.view_all') || ledTeam() ? `<select class="inp" id="rep" aria-label="${t('رجل البيع')}">${repOptions(st.rep)}</select>` : ''}
     <select class="inp" id="pay" aria-label="${t('حالة الشراء')}">${optsT([['cash', 'نقدًا'], ['installment', 'تقسيط'], ['deposit', 'مقدم'], ['none', 'لم يشترِ']], st.pay, t('جميع حالات الشراء'))}</select>
     <select class="inp" id="follow" aria-label="${t('المتابعة')}">${optsT([['today', 'متابعات اليوم'], ['late', 'متأخرة']], st.follow, t('جميع المتابعات'))}</select>
@@ -5262,7 +5266,7 @@ function viewCustomers(root, market) {
         return `<tr class="click ${seas ? 'season' : ''}" data-id="${c.id}">
         <td class="sticky-col card-title" data-label="">${esc(c.name)} ${c.rating === 'مميز' ? ratingPill(c.rating) : ''}${(c.files || []).length ? ` <span class="pill p-gray" title="${t('التحاليل')}">📎 ${c.files.length}</span>` : ''}</td><td data-label="${t('التصنيف')}">${c.category ? categoryPill(c.category) : ''}</td><td data-label="${t('رقم الهاتف 1')}">${phoneLink(c.phone1)}</td><td data-label="${t('رقم الهاتف 2')}">${phoneLink(c.phone2)}</td>
         <td class="wrap card-wide" data-label="${t('العنوان')}">${esc(custAddress(c))}</td>${market === 'egypt' ? `<td class="card-hide" data-label="${t('الكود')}"><span class="code-tag">${esc(c.subCode || c.govCode || '-')}</span></td>` : ''}
-        <td class="card-hide" data-label="${t('المساحة')}">${c.area === '' ? '' : `${esc(c.area)} ${t('فدان')}`}</td><td class="card-hide" data-label="${t('نوع الري')}">${esc(tv(c.irrigation))}</td><td class="card-wide" data-label="${t('نوع المحصول')}">${esc(c.crops.map(tv).join(LANG === 'en' ? ', ' : '، '))} ${seasonBadges(c, m)}</td><td class="num card-hide" data-label="${t('الملوحة')}">${custWaters(c).filter(w => w.salinity).map(w => esc(w.salinity)).join('<br>')}</td><td class="card-hide" data-label="${t('مصدر المياه')}">${esc(custWaters(c).map(w => tv(w.source)).filter(Boolean).join(' + '))}</td><td class="card-wide" data-label="${t('الجهاز المطلوب')}">${devicesHtml(c)}</td><td class="card-hide" data-label="${t('مصدر المعرفة')}">${esc(tv(c.source))}${c.viaDistributorId ? `<div class="muted">${esc(distName(c.viaDistributorId))}</div>` : ''}</td>
+        <td class="card-hide" data-label="${t('المساحة')}">${c.area === '' ? '' : `${esc(c.area)} ${t('فدان')}`}</td><td class="card-hide" data-label="${t('نوع الري')}">${esc(tv(c.irrigation))}</td><td class="card-wide" data-label="${t('نوع المحصول')}">${esc(c.crops.map(tv).join(LANG === 'en' ? ', ' : '، '))} ${seasonBadges(c, m)}</td><td class="num card-hide" data-label="${t('الملوحة')}">${custWaters(c).filter(w => w.salinity).map(w => esc(w.salinity)).join('<br>')}</td><td class="card-hide" data-label="${t('مصدر المياه')}">${esc(custWaters(c).map(w => tv(w.source)).filter(Boolean).join(' + '))}</td><td class="card-wide" data-label="${t('الجهاز المطلوب')}">${devicesHtml(c)}</td><td class="card-hide" data-label="${t('مصدر المعرفة')}">${esc(tv(c.source))}${c.viaDistributorId ? `<div class="muted">${esc(distName(c.viaDistributorId))}</div>` : ''}${c.exhibition ? `<div class="muted">${esc(c.exhibition)}</div>` : ''}</td>
         <td data-label="${t('التقييم')}">${ratingPill(c.rating)}</td><td data-label="${t('المرحلة')}">${stagePill(c)}</td><td class="card-hide" data-label="${t('تاريخ الاتصال')}">${fmtDate(c.contactDate)}</td><td data-label="${t('تاريخ المتابعة')}">${followPill(c.followupDate)}</td>
         ${salesHiddenFor(c) ? '<td class="card-hide"></td><td class="card-hide"></td><td class="card-hide"></td>' : `<td class="card-hide" data-label="${t('الدفع')}">${payPill(c)}</td><td class="card-hide" data-label="${t('قيمة المقدم')}">${c.deposit ? money(c.deposit) : ''}</td><td class="card-hide" data-label="${t('تاريخ السداد')}">${fmtDate(c.payDate)}</td>`}${fields.map(f => `<td class="card-hide" data-label="${esc(label(f))}">${esc(c.custom?.[f.id] ?? '')}</td>`).join('')}${manyOwners ? `<td data-label="${t('رجل البيع')}">${esc(userName(c.ownerId))}</td>` : ''}</tr>`;
       }).join('')}</tbody></table>
@@ -5272,7 +5276,7 @@ function viewCustomers(root, market) {
     $('#next', el).onclick = () => { st.page++; draw(); };
   };
 
-  ['rating', 'crop', 'ctg', 'rep', 'pay', 'follow', 'gov', 'code', 'stage'].forEach(k => {
+  ['rating', 'crop', 'ctg', 'exh', 'rep', 'pay', 'follow', 'gov', 'code', 'stage'].forEach(k => {
     const el = $('#' + k, root);
     if (el) el.onchange = () => {
       st[k] = el.value; st.page = 1;
@@ -5376,6 +5380,7 @@ function bindVia(root) {
   // من لا يرى الوكلاء لا يظهر له "وكيل" مصدرًا للمعرفة (إلا إذا كان العميل مسجلًا به من قبل)
   if (agentAccess() === 'none') $$('option', src).forEach(o => { if (o.value === 'وكيل' && !o.selected) o.remove(); });
   src.addEventListener('change', () => {
+    const ex = $('#exWrap', root); if (ex) ex.hidden = src.value !== EXHIBITION;
     wrap.hidden = !isPartner(src.value);
     if (isPartner(src.value)) { sel.innerHTML = viaOptions(src.value, ''); $('#viaLab', root).textContent = viaLabel(src.value); nw.hidden = true; }
   });
@@ -5391,6 +5396,11 @@ function readVia(root, source) {
   }
   return sel.value ? { id: sel.value, newName: '' } : { error: t(source === 'وكيل' ? 'يرجى اختيار الوكيل' : 'يرجى اختيار الموزع') };
 }
+// مصدر المعرفة "معرض": يُكتب اسم المعرض (مع اقتراح أسماء المعارض المسجلة) لاستخراج عملاء كل معرض منفردين
+const EXHIBITION = 'معرض';
+const exhibitionNames = () => [...new Set(DB.customers.filter(c => !c.deleted && c.exhibition).map(c => c.exhibition.trim()))].sort((a, b) => a.localeCompare(b, 'ar'));
+const exhibitionField = d => `<div class="field" id="exWrap" ${d.source === EXHIBITION ? '' : 'hidden'}><label>${t('اسم المعرض')} <span class="req">*</span></label><input class="inp" data-f="exhibition" list="exList" value="${esc(d.exhibition || '')}" placeholder="${t('مثال: معرض صحارى 2026')}" autocomplete="off"><datalist id="exList">${exhibitionNames().map(x => `<option value="${esc(x)}">`).join('')}</datalist></div>`;
+const exhibitionError = (source, name) => source === EXHIBITION && !String(name || '').trim() ? t('يرجى كتابة اسم المعرض') : '';
 const viaId = (via, source) => via.newName ? findOrCreateDistributor(via.newName, source) : via.id || '';
 // الأجهزة حسب سوق العميل: داخل مصر بالجنيه وخارجها بالدولار، مع السعر الحالي من قائمة الأسعار
 // قائمة واحدة بكل جهاز (المقاس + الموديل) مجمّعة حسب المقاس، بالسعر الحالي من قائمة الأسعار
@@ -5628,6 +5638,8 @@ function openWizard(market = 'egypt', preset = {}, opts = {}) {
       const v = readVia(box, d.source);
       if (v.error) return v.error;
       via = v; d.viaDistributorId = v.id;
+      const exErr = exhibitionError(d.source, d.exhibition);
+      if (exErr) return exErr;
     }
     if (step === 4 && !d.followupDate) return t('يجب تحديد تاريخ المتابعة التالية');
     const miss = missingRequired(box, d.domainId, d.custom);
@@ -5643,7 +5655,7 @@ function openWizard(market = 'egypt', preset = {}, opts = {}) {
         <div class="field"><label>${t('رقم الهاتف 2')}</label><input class="inp" dir="ltr" data-f="phone2" id="ph2" value="${esc(d.phone2)}"><small id="ph2m"></small></div>
         ${emailInputs(d)}
         ${activeDomains().length > 1 ? `<div class="field"><label>${t('المجال')}</label><select class="inp" data-f="domainId">${opts(activeDomains().map(x => [x.id, label(x)]), d.domainId)}</select></div>` : ''}</div>
-        <div class="field"><label>${t('نوع العميل')}</label><div class="chips"><button type="button" class="chip ${d.market === 'egypt' ? 'on' : ''}" data-mk="egypt">${t('داخل مصر')}</button><button type="button" class="chip ${d.market === 'intl' ? 'on' : ''}" data-mk="intl">${t('خارج مصر')}</button></div></div>
+        <div class="field"><label>${t('مكان العميل')}</label><div class="chips"><button type="button" class="chip ${d.market === 'egypt' ? 'on' : ''}" data-mk="egypt">${t('محلي')}</button><button type="button" class="chip ${d.market === 'intl' ? 'on' : ''}" data-mk="intl">${t('دولي')}</button></div></div>
         ${categoryChips(d)}
         <div class="grid2">${customFieldInputs('basic', d)}</div>`,
       () => d.market === 'egypt'
@@ -5656,7 +5668,7 @@ function openWizard(market = 'egypt', preset = {}, opts = {}) {
         ${farmStateField(d, 'w')}
         <div class="field"><label>${t('تحليل المياه أو التربة (اختياري)')}</label><div class="grid2">${fileKindSelect('wkind')}<input class="inp" type="file" id="wfile" accept="${FILE_ACCEPT}" multiple></div><div class="chips mt" id="wfiles"></div><small class="muted">${t('صورة أو ملف PDF، ويمكن إضافته لاحقًا من ملف العميل')}</small></div>
         <div class="grid2">${customFieldInputs('land', d)}</div>`,
-      () => `${deviceFields(d)}<div class="grid2"><div class="field"><label>${t('مصدر المعرفة')}</label><select class="inp" data-f="source">${optsT(DB.lists.source, d.source, t('اختر'))}</select></div>${viaField(d)}${adPickField(d)}</div>
+      () => `${deviceFields(d)}<div class="grid2"><div class="field"><label>${t('مصدر المعرفة')}</label><select class="inp" data-f="source">${optsT(DB.lists.source, d.source, t('اختر'))}</select></div>${viaField(d)}${exhibitionField(d)}${adPickField(d)}</div>
         <div class="field"><label>${t('تقييم العميل')} <span class="req">*</span></label><div class="chips" id="rate">${RATINGS.map(r => `<button type="button" class="chip ${d.rating === r ? 'on' : ''}" data-r="${r}">${tv(r)}</button>`).join('')}</div></div>
         <div class="grid2">${customFieldInputs('request', d)}</div>`,
       () => `<div class="grid2"><div class="field"><label>${t('تاريخ الاتصال')}</label><input class="inp" type="date" data-f="contactDate" value="${d.contactDate}"></div><div class="field"><label>${t('تاريخ المتابعة التالية')} <span class="req">*</span></label><input class="inp" type="date" data-f="followupDate" min="${today()}" value="${d.followupDate}"></div></div>
@@ -5717,6 +5729,7 @@ function openWizard(market = 'egypt', preset = {}, opts = {}) {
     if (data.market === 'intl') { data.govCode = ''; data.subCode = ''; } else data.country = '';
     Object.assign(data, watersFields(data.waters), devicesFields(data.devices));
     data.viaDistributorId = viaId(via, data.source);
+    data.exhibition = data.source === EXHIBITION ? String(data.exhibition || '').trim() : '';
     const social = applyAdPick(data, d.social);
     if (social) data.social = social; else delete data.social;
     const c = createCustomer(data);
@@ -5864,7 +5877,7 @@ function openCustomer(id, tab = 'journey') {
         ${kv(t('نوع المحصول'), esc(c.crops.map(tv).join(LANG === 'en' ? ', ' : '، ')))}${kv(t('مصادر المياه ودرجة ملوحتها'), watersHtml(c))}
         ${kv(t('درجة ملوحة التربة'), c.soilSalinity ? `<span dir="ltr">${esc(c.soilSalinity)}</span>` : '')}${kv(t('حالة المزرعة'), c.farmState ? esc(c.farmState).replace(/\n/g, '<br>') : '')}
         ${kv(t('الأجهزة المطلوبة'), devicesHtml(c))}
-        ${kv(t('مصدر المعرفة'), esc(tv(c.source)))}
+        ${kv(t('مصدر المعرفة'), esc(tv(c.source)) + (c.exhibition ? ` · ${esc(c.exhibition)}` : ''))}
         ${kv(t('تقييم العميل'), ratingPill(c.rating))}${kv(t('تاريخ الاتصال'), fmtDate(c.contactDate))}
         ${kv(t('تاريخ المتابعة'), followPill(c.followupDate))}${salesHiddenFor(c) ? '' : kv(t('حالة الشراء'), payPill(c))}
         ${kv(t('قيمة المقدم'), c.deposit ? money(c.deposit) : '')}${kv(t('تاريخ السداد'), fmtDate(c.payDate))}
@@ -5972,6 +5985,7 @@ function openEditCustomer(id, onDone) {
       ${deviceFields(c)}
       <div class="grid3"><div class="field"><label>${t('مصدر المعرفة')}</label><select class="inp" data-f="source">${optsT(DB.lists.source, c.source, t('اختر'))}</select></div><div class="field"><label>${t('التقييم')}</label><select class="inp" data-f="rating">${optsT(RATINGS, c.rating)}</select></div><div class="field"><label>${t('تاريخ المتابعة')}</label><input class="inp" type="date" data-f="followupDate" value="${c.followupDate}"></div></div>
       ${viaField(d)}
+      ${exhibitionField(c)}
       ${adPickField(c)}
       <div class="grid3"><div class="field"><label>${t('حالة الشراء')}</label><select class="inp" data-f="payType">${optsT(Object.entries(PAY_TYPES).filter(([k]) => c.market !== 'intl' || k === 'cash' || k === c.payType), c.payType, t('لم يشترِ'))}</select></div>${c.market === 'intl' ? '<div></div>' : `<div class="field"><label>${t('قيمة المقدم')}</label><input class="inp" type="number" data-f="deposit" value="${esc(c.deposit)}"></div>`}<div class="field" id="payDateWrap"><label>${t('تاريخ السداد')}</label><input class="inp" type="date" data-f="payDate" value="${c.payDate}"></div></div>
       <div class="card soft" id="custPlan" hidden></div>
@@ -5996,6 +6010,8 @@ function openEditCustomer(id, onDone) {
     $$('[data-f]', m.el).forEach(el => { patch[el.dataset.f] = el.value.trim(); });
     const via = readVia(m.el, patch.source);
     if (via.error) { toast(via.error, 'err'); return; }
+    if (exhibitionError(patch.source, patch.exhibition)) { toast(exhibitionError(patch.source, patch.exhibition), 'err'); return; }
+    patch.exhibition = patch.source === EXHIBITION ? patch.exhibition : '';
     if (c.market === 'egypt') { patch.govCode = $('#egov', m.el).value; patch.subCode = $('#esub', m.el).value; }
     Object.assign(patch, watersFields(readWaters(m.el)), devicesFields(readDevices(m.el)));
     // التقسيط: عدد الأقساط ومواعيدها ومبالغها، وتاريخ السداد يصبح أقرب قسط قادم
