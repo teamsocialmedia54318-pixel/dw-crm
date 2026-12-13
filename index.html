@@ -1776,6 +1776,11 @@ Object.assign(EN, { 'دكتور جامعي': 'University professor', 'تيك ت�
   'المناطق والأكواد': 'Regions and codes', 'المحافظات': 'Governorates', 'الأكواد': 'Codes', 'أنواع الأجهزة': 'Device types', 'خريطة العملاء': 'Customer map', 'العملاء على الخريطة': 'Customers on the map', 'اشترى بالفعل': 'Bought', 'موزع أو وكيل': 'Distributor or agent', 'قيد المتابعة': 'In follow-up', 'كل المناطق': 'All areas', 'فتح الملف': 'Open file', 'خرائط جوجل': 'Google Maps', 'رجوع إلى المنطقة': 'Back to area',
   'الجهود التسويقية': 'Marketing efforts', 'خطة جديدة': 'New plan', 'خطة اليوم': 'Day plan', 'وصلت للموقع': 'I have arrived', 'عميل جديد من الموقع': 'New customer on site', 'إنهاء الجهد': 'Close effort', 'المسؤولون': 'Assignees', 'المسؤولون عن التنفيذ': 'Assignees', 'حفظ الخطة': 'Save plan', 'موقعي الحالي': 'My location', 'فتح الخطة': 'Open plan' });
 
+Object.assign(EN, { 'النسخ الاحتياطية على Google Drive': 'Backups on Google Drive', 'نسخة احتياطية الآن': 'Back up now', 'يومية تلقائية': 'Daily (automatic)', 'يدوية': 'Manual', 'قبل استرجاع أو مسح': 'Before restore or wipe', 'استرجاع نسخة من Drive': 'Restore a Drive backup', 'تم حفظ نسخة احتياطية على Google Drive': 'Backup saved to Google Drive', 'تعذر حفظ النسخة الاحتياطية، حاول مرة أخرى': 'Could not save the backup, try again', 'تعذر تحميل قائمة النسخ الاحتياطية': 'Could not load the backup list', 'لا توجد نسخ احتياطية على Drive بعد': 'No Drive backups yet', 'تعذر تحميل النسخة': 'Could not load the backup', 'تعذر أخذ نسخة من البيانات الحالية، فلم يتم الاسترجاع': 'Could not back up the current data, so nothing was restored', 'نسخة يدوية': 'Manual backup', 'الحجم': 'Size',
+  'البيانات محفوظة على Google Drive، وتُؤخذ منها نسخة احتياطية كاملة كل يوم الساعة 3 فجرًا تلقائيًا.': 'Data is stored on Google Drive, with a full automatic backup every day at 3 AM.',
+  'نسخة كل يوم الساعة 3 فجرًا: تُحفظ كل نسخ آخر 30 يومًا، ونسخة الجمعة 6 أشهر، ونسخة أول كل شهر دائمًا. وتُؤخذ نسخة تلقائيًا قبل أي استرجاع أو مسح.': 'A backup every day at 3 AM: all copies from the last 30 days are kept, Friday copies for 6 months, and the first of each month forever. A copy is also taken before any restore or wipe.',
+  'ستُستبدل بيانات النظام كلها لكل المستخدمين بنسخة {d}: العملاء {a}، الطلبات {b}. وتُؤخذ نسخة من البيانات الحالية قبل الاسترجاع.': 'All system data will be replaced for every user with the copy from {d}: {a} customers, {b} orders. The current data is backed up first.',
+  'قبل أي عملية هنا يُحفظ النظام نسخة على Google Drive وينزّل ملف نسخة على جهازك ويحتفظ بنسخة تلقائية يمكن استرجاعها من الشاشة نفسها.': 'Before any action here the system saves a copy on Google Drive, downloads a backup file and keeps an automatic copy you can restore from this screen.' });
 </script>
 <script>
 // قارئ وكاتب xlsx من غير مكتبات خارجية، عشان النظام يشتغل بدون إنترنت
@@ -2301,7 +2306,7 @@ const CLOUD_KEY_STORE = 'dw_crm_cloud_key';
 const cloudMode = !!window.DW_CLOUD_URL;
 const cloudApi = (action, extra = '') => `${window.DW_CLOUD_URL}?key=${encodeURIComponent(localStorage.getItem(CLOUD_KEY_STORE) || '')}&action=${action}${extra}`;
 // صفحة رابط جوجل تتصل بالخدمة مباشرة عبر google.script.run، والملف يتصل عبر الإنترنت بالرابط نفسه
-const CLOUD_POST = ['save', 'send', 'test', 'upload', 'delfile', 'subscribe'];
+const CLOUD_POST = ['save', 'send', 'test', 'upload', 'delfile', 'subscribe', 'backupnow'];
 // بعض الشبكات (راوتر أو شركة نت) بتقفل script.google.com: ساعتها الطلب بيروح من ممر على Cloudflare (DW_RELAY_URL)
 // ويفضل يستخدمه 30 دقيقة من غير ما يجرب جوجل الأول. كود الاتصال بيتبعت في هيدر، مش في الرابط
 const RELAY_FLAG = 'dw_cloud_relay_until';
@@ -2495,7 +2500,7 @@ function callPhoneText(x) {
       return res.json();
     })();
   // رفع الملفات وتنزيلها يحتاج وقتًا أطول على الإنترنت البطيء
-  const wait = action === 'upload' || action === 'file' ? 180000 : 60000;
+  const wait = action === 'upload' || action === 'file' || action === 'backupget' ? 180000 : 60000;
   const limit = new Promise((_, fail) => setTimeout(() => fail(new Error('timeout')), wait));
   return Promise.race([call, limit]);
 }
@@ -10232,12 +10237,14 @@ function drawGeneral(sb) {
 function drawData(sb, redraw) {
   const snap = readSnapshot();
   const backup = can('data.backup'), reset = can('data.reset');
-  sb.innerHTML = `<div class="demo-banner">${t(serverOn ? 'البيانات محفوظة في مجلد data داخل مجلد النظام على هذا الجهاز، مع نسخة احتياطية يومية من الملف.' : 'البيانات في النسخة التجريبية محفوظة في هذا المتصفح فقط. يرجى تنزيل نسخة احتياطية قبل مسح بيانات المتصفح.')}</div>
+  sb.innerHTML = `<div class="demo-banner">${t(cloudMode ? 'البيانات محفوظة على Google Drive، وتُؤخذ منها نسخة احتياطية كاملة كل يوم الساعة 3 فجرًا تلقائيًا.' : serverOn ? 'البيانات محفوظة في مجلد data داخل مجلد النظام على هذا الجهاز، مع نسخة احتياطية يومية من الملف.' : 'البيانات في النسخة التجريبية محفوظة في هذا المتصفح فقط. يرجى تنزيل نسخة احتياطية قبل مسح بيانات المتصفح.')}</div>
   ${snap?.data && backup ? `<div class="card" style="border-inline-start:4px solid var(--green)"><div class="row-card"><div class="grow"><b style="color:var(--navy)">${t('نسخة تلقائية جاهزة للاسترجاع')}</b><div class="muted">${t('حُفظت في {d} قبل: {r}', { d: fmtDT(snap.at), r: t(snap.reason) })} · ${t('العملاء: {n}', { n: snap.data.customers.filter(c => !c.archived).length })} · ${t('الطلبات: {n}', { n: snap.data.orders.length })}</div></div><button class="btn primary" id="undo">↩ ${t('استرجاع هذه البيانات')}</button></div></div>` : ''}
+  ${backup && cloudMode ? `<div class="card"><div class="row-card" style="align-items:flex-start"><div class="grow"><h3 style="margin:0">${t('النسخ الاحتياطية على Google Drive')}</h3><div class="muted">${t('نسخة كل يوم الساعة 3 فجرًا: تُحفظ كل نسخ آخر 30 يومًا، ونسخة الجمعة 6 أشهر، ونسخة أول كل شهر دائمًا. وتُؤخذ نسخة تلقائيًا قبل أي استرجاع أو مسح.')}</div></div><button class="btn primary" id="bkNow">☁ ${t('نسخة احتياطية الآن')}</button></div><div id="bkList" class="mt"><div class="muted">${t('جارٍ التحميل...')}</div></div></div>` : ''}
   ${backup ? `<div class="card"><div class="chips"><button class="btn" id="bk">⬇ ${t('نسخة احتياطية')}</button><label class="btn">⬆ ${t('استرجاع نسخة')}<input type="file" id="rs" accept=".json" hidden></label></div></div>` : ''}
-  ${reset ? `<div class="section-bar danger-bar">${t('منطقة خطرة')}</div><div class="card"><p class="muted" style="margin-top:0">${t('قبل أي عملية هنا ينزّل النظام نسخة احتياطية ويحتفظ بنسخة تلقائية يمكن استرجاعها من الشاشة نفسها.')}</p><div class="chips"><button class="btn danger" id="demo">${t('إعادة البيانات التجريبية')}</button><button class="btn danger" id="wipe">${t('مسح جميع البيانات والبدء من جديد')}</button></div></div>` : ''}`;
+  ${reset ? `<div class="section-bar danger-bar">${t('منطقة خطرة')}</div><div class="card"><p class="muted" style="margin-top:0">${t(cloudMode ? 'قبل أي عملية هنا يُحفظ النظام نسخة على Google Drive وينزّل ملف نسخة على جهازك ويحتفظ بنسخة تلقائية يمكن استرجاعها من الشاشة نفسها.' : 'قبل أي عملية هنا ينزّل النظام نسخة احتياطية ويحتفظ بنسخة تلقائية يمكن استرجاعها من الشاشة نفسها.')}</p><div class="chips"><button class="btn danger" id="demo">${t('إعادة البيانات التجريبية')}</button><button class="btn danger" id="wipe">${t('مسح جميع البيانات والبدء من جديد')}</button></div></div>` : ''}`;
   const on = (sel, fn) => { const el = $(sel, sb); if (el) el.onclick = fn; };
-  on('#undo', () => confirmBox(t('استرجاع النسخة التلقائية'), t('ستُستبدل البيانات الحالية بهذه النسخة، وستحتاج إلى تسجيل الدخول مرة أخرى.'), () => {
+  on('#undo', () => confirmBox(t('استرجاع النسخة التلقائية'), t('ستُستبدل البيانات الحالية بهذه النسخة، وستحتاج إلى تسجيل الدخول مرة أخرى.'), async () => {
+    await cloudBackupBefore('قبل استرجاع النسخة التلقائية');
     if (restoreSnapshot()) reloadSynced();
     else toast(t('النسخة التلقائية غير سليمة'), 'err');
   }, t('استرجاع')));
@@ -10252,13 +10259,77 @@ function drawData(sb, redraw) {
     try {
       const data = JSON.parse(await f.text());
       if (!data.users || !data.customers) throw new Error();
-      confirmBox(t('استرجاع نسخة'), t('ستُستبدل البيانات الحالية بالكامل بهذه النسخة.'), () => { saveSnapshot('استرجاع ملف نسخة'); DB = data; saveDB(); reloadSynced(); }, t('استرجاع'));
+      confirmBox(t('استرجاع نسخة'), t('ستُستبدل البيانات الحالية بالكامل بهذه النسخة.'), async () => { await cloudBackupBefore('قبل استرجاع ملف نسخة'); saveSnapshot('استرجاع ملف نسخة'); DB = data; migrateDB(DB); saveDB(); reloadSynced(); }, t('استرجاع'));
     } catch { toast(t('الملف ليس نسخة احتياطية سليمة'), 'err'); }
   };
+  if (backup && cloudMode) loadCloudBackups($('#bkList', sb));
+  on('#bkNow', async () => {
+    const btn = $('#bkNow', sb); btn.disabled = true;
+    try {
+      const out = await cloudCall('backupnow', { body: JSON.stringify({ kind: 'manual', reason: `${t('نسخة يدوية')} - ${ME.name}` }) });
+      if (!out.ok) throw new Error(out.error);
+      audit('backup', 'db', null, 'نسخة احتياطية على Google Drive');
+      toast(t('تم حفظ نسخة احتياطية على Google Drive'), 'ok');
+      loadCloudBackups($('#bkList', sb));
+    } catch { toast(t('تعذر حفظ النسخة الاحتياطية، حاول مرة أخرى'), 'err'); }
+    btn.disabled = false;
+  });
   on('#demo', () => dangerReset('إعادة البيانات التجريبية', 'ستُستبدل جميع البيانات الحالية بالبيانات التجريبية.', 'إعادة', true));
   on('#wipe', () => dangerReset('مسح جميع البيانات', 'ستُحذف جميع بيانات العملاء والطلبات والسجل وحسابات رجال البيع، ويبقى حساب الإدارة ومدير المبيعات والأكواد وجدول المحاصيل الأصلي.', 'مسح', false));
 }
 
+// نسخة على Google Drive قبل أي استرجاع أو مسح، وتعذرها لا يمنع العملية لأن ملفًا ينزل على الجهاز أيضًا
+async function cloudBackupBefore(reasonKey) {
+  if (!cloudMode) return false;
+  try {
+    const out = await cloudCall('backupnow', { body: JSON.stringify({ kind: 'before', reason: `${t(reasonKey)} - ${ME?.name || ''}` }) });
+    return !!out.ok;
+  } catch { return false; }
+}
+const BACKUP_KINDS = { daily: 'يومية تلقائية', manual: 'يدوية', before: 'قبل استرجاع أو مسح' };
+async function loadCloudBackups(box) {
+  if (!box) return;
+  let items;
+  try {
+    const out = await cloudCall('backups');
+    if (!out.ok) throw new Error(out.error);
+    items = out.items || [];
+  } catch { box.innerHTML = `<div class="muted">${t('تعذر تحميل قائمة النسخ الاحتياطية')}</div>`; return; }
+  if (!box.isConnected) return;
+  if (!items.length) { box.innerHTML = `<div class="muted">${t('لا توجد نسخ احتياطية على Drive بعد')}</div>`; return; }
+  const size = b => b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
+  box.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('التاريخ')}</th><th>${t('النوع')}</th><th>${t('ملاحظة')}</th><th>${t('الحجم')}</th><th></th></tr></thead><tbody>${items.slice(0, 40).map(b => `<tr><td>${esc(fmtDT(b.at))}</td><td>${esc(t(BACKUP_KINDS[b.kind] || b.kind))}</td><td class="muted">${esc(b.reason || '')}</td><td>${size(b.size)}</td><td style="white-space:nowrap"><button class="btn sm" data-bdl="${esc(b.id)}">⬇ ${t('تنزيل')}</button> <button class="btn sm" data-brs="${esc(b.id)}">↩ ${t('استرجاع')}</button></td></tr>`).join('')}</tbody></table></div>`;
+  const fetchOne = async (id, btn) => {
+    btn.disabled = true;
+    try {
+      const out = await cloudCall('backupget', { id });
+      if (!out.ok || !out.db?.users || !out.db?.customers) throw new Error(out.error || 'bad');
+      return out;
+    } catch { toast(t('تعذر تحميل النسخة'), 'err'); return null; }
+    finally { btn.disabled = false; }
+  };
+  $$('[data-bdl]', box).forEach(btn => btn.onclick = async () => {
+    const out = await fetchOne(btn.dataset.bdl, btn);
+    if (!out) return;
+    downloadBlob(new Blob([JSON.stringify(out.db)], { type: 'application/json' }), out.name);
+    audit('backup', 'db', null, 'تنزيل نسخة احتياطية من Drive');
+  });
+  $$('[data-brs]', box).forEach(btn => btn.onclick = async () => {
+    const b = items.find(x => x.id === btn.dataset.brs);
+    const out = await fetchOne(btn.dataset.brs, btn);
+    if (!out) return;
+    const data = out.db;
+    confirmBox(t('استرجاع نسخة من Drive'), `${t('ستُستبدل بيانات النظام كلها لكل المستخدمين بنسخة {d}: العملاء {a}، الطلبات {b}. وتُؤخذ نسخة من البيانات الحالية قبل الاسترجاع.', { d: fmtDT(b.at), a: (data.customers || []).filter(c => !c.archived).length, b: (data.orders || []).length })}`, async () => {
+      if (!(await cloudBackupBefore('قبل استرجاع نسخة من Drive'))) { toast(t('تعذر أخذ نسخة من البيانات الحالية، فلم يتم الاسترجاع'), 'err'); return; }
+      saveSnapshot('قبل استرجاع نسخة من Drive');
+      DB = data;
+      migrateDB(DB);
+      audit('backup', 'db', null, 'استرجاع نسخة من Drive بتاريخ {date}', { date: fmtDT(b.at) });
+      saveDB();
+      reloadSynced();
+    }, t('استرجاع'));
+  });
+}
 // العمليات التي تمسح كل البيانات: تتطلب كتابة كلمة التأكيد، وتُحفظ نسخة قبل التنفيذ
 function dangerReset(titleKey, textKey, word, withDemo) {
   const wordShown = t(word);
@@ -10274,6 +10345,7 @@ function dangerReset(titleKey, textKey, word, withDemo) {
   go.onclick = async () => {
     go.disabled = true;
     downloadBlob(new Blob([JSON.stringify(DB)], { type: 'application/json' }), `delta-crm-backup-${today()}.json`);
+    await cloudBackupBefore(titleKey);
     if (!saveSnapshot(titleKey)) toast(t('المساحة غير كافية للنسخة التلقائية، واعتمد على الملف الذي نزل'), 'err');
     // مهلة قصيرة ليبدأ تنزيل الملف قبل إعادة تحميل الصفحة
     await new Promise(r => setTimeout(r, 900));
