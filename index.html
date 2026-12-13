@@ -12390,7 +12390,8 @@ function openEffortForm(id, onDone, day) {
   const d = { govCode: e?.govCode || '', subCode: e?.subCode || '' };
   let plan = (e?.plan || []).map(p => ({ ...p }));
   if (!plan.length) plan = [{ time: '', task: '' }];
-  const team = DB.users.filter(u => u.active && userCan(u, 'customers.create') && inMyScope(u.id));
+  const team = DB.users.filter(u => u.active && userCan(u, 'customers.create'))
+    .sort((a, b) => (inMyScope(b.id) ? 1 : 0) - (inMyScope(a.id) ? 1 : 0) || String(a.name).localeCompare(String(b.name), 'ar'));
   const chosen = new Set(e?.assignees || []);
   const m = openModal({
     title: t(e ? 'تعديل خطة الجهد التسويقي' : 'خطة جهد تسويقي جديدة'), wide: true,
