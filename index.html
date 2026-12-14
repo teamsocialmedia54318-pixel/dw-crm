@@ -1165,6 +1165,22 @@ window.govShort = g => (g || '').replace(/^محافظة\s+/, '');
 window.regionByCode = c => window.REGIONS.find(r => r.code === c);
 // الصعيد لتطبيق ملاحظات "وجه قبلي" و"وجه بحري" في جدول المحاصيل
 window.UPPER_CODES = new Set(['A32','A33','A34','A35','A36','A37','A38','A39','A45']);
+// أكواد مخصصة تضيفها الإدارة من صفحة «أكواد المناطق» (محفوظة في DB.settings.customRegions) تُضاف للقائمة نفسها
+let customRegionsSig = '';
+window.applyCustomRegions = list => {
+  const sig = JSON.stringify(list || []);
+  if (sig === customRegionsSig) return;
+  customRegionsSig = sig;
+  for (let i = window.REGIONS.length - 1; i >= 0; i--) if (window.REGIONS[i].custom) window.REGIONS.splice(i, 1);
+  (list || []).forEach(x => {
+    if (!x?.code || !x.gov || window.REGIONS.some(r => r.code === x.code)) return;
+    const r = { code: x.code, gov: x.gov, main: x.main || MAIN, subs: x.subs || [], custom: true, items: [] };
+    let n = 0, section = '';
+    r.subs.forEach(s => { if (s[0] === '§') { section = s.slice(1); return; } n++; r.items.push({ code: `${n}/${r.code}`, name: s, section }); });
+    window.REGIONS.push(r);
+  });
+  window.GOVS = [...new Set(window.REGIONS.map(r => r.gov))];
+};
 
 </script>
 <script>
@@ -1801,6 +1817,7 @@ Object.assign(EN, { 'المهام التسويقية': 'Marketing missions', 'م
   'المعاينات الميدانية': 'Field surveys', 'استمارة معاينة جديدة': 'New survey form', 'استمارة المعاينة الميدانية': 'Field survey form', 'استمارة المعاينة': 'Survey form', 'استمارة معاينة': 'Survey form', 'رقم المعاينة': 'Survey no.', 'القائم بالمعاينة': 'Surveyor', 'حفظ الاستمارة': 'Save form', 'تعديل الاستمارة': 'Edit form', 'حُفظت الاستمارة ونُقلت بياناتها إلى ملف العميل': 'Form saved and its data copied to the customer file', 'لا توجد معاينات بعد': 'No surveys yet', 'ابحث باسم العميل أو رقمه أو كوده': 'Search by customer name, phone or code', 'لا توجد نتائج': 'No results', 'نوع الأرض': 'Land type', 'قوام التربة': 'Soil texture', 'تفاصيل المحاصيل': 'Crop details', 'الإنتاجية السابقة': 'Previous yield', 'الإنتاجية المستهدفة': 'Target yield', 'اهتمام العميل': 'Customer interest', 'الأجهزة المطلوبة': 'Required units', 'المشاكل الموجودة': 'Observed problems', 'بسيطة': 'Mild', 'متوسطة': 'Moderate', 'شديدة': 'Severe',
   'بدء الإرسال': 'Start sending', 'إرسال للكل بالتتابع': 'Send to all in sequence', 'جاهزة للإرسال': 'Ready to send', 'الحملة جاهزة للإرسال': 'Campaign ready to send', 'تحديد الكل': 'Select all', 'إلغاء تحديد الكل': 'Clear selection', 'أُرسلت، التالي': 'Sent, next', 'تخطي': 'Skip', 'فتح محادثة العميل': 'Open customer chat', 'مشاركة المرفقات': 'Share attachments', 'كود المنطقة': 'Area code', 'المحاصيل (محصول أو أكثر)': 'Crops (one or more)', 'الموسم': 'Season', 'العرض أو المناسبة (اختياري)': 'Offer or occasion (optional)', 'روابط مرفقات (اختياري)': 'Attachment links (optional)', 'إلغاء الفترة': 'Clear period', 'حذف نهائي': 'Delete permanently' });
 Object.assign(EN, { 'عملائي': 'My customers', 'عملاء الفريق': 'Team customers', 'الكل': 'All', 'متابعة مشتركة مع (اختياري)': 'Shared follow-up with (optional)', 'يتابع من تختاره العملاء المرفوعين مع رجل البيع المسؤول، ويمكن اختيار أكثر من شخص أو ترك الحقل فارغًا.': 'The people you pick follow the uploaded customers together with the responsible sales rep. You can pick several people or leave it empty.', 'اختيار العملاء الذين يُرفعون': 'Choose which customers to upload', 'تحديد الكل': 'Select all', 'بحث بالاسم أو المحافظة': 'Search by name or governorate', 'المحافظة / الدولة': 'Governorate / country', 'المحدد: {a} من {b}': 'Selected: {a} of {b}', 'إضافة العملاء ({n})': 'Add customers ({n})', 'إخفاء مبيعات عملاء الإعلانات عن': 'Hide ad-customer sales from', 'من تختاره هنا لا يرى في لوحة أداء الإعلانات ولا في التقارير من اشترى من عملاء الإعلانات ولا قيمة المبيعات ولا العائد، ولا هل باع رجال البيع لهم أم لا.': 'People picked here do not see, in the ads dashboard or reports, which ad customers bought, the sales value, the return, or whether the sales reps sold to them.', 'تظهر في ميتا كتسمية «متابعة» عند تفعيل مزامنة التسميات': 'Shows in Meta as a “Follow up” label when label sync is on', 'نُقلت المحادثة إلى السبام': 'Conversation moved to spam', 'أُضيفت إلى المتابعة ★': 'Added to follow-up ★', 'أُزيلت العلامة': 'Mark removed', 'محادثات حسب ميتا': 'Conversations per Meta', 'حسب ميتا من الإعلانات': 'per Meta from ads', 'سبام': 'Spam', 'متابعة': 'Follow up' });
+Object.assign(EN, { 'يمكن اختيار الاثنين معًا': 'You can pick both', 'اختر ضمان التقسيط: شيك بنكي أو إيصال أمانة أو الاثنين': 'Choose the installment guarantee: bank cheque, trust receipt, or both', 'مواقع الأكواد على الخريطة': 'Code locations on the map', 'كود جديد': 'New code', 'تعديل كود مخصص': 'Edit custom code', 'محدد من خرائط جوجل': 'Set from Google Maps', 'من مواقع مزارع العملاء': 'From customer farm locations', 'موقع تقريبي': 'Approximate location', 'بلا موقع': 'No location', 'الموقع الحالي': 'Current location', 'موقع جوجل': 'Google location', 'رابط خرائط جوجل أو الإحداثيات': 'Google Maps link or coordinates', 'جارٍ قراءة الروابط...': 'Reading links...', 'حُفظت مواقع الأكواد': 'Code locations saved', 'اسم المنطقة': 'Area name', 'موقعها على خرائط جوجل': 'Its Google Maps location', 'المناطق الفرعية (سطر لكل منطقة)': 'Sub-areas (one per line)', 'حذف الكود': 'Delete code', 'اكتب الكود والمحافظة واسم المنطقة': 'Enter the code, governorate and area name', 'هذا الكود مستخدم بالفعل': 'This code is already used', 'جارٍ قراءة الموقع...': 'Reading location...', 'حُفظ الكود {c}': 'Code {c} saved', 'لا يمكن حذف كود عليه عملاء. انقل عملاءه أولًا': 'A code with customers cannot be deleted. Move its customers first', 'رفع ملف المتأخرات': 'Upload arrears file', 'تسجيل المتأخرات': 'Record arrears', 'أقساط متأخرة ستُسجَّل': 'Overdue installments to record', 'تأجيلات ستُحدَّث': 'Postponements to update', 'مسجلة من قبل': 'Already recorded', 'صفوف تُتجاهل': 'Rows skipped', 'تاريخ التأجيل': 'Postponement date', 'الإجراء': 'Action', 'تسجيل قسط متأخر': 'Record overdue installment', 'تحديث التأجيل': 'Update postponement', 'بلا مبلغ': 'No amount', 'من ملف المتأخرات': 'From the arrears file', 'حُدِّثت التسمية في صندوق ميتا ✓': 'Label updated in the Meta inbox ✓', 'ميتا رفضت تحديث التسمية': 'Meta rejected the label update' });
 
 </script>
 <script>
@@ -2257,7 +2274,9 @@ const RATINGS = ['مميز', 'جيد جدًا', 'جيد', 'ضعيف'];
 const PAY_TYPES = { cash: 'نقدًا', installment: 'تقسيط', deposit: 'مقدم' };
 // ضمان التقسيط والمقدم: شيك بنكي (مع اسم البنك) أو إيصال أمانة
 const GUARANTEE_TYPES = { cheque: 'شيك بنكي', promissory: 'إيصال أمانة' };
-const guaranteeText = g => g?.type ? `${t(GUARANTEE_TYPES[g.type] || g.type)}${g.type === 'cheque' && g.bank ? ` · ${g.bank}` : ''}` : '';
+// الضمان يمكن أن يكون شيكًا وإيصال أمانة معًا: types قائمة، و type أولها (للتوافق مع البيانات القديمة)
+const guTypes = g => Array.isArray(g?.types) && g.types.length ? g.types : g?.type ? [g.type] : [];
+const guaranteeText = g => guTypes(g).length ? `${guTypes(g).map(k => t(GUARANTEE_TYPES[k] || k)).join(' + ')}${guTypes(g).includes('cheque') && g.bank ? ` · ${g.bank}` : ''}` : '';
 const ORDER_STATUS = { active: 'سارية', postponed: 'مؤجلة', cancelled: 'ملغاة', delivered: 'تم التسليم', returned: 'مرتجعة' };
 const TICKET_STATUS = { new: 'جديد', assigned: 'مُسند', in_progress: 'قيد التنفيذ', resolved: 'تم الحل', closed: 'مغلق' };
 const TICKET_PRIORITY = { high: 'عاجل', normal: 'عادي', low: 'منخفض' };
@@ -3825,7 +3844,7 @@ const IMPORT_HEADERS = {
   phone2: ['رقم الهاتف 2', 'رقم التليفون 2', 'رقم التليفون2', 'تليفون 2', 'موبايل 2', 'phone 2'],
   email1: ['البريد الإلكتروني 1', 'البريد الإلكتروني', 'البريد الالكتروني', 'الإيميل', 'الايميل', 'ايميل', 'email', 'e-mail', 'email 1'],
   email2: ['البريد الإلكتروني 2', 'البريد الالكتروني 2', 'الإيميل 2', 'الايميل 2', 'ايميل 2', 'email 2'],
-  address: ['العنوان', 'عنوان المزرعة', 'address'],
+  address: ['العنوان', 'عنوان المزرعة', 'العنوان / المزرعة', 'العنوان/المزرعة', 'العنوان او المزرعة', 'المزرعة', 'address'],
   category: ['تصنيف العميل', 'تصنيف', 'category'],
   country: ['الدولة', 'البلد', 'country'],
   gov: ['المحافظة', 'المحافظة / البلد', 'المحافظة/البلد', 'المحافظة او البلد', 'المحافظة أو البلد', 'governorate'],
@@ -3834,7 +3853,7 @@ const IMPORT_HEADERS = {
   place: ['مكان العميل', 'نوع العميل', 'السوق'],
   regionCode: ['كود المنطقة', 'الكود', 'كود المحافظة', 'كود المنطقة / البلد', 'كود المنطقة/البلد', 'code', 'area code'],
   subCode: ['كود المنطقة الفرعي', 'كود المنطقة الفرعية', 'الكود الفرعي', 'sub code'],
-  area: ['المساحة', 'المساحه', 'مساحة المزرعة', 'area'],
+  area: ['المساحة', 'المساحه', 'مساحة المزرعة', 'مساحة الفدان', 'المساحة بالفدان', 'عدد الأفدنة', 'area'],
   irrigation: ['نوع الري', 'irrigation'],
   crops: ['نوع المحصول', 'المحصول', 'المحاصيل', 'نوع الزراعات', 'الزراعات', 'نوع الزراعة', 'crop', 'crops'],
   salinity: ['درجة ملوحة المياه', 'الملوحة', 'ملوحة المياه', 'درجة الملوحة', 'salinity'],
@@ -3918,8 +3937,12 @@ function detectGov(row) {
   const gName = nk(row.gov || ''), sName = nk(row.subName || '');
   const govMatch = gName ? window.REGIONS.find(r => nk(govShort(r.gov)) === gName || nk(r.gov) === gName) || window.REGIONS.find(r => gName.length >= 3 && (nk(r.gov).includes(gName) || gName.includes(nk(govShort(r.gov))))) : null;
   if (sName) {
-    const pool = govMatch ? [govMatch] : window.REGIONS;
+    // كل أكواد المحافظة (الأسكندرية مثلًا لها A1 إلى A5)، واسم المنطقة الرئيسية نفسه يحدد الكود
+    const sameGov = govMatch ? window.REGIONS.filter(r => r.gov === govMatch.gov) : [];
+    const pool = sameGov.length ? sameGov : window.REGIONS;
+    const mainHit = pool.find(r => r.main !== 'المناطق الرئيسية' && nk(r.main) === sName) || pool.find(r => r.main !== 'المناطق الرئيسية' && sName.length >= 4 && (nk(r.main).includes(sName) || sName.includes(nk(r.main))));
     for (const r of pool) { const it = r.items.find(i => nk(i.name) === sName); if (it) return { govCode: r.code, subCode: it.code }; }
+    if (mainHit) return { govCode: mainHit.code, subCode: '' };
     for (const r of pool) { const it = r.items.find(i => sName.length >= 3 && nk(i.name).length >= 3 && (nk(i.name).includes(sName) || sName.includes(nk(i.name)))); if (it) return { govCode: r.code, subCode: it.code }; }
   }
   const hay = normHeader(`${row.gov || ''} ${row.subName || ''} ${row.address || ''}`);
@@ -6322,7 +6345,7 @@ function openImport() {
         <div class="grid2 mt"><div class="field"><label>${t('اسم المجموعة')}</label><input class="inp" id="impTag" list="impTags" placeholder="${t('مثال: عملاء الشيكات')}"><datalist id="impTags">${[...new Set(DB.customers.map(c => c.importTag).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('')}</datalist></div>
         <div class="field"><label>${t('مرحلة العملاء')}</label><select class="inp" id="impStage">${opts(stagesAll().map(s => [s.id, label(s)]), '', t('حسب الملف'))}</select></div>
         <div class="field"><label>${t('حالة الشراء')}</label><select class="inp" id="impPay">${optsT(Object.entries(PAY_TYPES), '', t('حسب الملف'))}</select></div>
-        <div class="field"><label>${t('ضمان التقسيط')}</label><select class="inp" id="impGu">${optsT(Object.entries(GUARANTEE_TYPES), '', t('بدون'))}</select></div>
+        <div class="field"><label>${t('ضمان التقسيط')} <small class="muted">${t('يمكن اختيار الاثنين معًا')}</small></label><div class="chips" id="impGu">${Object.entries(GUARANTEE_TYPES).map(([k, v]) => `<button type="button" class="chip" data-gu="${k}">${t(v)}</button>`).join('')}</div></div>
         <div class="field" id="impBankW" hidden><label>${t('اسم بنك الشيك')}</label><input class="inp" id="impBank" placeholder="${t('اختياري')}"></div></div></details>
       <div class="field"><label>${t('الملف (xlsx أو csv)')}</label><input class="inp" type="file" id="impFile" accept=".xlsx,.csv,.xls"></div>
       <button class="btn sm" id="tmpl">⬇ ${t('تنزيل نموذج الملف')}</button><div id="impRes" class="mt"></div>`,
@@ -6333,7 +6356,7 @@ function openImport() {
   // تغيير رجل البيع بعد اختيار الملف يعيد تحليله باسم رجل البيع الجديد
   const repSel = $('#impRep', m.el);
   if (repSel) repSel.onchange = () => { if (lastFile) $('#impFile', m.el).onchange({ target: { files: [lastFile] } }); };
-  $('#impGu', m.el).onchange = e => { $('#impBankW', m.el).hidden = e.target.value !== 'cheque'; };
+  $$('#impGu [data-gu]', m.el).forEach(b => b.onclick = () => { b.classList.toggle('on'); $('#impBankW', m.el).hidden = !$('#impGu [data-gu="cheque"].on', m.el); });
   const extra = activeFields().map(() => '');
   $('#tmpl', m.el).onclick = () => downloadBlob(buildXlsx([{ name: t('العملاء'), rows: [IMPORT_TEMPLATE(), [t('محمد علي (مثال)'), '01000000000', '', tv('مزارع'), tv('مصر'), tv('البحيرة (الصحراوي)'), '1/A14', t('بجوار الجمعية'), 25, tv('تنقيط'), tv('الموالح'), '2500 ppm', tv('بئر'), tv(DEVICE_MODELS[3]), tv('3 بوصة'), tv('فيسبوك'), tv('جيد جدًا'), fmtDate(today()), fmtDate(addDays(today(), 3)), t('مقدم'), 10000, fmtDate(addDays(today(), 30)), ...extra], ['Ali Hassan', '+966500000000', '', tv('مهندس زراعي'), '', '', '', 'Riyadh', 100, tv('محوري'), tv('نخيل البلح'), '', tv('بئر'), '', '', tv('معرض'), tv('مميز'), '', '', '', '', '', ...extra]] }]), `${t('نموذج ملف العملاء')}.xlsx`);
   $('#impFile', m.el).onchange = async e => {
@@ -6391,7 +6414,7 @@ function openImport() {
       };
       const shareIds = $$('#impShare .chip.on', m.el).map(b => b.dataset.u);
       const chosen = result.items.filter((_, i) => picked.has(i));
-      const mark = { tag: $('#impTag', m.el).value.trim(), stage: $('#impStage', m.el).value, pay: $('#impPay', m.el).value, gu: $('#impGu', m.el).value, bank: $('#impBank', m.el).value.trim() };
+      const mark = { tag: $('#impTag', m.el).value.trim(), stage: $('#impStage', m.el).value, pay: $('#impPay', m.el).value, gu: $$('#impGu [data-gu].on', m.el).map(b => b.dataset.gu), bank: $('#impBank', m.el).value.trim() };
       chosen.forEach(it => {
         if (mark.stage) it.stageId = mark.stage;
         if (mark.pay) it.payType = mark.pay;
@@ -6402,7 +6425,7 @@ function openImport() {
         // متابعة مشتركة اختيارية مع من اختاره رافع الملف
         const add = shareIds.filter(u => u !== c.ownerId && !sharedWith(c, u));
         if (add.length) { c.assistantIds = [...(c.assistantIds || []), ...add]; c.shares = [...sharesOf(c), ...add.map(u => ({ userId: u, by: ME.id, at: nowStamp() }))]; }
-        if (mark.gu) c.guarantee = { type: mark.gu, ...(mark.gu === 'cheque' && mark.bank ? { bank: mark.bank } : {}) };
+        if (mark.gu.length) c.guarantee = { type: mark.gu[0], types: mark.gu, ...(mark.gu.includes('cheque') && mark.bank ? { bank: mark.bank } : {}) };
         const more = it._more || {};
         if (more.dist) c.viaDistributorId = findOrCreateDistributor(more.dist, 'موزع');
         if (more.reportType) c.custom[fieldId('نوع التقرير')] = more.reportType;
@@ -6410,7 +6433,7 @@ function openImport() {
         if (more.note) DB.followups.unshift({ id: uid(), customerId: c.id, userId: c.ownerId, at: new Date(`${c.contactDate}T12:00:00`).toISOString(), text: more.note, outcome: 'تم الرد', nextDate: c.followupDate, viaVoice: false, stageId: c.stageId, imported: true });
         if (isPartner(c.category)) syncPartner(c);
       });
-      audit('import', 'customer', null, 'رفع ملف عملاء: {a} جديد، {b} مكرر، {c} ناقص', { a: chosen.length, b: result.duplicates.length, c: result.errors.length }, [shareIds.length && { field: 'متابعة مشتركة مع', from: '', to: shareIds.map(userName).join('، ') }, mark.tag && { field: 'المجموعة', from: '', to: mark.tag }, mark.stage && { field: 'المرحلة', from: '', to: label(stageById(mark.stage)) }, mark.pay && { field: 'حالة الشراء', from: '', to: PAY_TYPES[mark.pay] }, mark.gu && { field: 'ضمان التقسيط', from: '', to: guaranteeText({ type: mark.gu, bank: mark.bank }) }].filter(Boolean));
+      audit('import', 'customer', null, 'رفع ملف عملاء: {a} جديد، {b} مكرر، {c} ناقص', { a: chosen.length, b: result.duplicates.length, c: result.errors.length }, [shareIds.length && { field: 'متابعة مشتركة مع', from: '', to: shareIds.map(userName).join('، ') }, mark.tag && { field: 'المجموعة', from: '', to: mark.tag }, mark.stage && { field: 'المرحلة', from: '', to: label(stageById(mark.stage)) }, mark.pay && { field: 'حالة الشراء', from: '', to: PAY_TYPES[mark.pay] }, mark.gu.length && { field: 'ضمان التقسيط', from: '', to: guaranteeText({ types: mark.gu, bank: mark.bank }) }].filter(Boolean));
       toast(t('أُضيف العملاء وقُسِّموا تلقائيًا: {n}', { n: chosen.length }), 'ok');
       m.close();
       route();
@@ -7481,26 +7504,30 @@ function mountPlanEditor(box, getRest, { count = 3, first = addMonths(today(), 1
 
 // ------- ضمان التقسيط: شيك بنكي (ويُكتب اسم البنك) أو إيصال أمانة، إلزامي في طلبيات التقسيط والمقدم -------
 function guaranteeField(g) {
-  const type = g?.type || '';
-  return `<div class="grid2 gu-box"><div class="field"><label>${t('ضمان التقسيط')} <span class="req">*</span></label><div class="chips" data-gu-types>${Object.entries(GUARANTEE_TYPES).map(([k, v]) => `<button type="button" class="chip ${k === type ? 'on' : ''}" data-gu="${k}">${t(v)}</button>`).join('')}</div></div>
-    <div class="field" data-gu-bankw ${type === 'cheque' ? '' : 'hidden'}><label>${t('اسم البنك')} <span class="req">*</span></label><input class="inp" data-gu-bank value="${esc(g?.bank || '')}" placeholder="${t('مثال: البنك الأهلي المصري')}"></div></div>`;
+  const types = guTypes(g);
+  return `<div class="grid2 gu-box"><div class="field"><label>${t('ضمان التقسيط')} <span class="req">*</span> <small class="muted">${t('يمكن اختيار الاثنين معًا')}</small></label><div class="chips" data-gu-types>${Object.entries(GUARANTEE_TYPES).map(([k, v]) => `<button type="button" class="chip ${types.includes(k) ? 'on' : ''}" data-gu="${k}">${t(v)}</button>`).join('')}</div></div>
+    <div class="field" data-gu-bankw ${types.includes('cheque') ? '' : 'hidden'}><label>${t('اسم البنك')} <span class="req">*</span></label><input class="inp" data-gu-bank value="${esc(g?.bank || '')}" placeholder="${t('مثال: البنك الأهلي المصري')}"></div></div>`;
 }
 // يربط اختيار الضمان داخل box، ويحفظ الاختيار في state (حتى لا يضيع عند إعادة رسم الجزء)
 function bindGuarantee(box, state) {
   const bankW = box.querySelector('[data-gu-bankw]'), bank = box.querySelector('[data-gu-bank]');
+  state.types = guTypes(state);
   box.querySelectorAll('[data-gu]').forEach(b => b.onclick = () => {
-    state.type = b.dataset.gu;
-    box.querySelectorAll('[data-gu]').forEach(x => x.classList.toggle('on', x === b));
-    if (bankW) bankW.hidden = state.type !== 'cheque';
-    if (state.type === 'cheque' && bank) bank.focus();
+    const k = b.dataset.gu;
+    state.types = state.types.includes(k) ? state.types.filter(x => x !== k) : [...state.types, k];
+    state.type = state.types[0] || '';
+    b.classList.toggle('on', state.types.includes(k));
+    if (bankW) bankW.hidden = !state.types.includes('cheque');
+    if (k === 'cheque' && state.types.includes(k) && bank) bank.focus();
   });
   if (bank) bank.oninput = () => { state.bank = bank.value; };
 }
 function readGuarantee(state) {
-  if (!state.type) return { error: t('اختر ضمان التقسيط: شيك بنكي أو إيصال أمانة') };
+  const types = guTypes(state);
+  if (!types.length) return { error: t('اختر ضمان التقسيط: شيك بنكي أو إيصال أمانة أو الاثنين') };
   const bank = String(state.bank || '').trim();
-  if (state.type === 'cheque' && !bank) return { error: t('اكتب اسم البنك الصادر منه الشيك') };
-  return { value: { type: state.type, bank: state.type === 'cheque' ? bank.slice(0, 80) : '' } };
+  if (types.includes('cheque') && !bank) return { error: t('اكتب اسم البنك الصادر منه الشيك') };
+  return { value: { type: types[0], types, bank: types.includes('cheque') ? bank.slice(0, 80) : '' } };
 }
 
 // ------- التحويل من نقدي لتقسيط: يطبقه رجل البيع أو الإدارة مباشرة بالسبب والجدول والضمان، دون انتظار موافقة -------
@@ -8179,6 +8206,88 @@ async function exportLedgerDocx(c) {
   toast(t('تم التنزيل'), 'ok');
 }
 
+// ------- رفع ملف المتأخرات: لكل صف عميل (بالكود أو الرقم، أو يُضاف جديدًا ببياناته) وقسط متأخر بمبلغه -------
+// تاريخ الشراء = تاريخ الطلبية، وتاريخ الاستحقاق = التاريخ الأصلي للقسط، وتاريخ التأجيل = تاريخه الحالي (ويُسجَّل كتأجيل في سجل القسط)
+const ARR_COLS = { purchase: ['تاريخ الشراء', 'تاريخ البيع'], due: ['تاريخ الاستحقاق', 'تاريخ القسط', 'الاستحقاق', 'تاريخ الاستحقاق الأصلي'], post: ['تاريخ التاجيل', 'تاريخ التأجيل', 'مؤجل الى', 'مؤجل إلى', 'تاريخ السداد الجديد'], code: ['كود العميل', 'رقم العميل', 'id'], amount: ['المبلغ', 'المبلغ المتأخر', 'قيمة القسط', 'المتأخرات', 'المديونية', 'المبلغ المستحق'], device: ['نوع الجهاز', 'الجهاز'], notes: ['ملاحظات', 'ملاحظة'] };
+function openArrearsImport(onDone) {
+  const m = openModal({ title: t('رفع ملف المتأخرات'), wide: true,
+    body: `<p class="muted" style="margin-top:0">${t('يقرأ النظام كل صف: يجد العميل بكود العميل أو رقم التليفون، أو يضيفه جديدًا ببياناته (العنوان والبلد وكود المنطقة والزراعة والملوحة والمساحة ورجل البيع). ثم يسجّل عليه قسطًا متأخرًا بالمبلغ: تاريخ الشراء تاريخًا للطلبية، وتاريخ الاستحقاق تاريخًا أصليًا للقسط، وتاريخ التأجيل تاريخًا حاليًا له مع حفظ التأجيل في سجله. والقسط المسجل من قبل بنفس التاريخ والمبلغ لا يتكرر، ويُحدَّث تأجيله فقط.')}</p>
+      ${can('customers.assign') || isOwnerUser() ? `<div class="field"><label>${t('رجل البيع للعملاء الجدد إذا لم يُذكر في الملف')}</label><select class="inp" id="arRep">${repOptions(sellers()[0]?.id, '')}</select></div>` : ''}
+      <div class="field"><label>${t('الملف (xlsx أو csv)')}</label><input class="inp" type="file" id="arFile" accept=".xlsx,.csv,.xls"></div><div id="arRes" class="mt"></div>`,
+    footer: `<button class="btn primary" id="arGo" disabled>${t('تسجيل المتأخرات')}</button>` });
+  let plan = [];
+  $('#arFile', m.el).onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    const box = $('#arRes', m.el);
+    box.innerHTML = `<span class="muted">${t('جارٍ قراءة الملف...')}</span>`;
+    try {
+      const sheets = await readSpreadsheet(file);
+      let rows = null, hi = -1;
+      for (const s of sheets) { hi = s.rows.findIndex(r => (r || []).some(x => ARR_COLS.amount.map(normHeader).includes(normHeader(x)))); if (hi >= 0) { rows = s.rows; break; } }
+      if (!rows) { box.innerHTML = `<div class="err-msg">${t('لم يُعثر على عمود المبلغ في الملف')}</div>`; return; }
+      // الصفوف التي فوق العناوين (اسم التقرير أو التاريخ) تُتجاهل، ويُقرأ الجدول من صف العناوين
+      const data = rows.slice(hi), head = data[0].map(normHeader);
+      const idx = Object.fromEntries(Object.entries(ARR_COLS).map(([k, names]) => [k, head.findIndex(h => names.map(normHeader).includes(h))]));
+      const owner = $('#arRep', m.el)?.value || ME.id;
+      const res = analyzeImport(data, owner);
+      if (res.error) { box.innerHTML = `<div class="err-msg">${esc(t(res.error))}</div>`; return; }
+      const cell = (raw, k) => idx[k] >= 0 ? raw[idx[k]] : '';
+      const num = v => parseFloat(String(v ?? '').replace(/[^\d.]/g, '')) || 0;
+      // الصف الناقص (بلا رقم مثلًا) يُقبل إذا كان فيه كود عميل موجود
+      const entries = [...res.items.map(it => ({ it, raw: it._raw })), ...res.duplicates.map(d => ({ id: d.id, raw: d._raw })), ...res.errors.map(e => ({ raw: data[e.line - 1], bad: true, name: e.name })).filter(x => x.raw)];
+      plan = entries.map(x => {
+        const code = String(cell(x.raw, 'code') || '').trim();
+        const byCode = code && DB.customers.find(c => String(c.code).toLowerCase() === code.toLowerCase());
+        const c = byCode || (x.id && custById(x.id)) || null;
+        const amount = num(cell(x.raw, 'amount'));
+        const due = parseDateCell(cell(x.raw, 'due')) || '', post = parseDateCell(cell(x.raw, 'post')) || '';
+        if (x.bad && !c) return { raw: x.raw, name: x.name || '', amount: 0, due: '', post: '', purchase: '', action: 'skip', c: null };
+        const p = { c, it: c ? null : x.it, raw: x.raw, amount, due: due || post || today(), post: post && post !== due ? post : '', purchase: parseDateCell(cell(x.raw, 'purchase')) || '', device: String(cell(x.raw, 'device') || '').trim(), notes: String(cell(x.raw, 'notes') || '').trim(), name: c?.name || x.it?.name || '' };
+        const same = c && DB.orders.filter(o => o.customerId === c.id && o.status !== 'cancelled').flatMap(o => (o.installments || []).map(i => ({ o, i }))).find(({ i }) => instOrigDue(i) === p.due && Math.abs((+i.amount || 0) - amount) < 1);
+        p.same = same || null;
+        p.action = !amount ? 'skip' : same ? (p.post && same.i.due !== p.post ? 'postpone' : 'exists') : 'create';
+        return p;
+      });
+      const n = a => plan.filter(p => p.action === a).length;
+      box.innerHTML = `<div class="kpis"><div class="kpi ok"><div class="l">${t('أقساط متأخرة ستُسجَّل')}</div><div class="v">${n('create')}</div></div><div class="kpi"><div class="l">${t('تأجيلات ستُحدَّث')}</div><div class="v">${n('postpone')}</div></div><div class="kpi warn"><div class="l">${t('مسجلة من قبل')}</div><div class="v">${n('exists')}</div></div><div class="kpi alert"><div class="l">${t('صفوف تُتجاهل')}</div><div class="v">${n('skip')}</div></div></div>
+        <div class="chips"><span class="pill p-blue">${t('عملاء جدد سيُضافون: {n}', { n: plan.filter(p => !p.c && p.action !== 'skip').length })}</span><span class="pill p-gray">${t('عملاء موجودون: {n}', { n: plan.filter(p => p.c).length })}</span></div>
+        <div class="tbl-wrap mt" style="max-height:320px"><table class="tbl"><thead><tr><th>${t('العميل')}</th><th>${t('المبلغ')}</th><th>${t('تاريخ الشراء')}</th><th>${t('تاريخ الاستحقاق')}</th><th>${t('تاريخ التأجيل')}</th><th>${t('الإجراء')}</th></tr></thead><tbody>${plan.map(p => `<tr><td>${esc(p.name)}${p.c ? '' : ` <span class="pill p-blue">${t('جديد')}</span>`}</td><td>${money(p.amount)}</td><td>${fmtDate(p.purchase)}</td><td>${fmtDate(p.due)}</td><td>${fmtDate(p.post)}</td><td>${p.action === 'skip' && !p.c && !p.it ? t('ناقص: لا يوجد رقم ولا كود عميل مسجل') : t({ create: 'تسجيل قسط متأخر', postpone: 'تحديث التأجيل', exists: 'مسجل من قبل', skip: 'بلا مبلغ' }[p.action])}</td></tr>`).join('')}</tbody></table></div>`;
+      $('#arGo', m.el).disabled = !plan.some(p => p.action === 'create' || p.action === 'postpone');
+    } catch (err) { box.innerHTML = `<div class="err-msg">${esc(err.message)}</div>`; }
+  };
+  $('#arGo', m.el).onclick = () => {
+    let made = 0, moved = 0, added = 0;
+    const at = nowStamp(), why = t('من ملف المتأخرات');
+    plan.forEach(p => {
+      if (p.action === 'postpone') {
+        const { o, i } = p.same;
+        i.postpones = i.postpones || [];
+        i.postpones.push({ id: uid(), from: i.due, to: p.post, reason: why, by: ME.id, at, status: 'approved', direct: true, decidedBy: ME.id, decidedAt: at });
+        if (!i.originalDue) i.originalDue = i.due;
+        i.due = p.post; i.rem = {};
+        orderLog(o, 'post_set', `${t('قسط')} ${fmtDate(i.originalDue)} ← ${fmtDate(p.post)} · ${why}`);
+        syncCustomerPayDate(o); moved++;
+        return;
+      }
+      if (p.action !== 'create') return;
+      let c = p.c;
+      if (!c) { c = createCustomer({ ...p.it, followupDate: p.it.followupDate || '' }, { silent: true, noSave: true }); added++; }
+      const date = p.purchase || p.due;
+      DB.counters.order++;
+      const inst = { id: uid(), due: p.post || p.due, originalDue: p.due, amount: p.amount, paid: false, paidAt: '', payments: [], postpones: p.post ? [{ id: uid(), from: p.due, to: p.post, reason: why, by: ME.id, at, status: 'approved', direct: true, decidedBy: ME.id, decidedAt: at }] : [] };
+      const o = { id: uid(), no: `DW-${new Date().getFullYear()}-${String(DB.counters.order).padStart(4, '0')}`, customerId: c.id, repId: c.ownerId, shareIds: [...(c.assistantIds || [])], date, items: [{ productId: '', type: p.device || t('جهاز (من ملف المتأخرات)'), size: '', qty: 1, price: p.amount }], discount: 0, total: p.amount, currency: c.market === 'intl' ? 'USD' : 'EGP', payType: 'installment', deposit: 0, installments: [inst], status: 'delivered', statusReason: '', postponedTo: '', createdAt: at, distributorId: '', notes: p.notes, imported: true, arrearsImport: true };
+      DB.orders.unshift(o);
+      if (!c.purchased) Object.assign(c, { purchased: true, purchaseDate: date });
+      if (p.notes) DB.followups.unshift({ id: uid(), customerId: c.id, userId: c.ownerId, at: new Date().toISOString(), text: p.notes, outcome: 'تم الرد', nextDate: '', viaVoice: false, stageId: c.stageId, imported: true });
+      syncCustomerPayDate(o); made++;
+    });
+    audit('import', 'order', null, 'رفع ملف المتأخرات: {a} قسط متأخر، {b} تأجيل، {c} عميل جديد', { a: made, b: moved, c: added });
+    saveDB();
+    toast(t('سُجِّلت المتأخرات: {a} قسط، {b} تأجيل، {c} عميل جديد', { a: made, b: moved, c: added }), 'ok');
+    m.close(); onDone?.();
+  };
+}
+
 // ------- مديونية ومتأخرات رجال البيع: لكل رجل بيع إجمالي اللي على عملائه، واللي اتأخر عن الميعاد اللي اتفق عليه مع العميل -------
 // المتأخرات = أقساط تاريخ استحقاقها الحالي (اللي رجل البيع حدده أو اتأجل له) فات ولسه عليها فلوس
 function repDebts() {
@@ -8208,7 +8317,7 @@ function drawFinReps(fb) {
   const all = repDebts();
   const list = st.rep ? all.filter(r => r.id === st.rep) : all;
   const sum = k => list.reduce((s, r) => s + r[k], 0);
-  fb.innerHTML = `<div class="filters">${can('orders.view_all') || canFinance() ? `<select class="inp" id="frr">${repOptions(st.rep)}</select>` : ''}<span class="spacer"></span><button class="btn sm" id="frrx">⬇ ${t('تقرير Excel')}</button><button class="btn sm" id="frrp">📄 ${t('تقرير وورد')}</button></div>
+  fb.innerHTML = `<div class="filters">${can('orders.view_all') || canFinance() ? `<select class="inp" id="frr">${repOptions(st.rep)}</select>` : ''}<span class="spacer"></span>${canFinance() || isOwnerUser() ? `<button class="btn sm" id="farr">⬆ ${t('رفع ملف المتأخرات')}</button>` : ''}<button class="btn sm" id="frrx">⬇ ${t('تقرير Excel')}</button><button class="btn sm" id="frrp">📄 ${t('تقرير وورد')}</button></div>
     <div class="kpis"><div class="kpi"><div class="l">${t('إجمالي المديونية')}</div><div class="v">${money(sum('remain'))} <small>${t('ج.م')}</small></div></div>
       <div class="kpi alert"><div class="l">${t('إجمالي المتأخرات')}</div><div class="v">${money(sum('late'))} <small>${t('ج.م')}</small></div><div class="d">${t('أقساط تجاوزت الموعد المتفق عليه مع العميل ولم تُسدَّد بعد')}</div></div>
       <div class="kpi"><div class="l">${t('عملاء عليهم مديونية')}</div><div class="v">${list.reduce((s, r) => s + r.custs.length, 0)}</div></div>
@@ -8216,6 +8325,7 @@ function drawFinReps(fb) {
     ${list.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr>${REP_HEAD.map(h => `<th>${t(h)}</th>`).join('')}</tr></thead><tbody>${list.map(r => `<tr class="click" data-rep="${r.id}"><td><b>${esc(userName(r.id))}</b></td><td>${r.custs.length}</td><td>${money(r.total)}</td><td>${money(r.collected)}</td><td><b>${money(r.remain)}</b></td><td>${r.late ? `<span class="pill p-red">${money(r.late)}</span>` : '—'}</td><td>${r.custs.filter(x => x.late > 0).length || '—'}</td><td>${r.maxLate || '—'}</td></tr>`).join('')}</tbody></table></div>
       <p class="muted mt">${t('اضغط على رجل البيع لعرض تفاصيل عملائه.')}</p>` : `<div class="card empty">${t('لا توجد مديونيات')}</div>`}`;
   const fr = $('#frr', fb); if (fr) fr.onchange = e => { st.rep = e.target.value; drawFinReps(fb); };
+  const fa = $('#farr', fb); if (fa) fa.onclick = () => openArrearsImport(() => drawFinReps(fb));
   $$('[data-rep]', fb).forEach(tr => tr.onclick = () => openRepDebt(all.find(r => r.id === tr.dataset.rep), () => drawFinReps(fb)));
   const title = st.rep ? `${t('مديونية ومتأخرات')} ${userName(st.rep)}` : t('مديونية ومتأخرات رجال البيع');
   const sheets = () => [
@@ -9166,7 +9276,7 @@ function openDistributorImport(onDone) {
 // ------- تعديل أي تفصيلة -------
 function openOrderEdit(o, onDone) {
   const items = o.items.map(i => ({ ...i }));
-  const gu = { type: o.guarantee?.type || '', bank: o.guarantee?.bank || '' };
+  const gu = { type: o.guarantee?.type || '', types: guTypes(o.guarantee), bank: o.guarantee?.bank || '' };
   const m = openModal({
     title: t('تعديل الطلب {no}', { no: o.no }), wide: true,
     body: `<div class="grid2"><div class="field"><label>${t('تاريخ الطلب')}</label><input class="inp" type="date" id="od" value="${o.date}"></div><div class="field"><label>${t('عن طريق الموزع')}</label><select class="inp" id="odist">${opts(DB.distributors.map(d => [d.id, d.name]), o.distributorId || '', t('بدون موزع'))}</select></div></div>
@@ -10023,7 +10133,7 @@ function openChangePassword() {
 
 // ------- الأكواد -------
 function viewRegions(root) {
-  root.innerHTML = `<div class="page-head"><h1>${t('أكواد المناطق')}</h1><div class="hint">${t('الأكواد الرئيسية: {a}، والمناطق الفرعية: {b}، والأرقام المجاورة هي عدد العملاء', { a: REGIONS.length, b: REGIONS.reduce((s, r) => s + r.items.length, 0) })}</div></div>
+  root.innerHTML = `<div class="page-head"><h1>${t('أكواد المناطق')}</h1><span class="spacer"></span>${canEditRegions() ? `<button class="btn" id="rgPins">📍 ${t('مواقع الأكواد على الخريطة')}</button><button class="btn primary" id="rgNew">+ ${t('كود جديد')}</button>` : ''}<div class="hint">${t('الأكواد الرئيسية: {a}، والمناطق الفرعية: {b}، والأرقام المجاورة هي عدد العملاء', { a: REGIONS.length, b: REGIONS.reduce((s, r) => s + r.items.length, 0) })}</div></div>
   <div class="filters"><input class="inp search" id="q" placeholder="${t('ابحث بالكود أو المحافظة أو المنطقة')}"><select class="inp" id="g" aria-label="${t('المحافظة')}">${govOptions('')}</select></div><div id="rl"></div>`;
   const counts = {};
   visibleCustomers().forEach(c => { if (c.govCode) counts[c.govCode] = (counts[c.govCode] || 0) + 1; if (c.subCode) counts[c.subCode] = (counts[c.subCode] || 0) + 1; });
@@ -10033,16 +10143,80 @@ function viewRegions(root) {
       const hit = !q || r.code.toLowerCase() === q.toLowerCase() || r.gov.includes(q) || r.main.includes(q) || govLabel(r.gov).toLowerCase().includes(q.toLowerCase());
       return { r, items: hit ? r.items : r.items.filter(i => i.name.includes(q) || i.code.toLowerCase() === q.toLowerCase()) };
     }).filter(x => x.items.length);
-    $('#rl', root).innerHTML = list.length ? list.map(({ r, items }) => `<div class="season-card"><div class="season-head" style="cursor:default"><span class="code-tag">${r.code}</span><b>${esc(govLabel(r.gov))}</b><span class="muted">${esc(r.main === 'المناطق الرئيسية' ? t('المناطق الرئيسية') : r.main)}</span><span class="count">${counts[r.code] ? `<button type="button" class="perf-dd" data-rc="${r.code}" title="${esc(t('اضغط لعرض العملاء'))}">${t('العملاء: {n}', { n: counts[r.code] })}</button>` : t('العملاء: {n}', { n: 0 })}</span></div><div class="season-body"><div class="chips">${items.map(i => counts[i.code] ? `<button type="button" class="pill p-blue rc-dd" data-rc="${i.code}" title="${esc(i.section)} · ${esc(t('اضغط لعرض العملاء'))}"><span class="code-tag">${i.code}</span> ${esc(i.name)} <b>(${counts[i.code]})</b></button>` : `<span class="pill p-gray" title="${esc(i.section)}"><span class="code-tag">${i.code}</span> ${esc(i.name)}</span>`).join('')}</div></div></div>`).join('') : `<div class="card empty">${t('لا توجد نتائج')}</div>`;
+    $('#rl', root).innerHTML = list.length ? list.map(({ r, items }) => `<div class="season-card"><div class="season-head" style="cursor:default"><span class="code-tag">${r.code}</span><b>${esc(govLabel(r.gov))}</b>${r.custom && canEditRegions() ? ` <button type="button" class="btn sm" data-cr-ed="${r.code}">${t('تعديل')}</button>` : ''}<span class="muted">${esc(r.main === 'المناطق الرئيسية' ? t('المناطق الرئيسية') : r.main)}</span><span class="count">${counts[r.code] ? `<button type="button" class="perf-dd" data-rc="${r.code}" title="${esc(t('اضغط لعرض العملاء'))}">${t('العملاء: {n}', { n: counts[r.code] })}</button>` : t('العملاء: {n}', { n: 0 })}</span></div><div class="season-body"><div class="chips">${items.map(i => counts[i.code] ? `<button type="button" class="pill p-blue rc-dd" data-rc="${i.code}" title="${esc(i.section)} · ${esc(t('اضغط لعرض العملاء'))}"><span class="code-tag">${i.code}</span> ${esc(i.name)} <b>(${counts[i.code]})</b></button>` : `<span class="pill p-gray" title="${esc(i.section)}"><span class="code-tag">${i.code}</span> ${esc(i.name)}</span>`).join('')}</div></div></div>`).join('') : `<div class="card empty">${t('لا توجد نتائج')}</div>`;
     $$('[data-rc]', root).forEach(b => b.onclick = () => {
       const code = b.dataset.rc, reg = REGIONS.find(r => r.code === code), item = REGIONS.flatMap(r => r.items).find(i => i.code === code);
       const list = visibleCustomers().filter(c => c.govCode === code || c.subCode === code);
       custDrill(reg ? `${govLabel(reg.gov)} · ${reg.main === 'المناطق الرئيسية' ? t('المناطق الرئيسية') : reg.main}` : item.name, list, { sub: `${t('كود المنطقة')} ${code}`, key: 'rc:' + code });
     });
+    $$('[data-cr-ed]', root).forEach(b => b.onclick = e => { e.stopPropagation(); openRegionNew(b.dataset.crEd, () => viewRegions(root)); });
   };
   $('#q', root).oninput = draw;
   $('#g', root).onchange = draw;
+  const pins = $('#rgPins', root); if (pins) pins.onclick = () => openRegionPins(() => viewRegions(root));
+  const nw = $('#rgNew', root); if (nw) nw.onclick = () => openRegionNew(null, () => viewRegions(root));
   draw();
+}
+const canEditRegions = () => ME.role === 'owner' || can('settings.general');
+const REGION_SRC = { google: ['محدد من خرائط جوجل', 'p-green'], farms: ['من مواقع مزارع العملاء', 'p-blue'], approx: ['موقع تقريبي', 'p-orange'], none: ['بلا موقع', 'p-gray'] };
+// مواقع الأكواد: يلصق المدير رابط خرائط جوجل (أو الإحداثيات) لكل كود، فتظهر فقاعة الكود ونقاط عملائه في مكانها الصحيح
+function openRegionPins(done) {
+  const row = r => { const src = regionPointSrc(r.code), p = regionPoint(r.code), pin = regionPins()[r.code] || customRegion(r.code); return `<tr><td><span class="code-tag">${r.code}</span></td><td><b>${esc(govLabel(r.gov))}</b><div class="muted">${esc(r.main === 'المناطق الرئيسية' ? t('المناطق الرئيسية') : r.main)}</div></td><td><span class="pill ${REGION_SRC[src][1]}">${t(REGION_SRC[src][0])}</span>${p ? ` <a class="muted" href="https://www.google.com/maps/search/?api=1&query=${p[0]},${p[1]}" target="_blank" rel="noopener noreferrer">${t('عرض')} ↗</a>` : ''}</td><td><input class="inp sm" dir="ltr" data-pin="${r.code}" value="${pin?.lat ? `${pin.lat}, ${pin.lng}` : ''}" placeholder="${t('رابط خرائط جوجل أو الإحداثيات')}" style="min-width:240px"></td></tr>`; };
+  const m = openModal({ title: t('مواقع الأكواد على الخريطة'), wide: true,
+    body: `<p class="muted" style="margin-top:0">${t('افتح خرائط جوجل على وسط المنطقة، ثم انسخ الرابط (أو الإحداثيات بالضغط المطوّل على المكان) والصقه أمام الكود. الكود الذي لا يُحدَّد له موقع يأخذ وسط مواقع مزارع عملائه المسجلة إن وُجدت ثلاثة على الأقل، وإلا فموقعًا تقريبيًا.')}</p>
+      <div class="tbl-wrap" style="max-height:60vh"><table class="tbl"><thead><tr><th>${t('الكود')}</th><th>${t('المنطقة')}</th><th>${t('الموقع الحالي')}</th><th>${t('موقع جوجل')}</th></tr></thead><tbody>${REGIONS.map(row).join('')}</tbody></table></div><span id="rpMsg" class="muted"></span>`,
+    footer: `<button class="btn primary" id="rpSave">${t('حفظ')}</button>` });
+  $('#rpSave', m.el).onclick = async () => {
+    const btn = $('#rpSave', m.el), msg = $('#rpMsg', m.el);
+    btn.disabled = true; msg.textContent = t('جارٍ قراءة الروابط...');
+    const pinsNew = {}, bad = [];
+    for (const inp of $$('[data-pin]', m.el)) {
+      const v = inp.value.trim(), code = inp.dataset.pin;
+      if (!v) continue;
+      const q = await resolveMapLink(v);
+      if (q) pinsNew[code] = { lat: +q.lat.toFixed(5), lng: +q.lng.toFixed(5) }; else bad.push(code);
+    }
+    btn.disabled = false;
+    if (bad.length) { msg.textContent = `✗ ${t('تعذرت قراءة موقع: {c}. استخدم الرابط الكامل من خرائط جوجل أو الإحداثيات', { c: bad.join('، ') })}`; return; }
+    const crs = (DB.settings.customRegions || []).map(r => pinsNew[r.code] ? { ...r, ...pinsNew[r.code] } : r);
+    Object.keys(pinsNew).forEach(k => { if (crs.some(r => r.code === k)) delete pinsNew[k]; });
+    DB.settings.regionPins = pinsNew; DB.settings.customRegions = crs;
+    audit('settings', 'settings', null, 'تحديد مواقع أكواد المناطق: {n}', { n: Object.keys(pinsNew).length });
+    m.close(); toast(t('حُفظت مواقع الأكواد'), 'ok'); done?.();
+  };
+}
+// كود جديد بموقعه من جوجل: يظهر في الاستيراد والتصفية والخريطة مثل الأكواد الأصلية
+function openRegionNew(code, done) {
+  const cur = code ? customRegion(code) : null;
+  const nextCode = () => { let n = 46; while (REGIONS.some(r => r.code === `A${n}`)) n++; return `A${n}`; };
+  const m = openModal({ title: t(cur ? 'تعديل كود مخصص' : 'كود جديد'),
+    body: `<div class="grid2"><div class="field"><label>${t('الكود')}</label><input class="inp" dir="ltr" id="rnCode" value="${esc(cur?.code || nextCode())}" ${cur ? 'disabled' : ''}></div>
+      <div class="field"><label>${t('المحافظة')} <span class="req">*</span></label><input class="inp" id="rnGov" list="rnGovs" value="${esc(cur?.gov || '')}"><datalist id="rnGovs">${GOVS.map(g => `<option value="${esc(g)}">`).join('')}</datalist></div>
+      <div class="field"><label>${t('اسم المنطقة')} <span class="req">*</span></label><input class="inp" id="rnMain" value="${esc(cur?.main || '')}"></div>
+      <div class="field"><label>${t('موقعها على خرائط جوجل')} <span class="req">*</span></label><input class="inp" dir="ltr" id="rnMap" value="${cur?.lat ? `${cur.lat}, ${cur.lng}` : ''}" placeholder="${t('رابط خرائط جوجل أو الإحداثيات')}"></div></div>
+      <div class="field"><label>${t('المناطق الفرعية (سطر لكل منطقة)')}</label><textarea class="inp" id="rnSubs" rows="5">${esc((cur?.subs || []).join('\n'))}</textarea></div><span id="rnMsg" class="muted"></span>`,
+    footer: `${cur ? `<button class="btn danger" id="rnDel">${t('حذف الكود')}</button>` : ''}<button class="btn primary" id="rnOk">${t('حفظ')}</button>` });
+  $('#rnOk', m.el).onclick = async () => {
+    const c = (cur?.code || $('#rnCode', m.el).value.trim().toUpperCase()).slice(0, 12), gov = $('#rnGov', m.el).value.trim(), main = $('#rnMain', m.el).value.trim();
+    if (!c || !gov || !main) { toast(t('اكتب الكود والمحافظة واسم المنطقة'), 'err'); return; }
+    if (!cur && REGIONS.some(r => r.code === c)) { toast(t('هذا الكود مستخدم بالفعل'), 'err'); return; }
+    $('#rnMsg', m.el).textContent = t('جارٍ قراءة الموقع...');
+    const q = await resolveMapLink($('#rnMap', m.el).value.trim());
+    if (!q) { $('#rnMsg', m.el).textContent = `✗ ${t('تعذرت قراءة الموقع. استخدم الرابط الكامل من خرائط جوجل أو الإحداثيات')}`; return; }
+    const item = { code: c, gov, main, subs: $('#rnSubs', m.el).value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 200), lat: +q.lat.toFixed(5), lng: +q.lng.toFixed(5) };
+    DB.settings.customRegions = [...(DB.settings.customRegions || []).filter(r => r.code !== c), item];
+    applyCustomRegions(DB.settings.customRegions);
+    audit('settings', 'settings', null, cur ? 'تعديل كود منطقة مخصص: {c}' : 'إضافة كود منطقة مخصص: {c}', { c });
+    m.close(); toast(t('حُفظ الكود {c}', { c }), 'ok'); done?.();
+  };
+  const del = $('#rnDel', m.el);
+  if (del) del.onclick = () => {
+    if (DB.customers.some(x => x.govCode === cur.code)) { toast(t('لا يمكن حذف كود عليه عملاء. انقل عملاءه أولًا'), 'err'); return; }
+    DB.settings.customRegions = (DB.settings.customRegions || []).filter(r => r.code !== cur.code);
+    applyCustomRegions(DB.settings.customRegions);
+    audit('settings', 'settings', null, 'حذف كود منطقة مخصص: {c}', { c: cur.code });
+    m.close(); done?.();
+  };
 }
 
 // ------- مركز الإعدادات: كل ما يضيفه المدير دون إعادة بناء النظام -------
@@ -11155,6 +11329,10 @@ async function updateConv(id, patch, okMsg) {
     if (socialState.thread?.conv?.id === id) socialState.thread.conv = out.conv;
     drawSocialList(); drawSocialThread(); drawSocialStats(); updateSocialBadge();
     if (okMsg) toast(okMsg, 'ok');
+    // نتيجة التسمية في صندوق ميتا (المرحلة والمتابعة والسبام)
+    if (out.label?.off) setTimeout(() => toast(t('حُفظ في النظام، لكن مزامنة التسميات مع صندوق ميتا غير مفعّلة. فعّلها من إعدادات رسائل السوشيال ← تفعيل المزامنة'), ''), 600);
+    else if (out.label && out.label.ok === false) setTimeout(() => toast(`${t('ميتا رفضت تحديث التسمية')}: ${out.label.error || ''}`, 'err'), 600);
+    else if (out.label?.ok) setTimeout(() => toast(t('حُدِّثت التسمية في صندوق ميتا ✓'), 'ok'), 600);
     return out.conv;
   } catch (err) { toast(err.message, 'err'); return null; }
 }
@@ -12496,7 +12674,7 @@ function openCampaignQueue(cp, onDone) {
 // مكان العميل من «موقع المزرعة» إن كان فيه إحداثيات، وإلا يظهر تقريبيًا حول مركز منطقته (بإطار متقطع)
 const REGION_LATLNG = {
   A1: [30.88, 29.25], A2: [31.08, 29.78], A3: [30.92, 29.55], A4: [30.83, 29.82], A5: [31.02, 29.80],
-  A6: [30.33, 30.62], A7: [30.38, 30.55], A8: [30.45, 30.42], A9: [30.56, 30.22], A10: [30.50, 30.30],
+  A6: [30.69, 30.06], A7: [30.66, 30.11], A8: [30.56, 30.24], A9: [30.56, 30.22], A10: [30.50, 30.30],
   A11: [30.58, 30.20], A12: [30.62, 30.12], A13: [30.50, 30.08], A14: [30.66, 30.40], A15: [30.40, 30.28],
   A16: [30.42, 30.35], A17: [30.37, 30.52], A18: [30.45, 30.90], A19: [30.27, 30.95], A20: [29.95, 30.90],
   A21: [30.05, 31.25], A22: [31.35, 27.23], A23: [30.22, 28.15], A24: [30.95, 30.45], A25: [30.59, 31.50],
@@ -12505,6 +12683,30 @@ const REGION_LATLNG = {
   A36: [26.56, 31.69], A37: [26.16, 32.72], A38: [25.69, 32.64], A39: [24.09, 32.90], A40: [27.26, 33.81],
   A41: [31.13, 33.80], A42: [31.26, 32.30], A43: [29.97, 32.55], A44: [29.20, 25.52], A45: [25.45, 30.55],
 };
+// موقع كل كود على الخريطة: المحدد من خرائط جوجل في «أكواد المناطق» أولًا، ثم وسط مواقع مزارع عملائه المسجلة فعلًا، ثم الموقع التقريبي أعلاه
+const regionPins = () => DB.settings?.regionPins || {};
+const customRegion = code => (DB.settings?.customRegions || []).find(r => r.code === code);
+const custFarmPoint = c => mapCoords(c.mapLink) || (c.mapPoint?.lat ? c.mapPoint : null);
+let regionAuto = null;
+function regionAutoCenters() {
+  if (regionAuto) return regionAuto;
+  const by = {};
+  DB.customers.forEach(c => { const p = !c.archived && c.govCode && custFarmPoint(c); if (p) (by[c.govCode] ||= []).push(p); });
+  const med = a => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+  regionAuto = Object.fromEntries(Object.entries(by).filter(([, l]) => l.length >= 3).map(([k, l]) => [k, [med(l.map(p => p.lat)), med(l.map(p => p.lng))]]));
+  return regionAuto;
+}
+const regionPinOf = code => { const p = regionPins()[code] || customRegion(code); return p?.lat ? [p.lat, p.lng] : null; };
+const regionPoint = code => regionPinOf(code) || regionAutoCenters()[code] || REGION_LATLNG[code] || null;
+const regionPointSrc = code => regionPinOf(code) ? 'google' : regionAutoCenters()[code] ? 'farms' : REGION_LATLNG[code] ? 'approx' : 'none';
+const allRegionCodes = () => REGIONS.map(r => r.code).filter(regionPoint);
+// الرابط المختصر لخرائط جوجل يُحوَّل إلى إحداثيات عن طريق خدمة Cloudflare
+async function resolveMapLink(link) {
+  const direct = mapCoords(link);
+  if (direct) return direct;
+  if (!/^https:\/\/(maps\.app\.goo\.gl|goo\.gl|g\.co)\//i.test(String(link || '').trim()) || typeof socialApi !== 'function' || !socialCfg().url) return null;
+  try { const out = await socialApi(`maplink?u=${encodeURIComponent(String(link).trim())}`); return mapCoords(out.url) || mapCoords(decodeURIComponent(out.url || '')); } catch { return null; }
+}
 const MAP_KINDS = { buyer: ['اشترى بالفعل', '#1f9d55'], partner: ['موزع أو وكيل', '#e8892b'], follow: ['قيد المتابعة', '#1075a3'] };
 let leafletP = null;
 function loadLeaflet() {
@@ -12525,9 +12727,9 @@ function loadLeaflet() {
 }
 const hashNum = s => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
 function custPoint(c) {
-  const p = mapCoords(c.mapLink);
+  const p = custFarmPoint(c);
   if (p) return { lat: p.lat, lng: p.lng, exact: true };
-  const base = REGION_LATLNG[c.govCode];
+  const base = regionPoint(c.govCode);
   if (!base) return null;
   // نقطة ثابتة لكل عميل حول مركز المنطقة حتى لا تتراكب النقاط
   const h = hashNum(c.id), ang = (h % 360) * Math.PI / 180, r = 0.012 + ((h >>> 9) % 100) / 100 * 0.05;
@@ -12541,6 +12743,10 @@ const customerMapHtml = () => `<div class="card"><div class="row-card" style="al
 async function mountCustomerMap(box, custs) {
   if (!box) return;
   const mapEl = $('#cmap', box), panel = $('#cpanel', box);
+  regionAuto = null;
+  // روابط المزارع المختصرة تُحوَّل لإحداثيات مرة واحدة وتُحفظ (أول 25 في كل فتح)
+  const shortOnes = custs.filter(c => c.market === 'egypt' && c.mapLink && !mapCoords(c.mapLink) && !c.mapPoint && /goo\.gl|g\.co/i.test(c.mapLink)).slice(0, 25);
+  if (shortOnes.length) Promise.all(shortOnes.map(async c => { const q = await resolveMapLink(c.mapLink); c.mapPoint = q ? { lat: q.lat, lng: q.lng } : { none: true }; return !!q; })).then(r => { saveDB(); if (r.some(Boolean)) toast(t('حُدِّدت مواقع {n} مزرعة من روابط جوجل، وستظهر بدقة عند فتح الخريطة مرة أخرى', { n: r.filter(Boolean).length }), 'ok'); }).catch(() => {});
   const bIds = buyerIds();
   const eg = custs.filter(c => c.market === 'egypt');
   const pts = eg.map(c => ({ c, p: custPoint(c), kind: custMapKind(c, bIds) })).filter(x => x.p);
@@ -12571,17 +12777,17 @@ async function mountCustomerMap(box, custs) {
   const drawAreas = () => {
     areaLayer.clearLayers();
     if (map.getZoom() >= 10) return;
-    Object.keys(REGION_LATLNG).forEach(code => {
+    allRegionCodes().forEach(code => {
       const n = areaOf(code).length;
       if (!n) return;
       const icon = L.divIcon({ className: 'cmap-area', html: `<span>${n}</span>`, iconSize: [34, 34] });
-      L.marker(REGION_LATLNG[code], { icon, title: areaName(code), zIndexOffset: 500 }).addTo(areaLayer).on('click', () => showArea(code));
+      L.marker(regionPoint(code), { icon, title: areaName(code), zIndexOffset: 500 }).addTo(areaLayer).on('click', () => showArea(code));
     });
   };
   map.on('zoomend', drawAreas);
   const kindPill = k => `<span class="pill" style="background:${MAP_KINDS[k][1]}22;color:${MAP_KINDS[k][1]}">${t(MAP_KINDS[k][0])}</span>`;
   const showAreas = () => {
-    const codes = Object.keys(REGION_LATLNG).map(code => [code, areaOf(code)]).filter(x => x[1].length).sort((a, b) => b[1].length - a[1].length);
+    const codes = allRegionCodes().map(code => [code, areaOf(code)]).filter(x => x[1].length).sort((a, b) => b[1].length - a[1].length);
     panel.innerHTML = `<div class="cp-head"><b>${t('المناطق')}</b> <span class="muted">(${codes.reduce((s, x) => s + x[1].length, 0)} ${t('عميل')})</span></div>
       ${codes.length ? `<div class="cp-list">${codes.map(([code, xs]) => `<button type="button" class="cp-item" data-area="${code}"><span class="code-tag">${code}</span> <b>${esc(areaName(code))}</b><span class="cp-dots">${Object.keys(MAP_KINDS).map(k => { const n = xs.filter(x => x.kind === k).length; return n ? `<i style="background:${MAP_KINDS[k][1]}"></i>${n}` : ''; }).join(' ')}</span></button>`).join('')}</div>` : `<div class="empty">${t('لا يوجد عملاء في هذا النطاق')}</div>`}`;
     $$('[data-area]', panel).forEach(b => b.onclick = () => showArea(b.dataset.area));
@@ -12590,7 +12796,7 @@ async function mountCustomerMap(box, custs) {
   const showArea = code => {
     curArea = code;
     const xs = areaOf(code).sort((a, b) => a.c.name.localeCompare(b.c.name, 'ar'));
-    map.setView(REGION_LATLNG[code], 11);
+    map.setView(regionPoint(code), 11);
     panel.innerHTML = `<div class="cp-head"><button type="button" class="btn sm" id="cpAll">→ ${t('كل المناطق')}</button></div><div class="cp-title"><span class="code-tag">${code}</span> <b>${esc(areaName(code))}</b> <span class="muted">(${xs.length})</span></div>
       <div class="cp-list">${xs.map(x => `<button type="button" class="cp-item" data-cust="${x.c.id}"><i class="cp-dot" style="background:${MAP_KINDS[x.kind][1]}"></i><b>${esc(x.c.name)}</b><span class="muted">${esc(custSubName(x.c) || '')}</span></button>`).join('')}</div>`;
     $('#cpAll', panel).onclick = () => { curArea = ''; map.setView([28.3, 30.8], 6); showAreas(); };
@@ -12935,7 +13141,7 @@ function openEffortForm(id, onDone, day) {
   $$('#efA .chip', m.el).forEach(b => b.onclick = () => { chosen.has(b.dataset.u) ? chosen.delete(b.dataset.u) : chosen.add(b.dataset.u); b.classList.toggle('on'); });
   // موقع المنطقة: مركز المنطقة المختارة على الخريطة (تقريبي)، ويمكن لصق رابط أدق
   $('#efArea', m.el).onclick = () => {
-        const p = typeof REGION_LATLNG === 'object' ? REGION_LATLNG[$('#efgov', m.el).value] : null;
+        const p = typeof regionPoint === 'function' ? regionPoint($('#efgov', m.el).value) : null;
     if (!p) { $('#efMs', m.el).textContent = t('اختر المحافظة أولًا'); return; }
     $('#efM', m.el).value = `${p[0]}, ${p[1]}`;
     $('#efMs', m.el).textContent = t('موقع تقريبي لمركز المنطقة، ويمكن استبداله برابط أدق من خرائط جوجل');
@@ -14827,6 +15033,7 @@ function route() {
   $('#modal-root').querySelectorAll('.drawer, .drawer-back').forEach(x => { x.__closedAt = Date.now(); x.remove(); });
   if (!ME) { renderLogin(); updateBackBtn(); return; }
   if (ME.mustChangePw) { renderSetPassword(); return; }
+  if (window.applyCustomRegions) applyCustomRegions(DB.settings?.customRegions || []);
   const [, path = 'today', sub] = location.hash.split('/');
   // رابط من تطبيق كاشف المتصلين: #/find/رقم يفتح ملف العميل، أو نموذج عميل جديد بالرقم إذا لم يكن مسجلًا
   if (path === 'find') {
