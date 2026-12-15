@@ -1823,6 +1823,7 @@ Object.assign(EN, { 'يمكن اختيار الاثنين معًا': 'You can pi
 Object.assign(EN, { 'صفوف لنفس العميل بجهاز آخر أُضيف جهازها إلى ملفه: {n}': 'Rows of the same customer with another device, added to their file: {n}' });
 Object.assign(EN, { 'رفع المبيعات السابقة والمتأخرات': 'Upload past sales and arrears', 'تسجيل المبيعات': 'Record sales', 'متابعة سداد العملاء الذين عليهم متبقٍ (اختياري)': 'Payment follow-up for customers with a balance (optional)', 'يمكن تحويل متابعة السداد لاحقًا لعملاء بعينهم من تقرير المديونية': 'Payment follow-up can be reassigned later for specific customers from the debt report', 'رجل البيع إذا لم يُذكر في الملف': 'Sales rep if not in the file', 'بدون': 'None', 'مبيعات ستُسجَّل': 'Sales to record', 'عملاء جدد: {a} · موجودون: {b}': 'New customers: {a} · existing: {b}', 'صافي المبيعات': 'Net sales', 'المسدد': 'Paid', 'المتبقي': 'Remaining', 'عملاء عليهم متبقٍ: {n}': 'Customers with a balance: {n}', 'تأجيلات ستُحدَّث: {n}': 'Postponements to update: {n}', 'مسجلة من قبل: {n}': 'Already recorded: {n}', 'صفوف مطابقة تمامًا لصف قبلها (غير محددة، حددها إن كانت جهازًا آخر فعلًا): {n}': 'Rows identical to the previous row (unticked; tick them if they are really another device): {n}', 'صفوف لن تُرفع: {n}': 'Rows that will not be uploaded: {n}', 'صفوف أرقامها غير متطابقة (الصافي ≠ المسدد + المتبقي): {n}': 'Rows whose numbers do not add up (net ≠ paid + remaining): {n}', 'الصف': 'Row', 'الجهاز': 'Device', 'الصافي': 'Net', 'تسجيل طلبية': 'Record order', 'مكرر؟ راجعه': 'Duplicate? Review it', 'لن يُرفع': 'Will not be uploaded', 'صف مطابق تمامًا لصف قبله': 'Identical to the previous row', 'لا توجد مبالغ': 'No amounts', 'لا يوجد رقم تليفون ولا كود عميل مسجل': 'No phone number and no recorded customer code', 'لا يوجد تاريخ استحقاق، فسُجِّل المتبقي مستحقًا من تاريخ الشراء': 'No due date, so the balance was recorded as due from the purchase date', 'لا يوجد في الملف عمود للمبلغ المسدد ولا للمتبقي، فاعتُبرت كل المبيعات مسددة بالكامل.': 'The file has no paid or remaining column, so all sales were treated as fully paid.', 'لم يُعثر على أعمدة المبالغ (قيمة الجهاز أو المسدد أو المتبقي) في الملف': 'No amount columns (device price, paid or remaining) were found in the file', 'رُفعت من ملف المبيعات والمتأخرات': 'Uploaded from the sales and arrears file', 'المسدد حتى الرفع': 'Paid up to the upload', 'من ملف المبيعات والمتأخرات': 'From the sales and arrears file', 'متابعة سداد {n} عميل': 'Payment follow-up for {n} customers', 'سُجِّلت المبيعات: {a} طلبية، {b} تأجيل، {c} عميل جديد': 'Sales recorded: {a} orders, {b} postponements, {c} new customers', 'متابعة السداد': 'Payment follow-up', 'تحويل متابعة سداد العملاء المحددين إلى': 'Assign payment follow-up of selected customers to', 'تحويل': 'Assign', 'حُوِّلت متابعة سداد {n} عميل إلى {u}': 'Payment follow-up of {n} customers assigned to {u}', 'أُلغي مسؤول متابعة السداد لعدد {n} عميل': 'Payment follow-up removed for {n} customers', 'حوّل إليك متابعة سداد العميل {name}': 'assigned you the payment follow-up of {name}', 'هذا الملف فيه أسعار ومبالغ مسددة.': 'This file has prices and paid amounts.', 'لكي يظهر العملاء في الطلبات والحسابات والمديونية بأسعارهم وسدادهم وتواريخهم، ارفعه كمبيعات.': 'To show these customers in orders, finance and debts with their prices, payments and dates, upload it as sales.', 'رفع الملف كمبيعات': 'Upload the file as sales', 'سجّل الطلبية من ملف مرفوع': 'Recorded the order from an uploaded file' });
 Object.assign(EN, { 'جميع المجموعات': 'All groups', 'اسم المجموعة (اختياري)': 'Group name (optional)', 'مثال: عملاء المتأخرات': 'Example: arrears customers', 'تجد عملاء المجموعة من «تصفية ← مجموعة الرفع» في صفحة العملاء': 'Find the group from «Filter → Upload group» on the customers page' });
+Object.assign(EN, { 'هذا الرقم مسجل لعميل عند رجل بيع آخر': 'This number belongs to a customer of another sales rep' });
 
 </script>
 <script>
@@ -5400,7 +5401,7 @@ function viewCustomers(root, market) {
   const fields = activeFields().filter(f => f.showInTable);
   root.innerHTML = `
   <div class="page-head"><h1>${title}</h1><span class="spacer"></span>
-    ${can('customers.import') ? `<button class="btn" id="imp">⬆ ${t('رفع ملف إكسيل')}</button>` : ''}${canFinance() || isOwnerUser() ? `<button class="btn" id="impSales">⬆ ${t('رفع المبيعات السابقة والمتأخرات')}</button>` : ''}
+    ${can('customers.import') ? `<button class="btn" id="imp">⬆ ${t('رفع ملف إكسيل')}</button>` : ''}${canImportSales() ? `<button class="btn" id="impSales">⬆ ${t('رفع المبيعات السابقة والمتأخرات')}</button>` : ''}
     ${canExport() ? `<button class="btn" id="exp">⬇ ${t('تصدير المعروض')}</button>` : ''}
     ${can('customers.archive') && removedCustomers().length ? `<button class="btn" id="removed">🗂 ${t('المستبعدون ({n})', { n: removedCustomers().length })}</button>` : ''}
     ${can('customers.create') ? `<button class="btn primary" id="add">+ ${t('عميل جديد')}</button>` : ''}
@@ -6417,7 +6418,7 @@ function openImport() {
         ${result.unknownGov ? `<div class="demo-banner">${t('تعذر تحديد المحافظة لعدد {n} من عملاء مصر، وسيُضافون باسم "غير محدد" ويمكن تعديلهم لاحقًا.', { n: result.unknownGov })}</div>` : ''}
         ${dupsShown(result).length || result.errors.length ? `<div class="mt"><button class="btn sm" id="impBad">⬇ ${t('تنزيل كل الصفوف المستبعدة ({n})', { n: dupsShown(result).length + result.errors.length })}</button></div><details class="tv" open><summary>${t('تفاصيل الصفوف المستبعدة')}</summary><table><tr><th>${t('الصف')}</th><th>${t('الاسم')}</th><th>${t('السبب')}</th></tr>${[...dupsShown(result).map(x => [x.line, x.name, t('رقم مكرر ({o})', { o: x.owner })]), ...result.errors.map(x => [x.line, x.name, t(x.why)])].slice(0, 30).map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</table></details>` : ''}`;
       // ملف فيه أسعار ومبالغ مسددة يُرفع كمبيعات حتى يظهر في الطلبات والحسابات والمديونية
-      if ((canFinance() || isOwnerUser()) && hasSaleColumns(result.headers)) {
+      if (canImportSales() && hasSaleColumns(result.headers)) {
         box.insertAdjacentHTML('afterbegin', `<div class="demo-banner"><b>${t('هذا الملف فيه أسعار ومبالغ مسددة.')}</b> ${t('لكي يظهر العملاء في الطلبات والحسابات والمديونية بأسعارهم وسدادهم وتواريخهم، ارفعه كمبيعات.')} <button class="btn sm primary" id="impToSales">${t('رفع الملف كمبيعات')}</button></div>`);
         $('#impToSales', m.el).onclick = () => { m.close(); openSalesImport(() => route(), lastFile); };
       }
@@ -7450,6 +7451,10 @@ const REVIEW_LABELS = { accounts: 'بانتظار مراجعة الحسابات'
 // صاحب الشركة عنده كل الصلاحيات تلقائيًا، لكن التعديل المالي لمدير الحسابات وحده، والإدارة بتعتمد بس
 const canFinance = () => !!ME && ME.role !== 'owner' && can('finance.manage');
 const isOwnerUser = () => ME?.role === 'owner';
+// رفع المبيعات السابقة والمتأخرات: الإدارة والحسابات وكل من يرفع ملفات العملاء (رجل البيع يرفع عملاءه ومتأخراته باسمه)
+const canImportSales = () => !!ME && (isOwnerUser() || canFinance() || can('customers.import'));
+// من يرفع لغيره: الإدارة والحسابات ومن يوزع العملاء. غيرهم تُسجَّل مبيعاتهم المرفوعة باسمهم هم
+const importsForOthers = () => isOwnerUser() || canFinance() || can('customers.assign');
 const financeUsers = () => DB.users.filter(u => u.active !== false && u.role !== 'owner' && userCan(u, 'finance.manage'));
 const ownerUsers = () => DB.users.filter(u => u.active !== false && u.role === 'owner');
 const orderPeople = o => [o.repId, ...(o.shareIds || [])].filter(Boolean);
@@ -8282,7 +8287,7 @@ const collectorOptions = sel => `<option value="">${t('بدون')}</option>${DB.
 function openSalesImport(onDone, presetFile) {
   const m = openModal({ title: t('رفع المبيعات السابقة والمتأخرات'), wide: true,
     body: `<p class="muted" style="margin-top:0">${t('كل صف في الملف جهاز اشتراه عميل. يجد النظام العميل برقم التليفون أو بكود البيع، أو يضيفه جديدًا بكل بياناته وتاريخ أول شراء له. ثم يسجّل طلبية مُسلَّمة بتاريخ الشراء وسعر الجهاز وعدده والخصم والصافي، والمبلغ المسدد مدفوعًا، والمتبقي قسطًا بتاريخ الاستحقاق وتاريخ التأجيل. فيظهر العميل في العملاء والطلبات والحسابات والمديونية. والعميل الذي اشترى أكثر من جهاز يُسجَّل مرة واحدة وعليه طلبية لكل جهاز.')}</p>
-      <div class="grid2">${can('customers.assign') || isOwnerUser() || canFinance() ? `<div class="field"><label>${t('رجل البيع إذا لم يُذكر في الملف')}</label><select class="inp" id="arRep">${repOptions(sellers()[0]?.id, '')}</select></div>` : ''}
+      <div class="grid2">${importsForOthers() ? `<div class="field"><label>${t('رجل البيع إذا لم يُذكر في الملف')}</label><select class="inp" id="arRep">${repOptions(sellers()[0]?.id, '')}</select></div>` : ''}
       <div class="field"><label>${t('اسم المجموعة (اختياري)')}</label><input class="inp" id="arTag" list="arTags" placeholder="${t('مثال: عملاء المتأخرات')}"><datalist id="arTags">${[...new Set(DB.customers.map(c => c.importTag).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('')}</datalist><small class="muted">${t('تجد عملاء المجموعة من «تصفية ← مجموعة الرفع» في صفحة العملاء')}</small></div>
       <div class="field"><label>${t('متابعة سداد العملاء الذين عليهم متبقٍ (اختياري)')}</label><select class="inp" id="arCol">${collectorOptions('')}</select><small class="muted">${t('يمكن تحويل متابعة السداد لاحقًا لعملاء بعينهم من تقرير المديونية')}</small></div></div>
       <div class="field"><label>${t('الملف (xlsx أو csv)')}</label><input class="inp" type="file" id="arFile" accept=".xlsx,.csv,.xls"></div><div id="arRes" class="mt"></div>`,
@@ -8317,15 +8322,17 @@ function openSalesImport(onDone, presetFile) {
       const owner = repSel?.value || ME.id;
       const res = analyzeImport(data, owner);
       if (res.error) { box.innerHTML = `<div class="err-msg">${esc(t(res.error))}</div>`; return; }
+      // رجل البيع يرفع عملاءه هو: العملاء الجدد باسمه حتى لو ذُكر في الملف رجل بيع آخر
+      if (!importsForOthers()) res.items.forEach(it => { it.ownerId = ME.id; });
       idx0 = idx;
       const cell = (raw, k) => idx[k] >= 0 ? raw[idx[k]] : '';
-      const entries = [...res.items.map(it => ({ it, raw: it._raw })), ...res.duplicates.map(d => ({ id: d.id, raw: d._raw, it: d._same || null })), ...res.errors.map(e => ({ raw: data[e.line - 1], bad: true, name: e.name, why: e.why })).filter(x => x.raw)]
+      const entries = [...res.items.map(it => ({ it, raw: it._raw })), ...res.duplicates.map(d => ({ id: d.id, raw: d._raw, it: d._same || null, name: d.name })), ...res.errors.map(e => ({ raw: data[e.line - 1], bad: true, name: e.name, why: e.why })).filter(x => x.raw)]
         .sort((a, b) => data.indexOf(a.raw) - data.indexOf(b.raw));
       const codeIt = new Map(), seenRow = new Set();
       plan = entries.map(x => {
         const raw = x.raw, line = data.indexOf(raw) + hi + 1;
         const code = String(cell(raw, 'code') ?? '').trim();
-        const byCode = code && DB.customers.find(c => !c.archived && ((c.legacyCodes || []).some(k => k.toLowerCase() === code.toLowerCase()) || String(c.code).toLowerCase() === code.toLowerCase()));
+        const byCode = code && DB.customers.find(c => !c.archived && customerVisible(c) && ((c.legacyCodes || []).some(k => k.toLowerCase() === code.toLowerCase()) || String(c.code).toLowerCase() === code.toLowerCase()));
         const c = (x.id && custById(x.id)) || byCode || null;
         const it = c ? null : (x.it || (code && codeIt.get(code.toLowerCase())) || null);
         if (code && it && !codeIt.has(code.toLowerCase())) codeIt.set(code.toLowerCase(), it);
@@ -8353,7 +8360,9 @@ function openSalesImport(onDone, presetFile) {
         // الطلبية المسجلة من قبل (رفع سابق لنفس الملف) لا تتكرر، ويُحدَّث تأجيل قسطها فقط
         const same = c && DB.orders.find(o => o.customerId === c.id && o.status !== 'cancelled' && (o.salesImport || o.arrearsImport) && o.date === (purchase || due) && (o.legacyCode ? !code || o.legacyCode === code : true) && (Math.abs(o.total - net) < 1 || (o.arrearsImport && !o.salesImport && Math.abs(o.total - remain) < 1)));
         p.same = same || null;
-        if (!c && !it) { p.action = 'skip'; p.why = x.why || 'لا يوجد رقم تليفون ولا كود عميل مسجل'; }
+        // رقم مسجل لعميل لا يظهر لمن يرفع (عند رجل بيع آخر): لا يُسجَّل عليه شيء
+        if (c && !customerVisible(c)) { p.action = 'skip'; p.why = 'هذا الرقم مسجل لعميل عند رجل بيع آخر'; p.name = x.name || ''; p.phone = ''; }
+        else if (!c && !it) { p.action = 'skip'; p.why = x.why || 'لا يوجد رقم تليفون ولا كود عميل مسجل'; }
         else if (!net && !remain) { p.action = 'skip'; p.why = 'لا توجد مبالغ'; }
         else if (same) { const i = (same.installments || []).find(i => instRemain(i) > 0); p.inst = i || null; p.action = post && i && i.due !== post ? 'postpone' : 'exists'; }
         else if (twin) { p.action = 'twin'; p.why = 'صف مطابق تمامًا لصف قبله'; }
@@ -8477,7 +8486,7 @@ function drawFinReps(fb) {
   const all = repDebts();
   const list = st.rep ? all.filter(r => r.id === st.rep) : all;
   const sum = k => list.reduce((s, r) => s + r[k], 0);
-  fb.innerHTML = `<div class="filters">${can('orders.view_all') || canFinance() ? `<select class="inp" id="frr">${repOptions(st.rep)}</select>` : ''}<span class="spacer"></span>${canFinance() || isOwnerUser() ? `<button class="btn sm" id="farr">⬆ ${t('رفع المبيعات السابقة والمتأخرات')}</button>` : ''}<button class="btn sm" id="frrx">⬇ ${t('تقرير Excel')}</button><button class="btn sm" id="frrp">📄 ${t('تقرير وورد')}</button></div>
+  fb.innerHTML = `<div class="filters">${can('orders.view_all') || canFinance() ? `<select class="inp" id="frr">${repOptions(st.rep)}</select>` : ''}<span class="spacer"></span>${canImportSales() ? `<button class="btn sm" id="farr">⬆ ${t('رفع المبيعات السابقة والمتأخرات')}</button>` : ''}<button class="btn sm" id="frrx">⬇ ${t('تقرير Excel')}</button><button class="btn sm" id="frrp">📄 ${t('تقرير وورد')}</button></div>
     <div class="kpis"><div class="kpi"><div class="l">${t('إجمالي المديونية')}</div><div class="v">${money(sum('remain'))} <small>${t('ج.م')}</small></div></div>
       <div class="kpi alert"><div class="l">${t('إجمالي المتأخرات')}</div><div class="v">${money(sum('late'))} <small>${t('ج.م')}</small></div><div class="d">${t('أقساط تجاوزت الموعد المتفق عليه مع العميل ولم تُسدَّد بعد')}</div></div>
       <div class="kpi"><div class="l">${t('عملاء عليهم مديونية')}</div><div class="v">${list.reduce((s, r) => s + r.custs.length, 0)}</div></div>
@@ -9276,7 +9285,7 @@ function openBuyersImport(onDone) {
       const skipped = res.duplicates.length - res.existing.length;
       box.innerHTML = `<div class="kpis"><div class="kpi ok"><div class="l">${t('عملاء جدد')}</div><div class="v">${res.items.length}</div></div><div class="kpi"><div class="l">${t('عملاء موجودون سيُعلَّمون كمشترين')}</div><div class="v">${res.existing.length}</div></div><div class="kpi warn"><div class="l">${t('مكرر داخل الملف أو خارج صلاحيتك')}</div><div class="v">${skipped}</div></div><div class="kpi alert"><div class="l">${t('صفوف ناقصة')}</div><div class="v">${res.errors.length}</div></div></div>`;
       $('#impGo', m.el).disabled = !(res.items.length + res.existing.length);
-      if ((canFinance() || isOwnerUser()) && hasSaleColumns(res.headers)) {
+      if (canImportSales() && hasSaleColumns(res.headers)) {
         box.insertAdjacentHTML('afterbegin', `<div class="demo-banner"><b>${t('هذا الملف فيه أسعار ومبالغ مسددة.')}</b> ${t('لكي يظهر العملاء في الطلبات والحسابات والمديونية بأسعارهم وسدادهم وتواريخهم، ارفعه كمبيعات.')} <button class="btn sm primary" id="impToSales">${t('رفع الملف كمبيعات')}</button></div>`);
         $('#impToSales', m.el).onclick = () => { m.close(); openSalesImport(onDone, file); };
       }
