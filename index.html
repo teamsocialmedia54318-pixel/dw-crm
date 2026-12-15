@@ -1092,6 +1092,22 @@ button.pill.rc-dd:hover,button.pill.rc-dd:focus-visible{filter:brightness(.95);o
 .fu-when .inp[type="date"] { flex: 1 1 160px; }
 .fu-when .inp[type="time"] { flex: 0 1 140px; }
 .push-ask { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* خريطة أكواد المناطق */
+.rmap-main span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;padding:3px 8px;border-radius:14px;background:rgba(11,44,90,.9);color:#fff;font:700 12px/1.2 inherit;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer;transform:translate(-50%,-50%)}
+.rmap-main i{font-style:normal;background:#3cc0e8;color:#06223f;border-radius:10px;padding:1px 6px;font-size:11px}
+.rmap-sub span{display:inline-block;white-space:nowrap;padding:2px 6px;border-radius:10px;background:#fff;color:#0b2c5a;font:600 11px/1.3 inherit;border:1px solid #9fb3c8;box-shadow:0 1px 4px rgba(0,0,0,.2);cursor:pointer;transform:translate(-50%,-50%)}
+.rmap-sub.has span{border-color:#1075a3;background:#e8f6fc}
+.rmap-sub i{font-style:normal;font-weight:800;color:#1075a3}
+.rm-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.rm-kpis>div{border:1px solid var(--line,#e3e8ef);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;gap:2px}
+.rm-kpis span{font-size:12px;color:var(--muted,#64748b)}
+.rm-kpis b{font-size:16px}
+.rm-kpis small{font-size:11px;color:var(--muted,#64748b)}
+/* مصاريف الطلبية الإضافية */
+.ox-box{border:1px dashed var(--line,#cbd5e1);border-radius:10px;padding:8px 10px;margin-top:6px;display:flex;flex-direction:column;gap:6px}
+.ox-row{display:grid;grid-template-columns:150px 140px minmax(0,1fr);gap:8px;align-items:center}
+@media (max-width:640px){.ox-row{grid-template-columns:1fr 1fr}.ox-row input[data-xn]{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -1177,11 +1193,13 @@ window.regionByCode = c => window.REGIONS.find(r => r.code === c);
 window.UPPER_CODES = new Set(['A32','A33','A34','A35','A36','A37','A38','A39','A45']);
 // أكواد مخصصة تضيفها الإدارة من صفحة «أكواد المناطق» (محفوظة في DB.settings.customRegions) تُضاف للقائمة نفسها
 let customRegionsSig = '';
-window.applyCustomRegions = list => {
-  const sig = JSON.stringify(list || []);
+// والمناطق الفرعية الجديدة المضافة من لينك خرائط جوجل (DB.settings.customSubs) تُضاف تحت منطقتها الرئيسية بكودها المحفوظ
+window.applyCustomRegions = (list, subs) => {
+  const sig = JSON.stringify([list || [], subs || []]);
   if (sig === customRegionsSig) return;
   customRegionsSig = sig;
   for (let i = window.REGIONS.length - 1; i >= 0; i--) if (window.REGIONS[i].custom) window.REGIONS.splice(i, 1);
+  window.REGIONS.forEach(r => { r.items = r.items.filter(i => !i.added); });
   (list || []).forEach(x => {
     if (!x?.code || !x.gov || window.REGIONS.some(r => r.code === x.code)) return;
     const r = { code: x.code, gov: x.gov, main: x.main || MAIN, subs: x.subs || [], custom: true, items: [] };
@@ -1189,7 +1207,12 @@ window.applyCustomRegions = list => {
     r.subs.forEach(s => { if (s[0] === '§') { section = s.slice(1); return; } n++; r.items.push({ code: `${n}/${r.code}`, name: s, section }); });
     window.REGIONS.push(r);
   });
-  window.GOVS = [...new Set(window.REGIONS.map(r => r.gov))];
+  (subs || []).forEach(s => {
+    const r = window.regionByCode(s?.main);
+    if (!r || !s.code || r.items.some(i => i.code === s.code)) return;
+    r.items.push({ code: s.code, name: s.name, section: s.section || '', added: true });
+  });
+  window.GOVS =[...new Set(window.REGIONS.map(r => r.gov))];
 };
 
 </script>
@@ -1938,6 +1961,92 @@ Object.assign(EN, {
   'يرى تواصل من يشاركه العميل من خارج الفريق': 'Sees contact by people outside the team who share the customer',
   'لا تملك استبعاد العملاء المحددين': 'You cannot remove the selected customers',
   'سيُستبعد {a} من {b} فقط، والباقي ليس لك استبعاده': 'Only {a} of {b} will be removed. You cannot remove the rest',
+});
+
+Object.assign(EN, {
+  'ناولون': 'Freight',
+  'تركيب': 'Installation',
+  'مستلزمات تركيب': 'Installation supplies',
+  'توريد': 'Direct delivery',
+  'شحن': 'Shipping',
+  'طريقة التسليم': 'Delivery method',
+  'اسم شركة الشحن (اختياري)': 'Shipping company (optional)',
+  'مصاريف (تركيب أو مستلزمات)': 'Extra charges (installation or supplies)',
+  'السعر (اختياري)': 'Price (optional)',
+  'ما هي المستلزمات؟ (اختياري)': 'Which supplies? (optional)',
+  'المستلزمات': 'Supplies',
+  'بدون سعر': 'No price',
+  'تُضاف قيمتها إلى المطلوب من العميل وإلى الأقساط والتحصيل، ولا تدخل في قيمة المبيعات ولا في عمولة الموزع': 'Added to the amount due, installments and collections, but not to sales value or distributor commission',
+  'تأجيل': 'Postpone',
+  'إلغاء المهمة': 'Cancel task',
+  'حذف نهائي': 'Delete permanently',
+  'حذف المهمة نهائيًا': 'Delete task permanently',
+  'ستُحذف المهمة "{n}" وسجلها من النظام نهائيًا ولا يمكن إعادتها. العملاء المسجلون منها والمعاينات يبقون كما هم.': 'The task "{n}" and its log will be deleted permanently. Customers registered from it and surveys stay as they are.',
+  'حُذفت المهمة': 'Task deleted',
+  'أُلغيت المهمة التسويقية "{n}"': 'Marketing task "{n}" was cancelled',
+  'حُذفت المهمة التسويقية "{n}"': 'Marketing task "{n}" was deleted',
+  'تأجيل المهمة: {n}': 'Postpone task: {n}',
+  'اختر اليوم الجديد لكل يوم نزول تريد تأجيله. يُسجَّل التأجيل في سجل المهمة ويصل إشعار لباقي المسؤولين عنها.': 'Choose a new date for each visit day you want to postpone. It is logged in the task history and the other assignees are notified.',
+  'إلى يوم': 'To',
+  'إلغاء هذا اليوم': 'Cancel this day',
+  'السبب (اختياري)': 'Reason (optional)',
+  'حفظ التأجيل': 'Save',
+  'اختر يومًا جديدًا لتأجيله': 'Choose a new date to postpone',
+  'لا يمكن إلغاء كل الأيام من هنا. لإلغاء المهمة كلها استخدم «إلغاء المهمة»': 'You cannot cancel every day here. To cancel the whole task use Cancel task',
+  'يوجد يومان للنزول في التاريخ نفسه. اختر تاريخًا آخر': 'Two visit days fall on the same date. Choose another date',
+  'عدّل {u} مواعيد المهمة التسويقية "{n}": {c}': '{u} changed the dates of marketing task "{n}": {c}',
+  'حُفظ التأجيل': 'Postponement saved',
+  'مؤجل من {d}': 'postponed from {d}',
+  'خريطة المناطق والأكواد': 'Regions and codes map',
+  'اضغط على أي كود على الخريطة أو في القائمة لعرض عملائه ومبيعاته والمهام التسويقية فيه': 'Click any code on the map or in the list to see its customers, sales and marketing tasks',
+  'عملاء من': 'Customers of',
+  'كل العملاء المتاحين لك': 'All customers you can see',
+  'عملائي': 'My customers',
+  'المناطق الرئيسية': 'Main regions',
+  'ابحث بالكود أو اسم المنطقة': 'Search by code or area name',
+  'المنطقة الرئيسية': 'Main region',
+  'كل المناطق': 'All regions',
+  'لم يُحدَّد موقع هذه المنطقة بعد، ويظهر مكان منطقتها الرئيسية': 'This area has no location yet. Its main region is shown',
+  '{n} طلبية': '{n} orders',
+  'المهام التسويقية': 'Marketing tasks',
+  'تعديل موقع المنطقة': 'Edit area location',
+  'تحديد موقع المنطقة': 'Set area location',
+  'حذف المنطقة': 'Delete area',
+  'المناطق الفرعية ({n})': 'Sub-areas ({n})',
+  'العملاء ({n})': 'Customers ({n})',
+  'رجوع إلى المنطقة': 'Back to area',
+  'لم يُسجَّل موقع المزرعة بالضبط': 'The exact farm location is not recorded',
+  'ستُحذف المنطقة {c} من الأكواد.': 'Area {c} will be removed from the codes.',
+  'إضافة منطقة من لينك خرائط جوجل': 'Add an area from a Google Maps link',
+  'لينك الموقع': 'Location link',
+  'الصق لينك خرائط جوجل أو الإحداثيات': 'Paste a Google Maps link or coordinates',
+  'قراءة الموقع': 'Read location',
+  'مثل لينك لوكيشن أرسله أحد في المنطقة أو لينك مزرعة عميل': 'Such as a location link sent from the area or a customer farm link',
+  'حفظ المنطقة': 'Save area',
+  'اختر المنطقة الرئيسية': 'Choose the main region',
+  'الموقع': 'Location',
+  'عرض على خرائط جوجل': 'View on Google Maps',
+  'حسب OpenStreetMap': 'According to OpenStreetMap',
+  'اسم المنطقة': 'Area name',
+  'اكتب اسم المنطقة إن لم يظهر': 'Type the area name if it is not shown',
+  'اختيرت الأقرب تلقائيًا ويمكن تغييرها': 'The nearest was chosen automatically and can be changed',
+  'الكود التلقائي': 'Automatic code',
+  'اكتب اسم المنطقة واختر المنطقة الرئيسية': 'Type the area name and choose the main region',
+  'المنطقة {n} موجودة بالكود {c}، وحُفظ موقعها': 'Area {n} already exists as {c}. Its location was saved',
+  'أُضيفت المنطقة {n} بالكود {c}': 'Area {n} added as {c}',
+  'موقع المنطقة {c}': 'Location of area {c}',
+  'حُفظ موقع المنطقة': 'Area location saved',
+  'تحديد مواقع المناطق الفرعية تلقائيًا': 'Locate sub-areas automatically',
+  'يبحث السيستم عن اسم كل منطقة فرعية على OpenStreetMap قرب منطقتها الرئيسية، ويحفظ موقعها. المنطقة التي لا يجدها تبقى بلا موقع ويمكن تحديدها بلينك. الموقع الذي يجده تقريبي، ويمكن تصحيح أي منطقة من الخريطة.': 'The system looks up each sub-area name on OpenStreetMap near its main region and saves the location. Areas not found stay without a location and can be set with a link. Found locations are approximate and can be corrected from the map.',
+  'مناطق بلا موقع': 'Areas without a location',
+  'ابدأ': 'Start',
+  'إيقاف': 'Stop',
+  '{a} من {b} · وُجد {f} · لم يوجد {x}': '{a} of {b} · found {f} · not found {x}',
+  'حُدِّدت مواقع {n} منطقة': '{n} areas located',
+  'منطقة من لينك': 'Area from a link',
+  'تحديد مواقع المناطق تلقائيًا': 'Locate areas automatically',
+  'مواقع الأكواد الرئيسية': 'Main code locations',
+  'كود رئيسي جديد': 'New main code',
 });
 
 </script>
@@ -3817,7 +3926,16 @@ function customerSeason(c, m = new Date().getMonth()) {
 
 // ------- الطلبات -------
 const fx = o => o.currency === 'USD' ? (DB.settings.usdRate || 1) : 1;
-const orderValue = o => o.total * fx(o);
+// مصاريف إضافية على الطلبية (ناولون وتركيب ومستلزمات تركيب): تدخل في المطلوب من العميل والأقساط والتحصيل،
+// ولا تدخل في قيمة المبيعات في التحليل ولا في عمولة الموزع
+const EXTRA_KINDS = { freight: 'ناولون', install: 'تركيب', supplies: 'مستلزمات تركيب' };
+const orderExtras = o => (o?.extras || []).filter(x => EXTRA_KINDS[x.k]);
+const extrasTotal = o => orderExtras(o).reduce((s, x) => s + (+x.price || 0), 0);
+const orderDevicesTotal = o => Math.max(0, (+o.total || 0) - extrasTotal(o));
+const extrasText = o => orderExtras(o).map(x => `${t(EXTRA_KINDS[x.k])}${x.note ?` (${x.note})` : ''}${+x.price ? `: ${money(x.price)}` : ''}`).join(' + ');
+const DELIVERY_MODES = { supply: 'توريد', ship: 'شحن' };
+const deliveryText = o => o?.delivery?.mode ? `${t(DELIVERY_MODES[o.delivery.mode])}${o.delivery.company ? ` · ${o.delivery.company}` : ''}` : '';
+const orderValue = o => orderDevicesTotal(o) * fx(o);
 // المحصّل: النقدي كله، أو المقدم + المسدد من كل قسط (الكلي والجزئي)
 const instPaidAmount = i => (i.payments || []).length ? i.payments.reduce((s, p) => s + (+p.amount || 0), 0) : (i.paid ? +i.amount || 0 : 0);
 const orderCollected = o => o.payType === 'cash' ? o.total : (+o.deposit || 0) + (o.installments || []).reduce((s, i) => s + instPaidAmount(i), 0);
@@ -3986,7 +4104,7 @@ const customersToRows = (list, keys) => {
 };
 const ordersToRows = list => [
   ['رقم الطلب', 'التاريخ', 'العميل', 'رجل البيع', 'الجهاز', 'الكمية', 'الإجمالي', 'العملة', 'طريقة الدفع', 'ضمان التقسيط', 'المقدم', 'المحصّل', 'المتبقي', 'الحالة'].map(x => t(x)),
-  ...list.map(o => [o.no, fmtDate(o.date), custById(o.customerId)?.name || '', orderRepsName(o), o.items.map(i => deviceText(i.type, i.size)).join(' + '), o.items.reduce((s, i) => s + i.qty, 0), o.total, curLabel(o), t(PAY_TYPES[o.payType]), guaranteeText(o.guarantee), +o.deposit || 0, orderCollected(o), o.total - orderCollected(o), t(ORDER_STATUS[o.status])]),
+  ...list.map(o => [o.no, fmtDate(o.date), custById(o.customerId)?.name || '', orderRepsName(o), o.items.map(i => deviceText(i.type, i.size)).join(' + ') + (orderExtras(o).length ? ` + ${extrasText(o)}` : ''), o.items.reduce((s, i) => s + i.qty, 0), o.total, curLabel(o), t(PAY_TYPES[o.payType]), guaranteeText(o.guarantee), +o.deposit || 0, orderCollected(o), o.total - orderCollected(o), t(ORDER_STATUS[o.status])]),
 ];
 function grantRows(g) {
   const owner = userById(g.userId);
@@ -7676,8 +7794,10 @@ function openOrderForm(customerId) {
     body: `<div class="grid2"><div class="field"><label>${t('العميل')} <span class="req">*</span></label><input class="inp" id="oc" list="ocl" value="${preset ? esc(`${preset.name} | ${preset.code}`) : ''}" placeholder="${t('اكتب اسم العميل')}"><datalist id="ocl">${customers.map(c => `<option value="${esc(`${c.name} | ${c.code}`)}">`).join('')}</datalist></div><div class="field"><label>${t('تاريخ الطلب')}</label><input class="inp" type="date" id="od" value="${today()}"></div><div class="field"><label>${t('عن طريق الموزع')}</label><select class="inp" id="odist">${opts(DB.distributors.filter(d => d.active !== false || d.id === preset?.viaDistributorId).map(d => [d.id, `${d.name}${d.type ? ` (${tv(d.type)})` : ''}`]), preset ? preset.viaDistributorId || territoryPartners(preset)[0]?.id || '' : '', t('بدون موزع'))}</select></div></div>
     <div id="its"></div><button class="btn sm" id="addIt">+ ${t('جهاز آخر')}</button>
     <div class="grid3 mt"><div class="field"><label>${t('العملة')}</label><select class="inp" id="cur">${optsT([['EGP', 'جنيه مصري'], ['USD', 'دولار']], presetCur)}</select></div><div class="field"><label>${t('الخصم')}</label><div style="display:flex;gap:6px"><input class="inp" type="number" min="0" step="any" id="disc" value="0" style="flex:1;min-width:0"><select class="inp" id="dkind" style="width:auto" aria-label="${t('نوع الخصم')}"><option value="amt">${t('مبلغ')}</option><option value="pct">%</option></select></div><small class="muted" id="dinfo"></small></div><div class="field"><label>${t('الإجمالي')}</label><div class="kpi" style="padding:5px 10px"><div class="v" id="tot" style="font-size:18px">0</div></div></div></div>
+    ${orderExtrasFields()}
     <div class="field"><label>${t('طريقة الدفع')}</label><div class="chips" id="pt"></div><small class="muted" id="ptIntl" hidden>${t('عملاء الخارج سداد نقدي فقط، بدون تقسيط أو مقدم')}</small></div><div id="payBox"></div>
     <div class="section-bar mt">${t('بيانات التوريد والشحن')}</div>
+    ${deliveryFields()}
     <div class="grid3"><div class="field"><label>${t('تاريخ التوريد')}</label><input class="inp" type="date" id="odel" value="${addDays(today(), 1)}"></div><div class="field"><label>${t('اسم المستلم للجهاز')}</label><input class="inp" id="orn" value="${esc(preset?.name || '')}"></div><div class="field"><label>${t('رقم تليفون المستلم')}</label><input class="inp" dir="ltr" id="orp" value="${esc(preset?.phone1 || '')}"></div></div>
     <div class="field"><label>${t('عنوان التسليم')}</label><input class="inp" id="ora" value="${esc(preset ? custAddress(preset) : '')}"></div>
     <div class="grid3"><div class="field"><label>${t('نسبة عمولة الموزع %')}</label><input class="inp" type="number" min="0" max="100" step="any" id="ocom" value="0"></div><div class="field"><label>${t('مشترك مع زميل')}</label><select class="inp" id="oshare">${opts(sellers().filter(u => u.id !== (preset?.ownerId || ME.id)).map(u => [u.id, u.name]), (preset?.assistantIds || [])[0] || '', t('بدون'))}</select></div><div class="field"><label>${t('نسبة الزميل %')}</label><input class="inp" type="number" min="0" max="100" step="any" id="osp" value="0"></div></div>
@@ -7691,7 +7811,8 @@ function openOrderForm(customerId) {
   // الخصم مبلغ أو نسبة من قيمة الأجهزة، ويتطرح تلقائيًا من الإجمالي
   const gross = () => items.reduce((s, i) => s + (+i.qty || 0) * (+i.price || 0), 0);
   const discAmount = () => { const v = Math.max(0, +$('#disc', m.el).value || 0); return Math.round($('#dkind', m.el).value === 'pct' ? gross() * Math.min(100, v) / 100 : Math.min(v, gross())); };
-  const total = () => Math.max(0, gross() - discAmount());
+  // الإجمالي = الأجهزة بعد الخصم + المصاريف الإضافية (الخصم على الأجهزة فقط)
+  const total = () => Math.max(0, gross() - discAmount()) + extrasSumOf(readOrderExtras(m.el));
   // عميل الخارج: نقدي فقط
   const selCust = () => { const code = ($('#oc', m.el).value.split('|')[1] || '').trim(); return customers.find(x => x.code === code) || null; };
   const drawPayChips = () => {
@@ -7758,6 +7879,8 @@ function openOrderForm(customerId) {
   $('#addIt', m.el).onclick = () => { items.push({ productId: '', qty: 1, price: 0 }); drawItems(); };
   $('#disc', m.el).oninput = upd;
   $('#dkind', m.el).onchange = upd;
+  bindOrderExtras(m.el, upd);
+  bindDelivery(m.el);
   $('#oc', m.el).addEventListener('change', () => { drawPayChips(); drawPay(); });
   $('#cur', m.el).onchange = () => {
     items.forEach(it => { const p = DB.products.find(x => x.id === it.productId); if (p) it.price = productPrice(p, cur()); });
@@ -7789,6 +7912,7 @@ function openOrderForm(customerId) {
       commissionPct: +$('#ocom', m.el).value || 0, shareWith, sharePct: shareWith ? (+$('#osp', m.el).value || 0) : 0, notes: $('#onote', m.el).value.trim(),
       payHistory: [{ payType, deposit, at: nowStamp(), by: ME.id }],
       ...(guar ? { guarantee: guar.value } : {}),
+      delivery: readDelivery(m.el), extras: readOrderExtras(m.el),
     });
     if (guar) c.payGuarantee = guar.value;
     if (shareWith && !o.shareIds.includes(shareWith)) o.shareIds.push(shareWith);
@@ -7832,10 +7956,10 @@ function openOrder(id, onChange) {
     body: `<div class="kv">${kv('العميل', esc(c?.name))}${kv('الهاتف', phoneLink(c?.phone1))}${kv('التاريخ', fmtDate(o.date))}${kv('الحالة', `${statusPill(o.status)} ${o.statusReason ? `<span class="muted">${esc(tv(o.statusReason))}</span>` : ''} ${o.postponedTo ? `<span class="muted">${fmtDate(o.postponedTo)}</span>` : ''}`)}
       ${reviewState(o) !== 'approved' ? kv('المراجعة', reviewPill(o)) : ''}${kv('رجل البيع', esc(orderRepsName(o)))}${kv('الدفع', `${t(PAY_TYPES[o.payType])}${o.deposit ? ` · ${t('المقدم')} ${money(o.deposit)}` : ''}${o.payHistory?.length > 1 && o.payHistory[0].payType !== o.payType ? ` <span class="muted">(${t('بدأت {p} بتاريخ {d}', { p: t(PAY_TYPES[o.payHistory[0].payType]), d: fmtDate(String(o.payHistory[0].at).slice(0, 10)) })})</span>` : ''}`)}
       ${o.payType !== 'cash' ? kv('ضمان التقسيط', o.guarantee?.type ? esc(guaranteeText(o.guarantee)) : `<span class="pill p-orange">${t('لم يُحدد')}</span>`) : ''}${kv('الموزع', `${esc(DB.distributors.find(d => d.id === o.distributorId)?.name || '—')}${o.commissionPct ? ` · ${t('عمولة')} ${o.commissionPct}%` : ''}`)}
-      ${o.deliveryDate ? kv('تاريخ التوريد', fmtDate(o.deliveryDate)) : ''}${o.receiver ? kv('المستلم', `${esc(o.receiver.name || '')} · ${phoneLink(o.receiver.phone)}<br><span class="muted">${esc(o.receiver.address || '')}</span>`) : ''}
+      ${deliveryText(o) ? kv('طريقة التسليم', esc(deliveryText(o))) : ''}${o.deliveryDate ? kv('تاريخ التوريد', fmtDate(o.deliveryDate)) : ''}${o.receiver ? kv('المستلم', `${esc(o.receiver.name || '')} · ${phoneLink(o.receiver.phone)}<br><span class="muted">${esc(o.receiver.address || '')}</span>`) : ''}
       ${o.shareWith ? kv('مشترك مع', `${esc(userName(o.shareWith))}${o.sharePct ? ` · ${o.sharePct}%` : ''}`) : ''}</div>
     ${o.notes ? `<div class="mt"><b>${t('ملاحظات')}:</b> ${esc(o.notes)}</div>` : ''}
-    <table class="tbl mt"><thead><tr><th>${t('الجهاز')}</th><th>${t('المقاس')}</th><th>${t('الكمية')}</th><th>${t('السعر')}</th><th>${t('الإجمالي')}</th></tr></thead><tbody>${o.items.map(i => `<tr><td>${esc(deviceName(i.type, i.size))}</td><td>${esc(tv(i.size))}</td><td>${i.qty}</td><td>${money(i.price)}</td><td>${money(i.qty * i.price)}</td></tr>`).join('')}${o.discount ? `<tr><td colspan="4">${t('الخصم')}</td><td>- ${money(o.discount)}</td></tr>` : ''}<tr><td colspan="4"><b>${t('الإجمالي')}</b></td><td><b>${money(o.total)} ${cur}</b></td></tr></tbody></table>
+    <table class="tbl mt"><thead><tr><th>${t('الجهاز')}</th><th>${t('المقاس')}</th><th>${t('الكمية')}</th><th>${t('السعر')}</th><th>${t('الإجمالي')}</th></tr></thead><tbody>${o.items.map(i => `<tr><td>${esc(deviceName(i.type, i.size))}</td><td>${esc(tv(i.size))}</td><td>${i.qty}</td><td>${money(i.price)}</td><td>${money(i.qty * i.price)}</td></tr>`).join('')}${o.discount ? `<tr><td colspan="4">${t('الخصم')}</td><td>- ${money(o.discount)}</td></tr>` : ''}${orderExtras(o).map(x => `<tr><td colspan="4">${t(EXTRA_KINDS[x.k])}${x.note ? ` <span class="muted">(${esc(x.note)})</span>` : ''}</td><td>${+x.price ? money(x.price) : `<span class="muted">${t('بدون سعر')}</span>`}</td></tr>`).join('')}<tr><td colspan="4"><b>${t('الإجمالي')}</b></td><td><b>${money(o.total)} ${cur}</b></td></tr></tbody></table>
     ${o.installments.length ? `<h4 class="mt">${t('جدول السداد')} <small class="muted">${t('اضغط على أي قسط لتفاصيله وسجلاته')}</small></h4><div class="tbl-wrap"><table class="tbl mt"><thead><tr><th>${t('الاستحقاق')}</th><th>${t('المبلغ')}</th><th>${t('المسدد')}</th><th>${t('المتبقي')}</th><th>${t('الحالة')}</th><th>${t('أيام التأخير')}</th></tr></thead><tbody>${o.installments.map(i => { const ld = instLateDays(i); return `<tr class="inst-row click" data-inst="${i.id}"><td>${fmtDate(i.due)}${i.originalDue && i.originalDue !== i.due ? `<div class="muted">${t('الأصلي')}: ${fmtDate(i.originalDue)}</div>` : ''}</td><td>${money(i.amount)}</td><td>${money(instPaid(i))}</td><td><b>${money(instRemain(i))}</b></td><td>${instPill(i)}${(i.notes || []).length ? ` <span class="pill p-gray sm">💬 ${i.notes.length}</span>` : ''}</td><td>${ld.cur ? `<span class="pill p-red sm">${ld.cur}</span>` : ''}${ld.orig > ld.cur ? ` <span class="muted">(${t('من الأصلي')} ${ld.orig})</span>` : ''}</td></tr>`; }).join('')}</tbody></table></div>` : ''}
     ${(() => { const cr = orderCredit(o); return o.installments.length ? `<div class="fin-sum"><div><div class="l">${t('إجمالي البيع الآجل')}</div><div class="v">${money(cr.credit)} ${cur}</div></div><div><div class="l">${t('المحصّل من الأقساط')}</div><div class="v">${money(cr.paid)} ${cur}</div></div><div><div class="l">${t('المتبقي')}</div><div class="v">${money(cr.remain)} ${cur}</div></div><div class="${cr.late ? 'bad' : ''}"><div class="l">${t('المتأخرات')}</div><div class="v">${money(cr.late)} ${cur}</div></div></div>` : ''; })()}
     <div class="muted mt">${t('المحصّل {a} {c} من {b} {c}', { a: money(orderCollected(o)), b: money(o.total), c: cur })}</div>
@@ -7880,6 +8004,40 @@ function openOrder(id, onChange) {
   on('#can', () => askReason(t('إلغاء الطلب'), false, r => { setStatus('cancelled', r); done(); }));
 }
 
+// ------- طريقة التسليم (توريد أو شحن) والمصاريف الإضافية (ناولون وتركيب ومستلزمات تركيب) في نموذج الطلبية وتعديلها -------
+function deliveryFields(o = {}) {
+  const mode = o.delivery?.mode || 'supply';
+  return `<div class="grid2"><div class="field"><label>${t('طريقة التسليم')}</label><div class="chips" id="odm">${Object.entries(DELIVERY_MODES).map(([k, l]) => `<button type="button" class="chip ${k === mode ? 'on' : ''}" data-dm="${k}">${t(l)}</button>`).join('')}</div></div>
+    <div class="field" id="oshipF" ${mode === 'ship' ? '' : 'hidden'}><label>${t('اسم شركة الشحن (اختياري)')}</label><input class="inp" id="oship" value="${esc(o.delivery?.company || '')}"></div></div>`;
+}
+function bindDelivery(root) {
+  $$('[data-dm]', root).forEach(b => b.onclick = () => { $$('[data-dm]', root).forEach(x => x.classList.toggle('on', x === b)); $('#oshipF', root).hidden = b.dataset.dm !== 'ship'; });
+}
+function readDelivery(root) {
+  const mode = $('[data-dm].on', root)?.dataset.dm || 'supply', company = mode === 'ship' ? ($('#oship', root)?.value.trim() || '') : '';
+  return { mode, ...(company ? { company } : {}) };
+}
+function orderExtrasFields(o = {}) {
+  const ex = k => (o.extras || []).find(x => x.k === k), any = orderExtras(o).length > 0;
+  return `<div class="field"><label class="chk"><input type="checkbox" id="oxOn" ${any ? 'checked' : ''}> <b>${t('مصاريف (تركيب أو مستلزمات)')}</b></label>
+    <div id="oxBox" class="ox-box" ${any ? '' : 'hidden'}>${Object.entries(EXTRA_KINDS).map(([k, l]) => { const x = ex(k); return `<div class="ox-row"><label class="chk"><input type="checkbox" data-xk="${k}" ${x ? 'checked' : ''}> ${t(l)}</label><input class="inp" type="number" min="0" step="any" data-xp="${k}" value="${x && +x.price ? +x.price : ''}" placeholder="${t('السعر (اختياري)')}" aria-label="${t('السعر')}" ${x ? '' : 'disabled'}>${k === 'supplies' ? `<input class="inp" data-xn="${k}" value="${esc(x?.note || '')}" placeholder="${t('ما هي المستلزمات؟ (اختياري)')}" aria-label="${t('المستلزمات')}" ${x ? '' : 'disabled'}>` : ''}</div>`; }).join('')}
+    <small class="muted">${t('تُضاف قيمتها إلى المطلوب من العميل وإلى الأقساط والتحصيل، ولا تدخل في قيمة المبيعات ولا في عمولة الموزع')}</small></div></div>`;
+}
+function bindOrderExtras(root, onChange) {
+  const on = $('#oxOn', root), box = $('#oxBox', root);
+  if (!on) return;
+  on.onchange = () => { box.hidden = !on.checked; onChange(); };
+  $$('[data-xk]', box).forEach(cb => cb.onchange = () => { $$(`[data-xp="${cb.dataset.xk}"], [data-xn="${cb.dataset.xk}"]`, box).forEach(i => { i.disabled = !cb.checked; }); onChange(); });
+  $$('[data-xp]', box).forEach(i => { i.oninput = onChange; });
+}
+function readOrderExtras(root) {
+  if (!$('#oxOn', root)?.checked) return [];
+  return $$('[data-xk]', root).filter(cb => cb.checked).map(cb => {
+    const k = cb.dataset.xk, price = Math.max(0, +$(`[data-xp="${k}"]`, root).value || 0), note = $(`[data-xn="${k}"]`, root)?.value.trim() || '';
+    return { k, price, ...(note ? { note } : {}) };
+  });
+}
+const extrasSumOf = list => list.reduce((s, x) => s + (+x.price || 0), 0);
 </script>
 <script>
 // ------- مسار الطلبية والحسابات (المرحلة 1) -------
@@ -8077,7 +8235,7 @@ function orderSheet(o) {
 function orderSheetRaw(o) {
   const c = custById(o.customerId) || {}, cur = curLabel(o);
   const official = o.items.reduce((s, i) => { const p = DB.products.find(x => x.id === i.productId); return s + (p ? productPrice(p, o.currency) : +i.price || 0) * (+i.qty || 0); }, 0);
-  const discount = Math.max(0, official - o.total), pct = official ? Math.round(discount / official * 1000) / 10 : 0;
+  const discount = Math.max(0, official - orderDevicesTotal(o)), pct = official ? Math.round(discount / official * 1000) / 10 : 0;
   const dist = DB.distributors.find(d => d.id === o.distributorId);
   const share = o.shareWith ? `${t('مشترك مع')} ${userName(o.shareWith)}${o.sharePct ? ` ${t('بنسبة')} ${o.sharePct}%` : ''}` : '';
   const pay = o.payType === 'cash' ? t('نقدًا')
@@ -8088,8 +8246,8 @@ function orderSheetRaw(o) {
     deliver: o.deliveryDate ? `${AR_DAYS[new Date(`${o.deliveryDate}T12:00:00`).getDay()]} ${dmy(o.deliveryDate)}` : '',
     rep: userName(o.repId), date: dmy(o.date),
     customer: [['اسم العميل', c.name], ['رقم التليفون', intlPhoneText(c.phone1)], ['عنوان المزرعة', custAddress(c)], ['كود المنطقة', c.subCode || c.govCode || (c.market === 'intl' ? c.country : '')], ['مصدر معرفة العميل', tv(c.source)]],
-    money: [['الجهاز المطلوب', o.items.map(i => `${deviceName(i.type, i.size)}${+i.qty > 1 ? ` × ${i.qty}` : ''}`).join(' + ')], ['قيمة الجهاز بالسعر الرسمي', `${money(official)} ${cur}`], ['قيمة الخصم الممنوح', `${money(discount)} ${cur}`], ['نسبة الخصم', `${pct}% ${t('تقريبًا')}`], ['المبلغ المطلوب', `${money(o.total)} ${cur}`], ['العمولة واسم الموزع', dist ? `${o.commissionPct ? `${o.commissionPct}% - ` : ''}${dist.name}` : o.commissionPct ? `${o.commissionPct}% (${t('بدون موزع')})` : '—'], ['طريقة السداد', pay], ...(o.guarantee?.type ? [['ضمان التقسيط', guaranteeText(o.guarantee)]] : [])],
-    ship: [['اسم المستلم للجهاز', o.receiver?.name || c.name], ['رقم تليفون المستلم', intlPhoneText(o.receiver?.phone || c.phone1)], ['عنوان التسليم', o.receiver?.address || custAddress(c)]],
+    money: [['الجهاز المطلوب', o.items.map(i => `${deviceName(i.type, i.size)}${+i.qty > 1 ? ` × ${i.qty}` : ''}`).join(' + ')], ...(orderExtras(o).length ? [['مصاريف إضافية', `${extrasText(o)} (${money(extrasTotal(o))} ${cur})`]] : []), ['قيمة الجهاز بالسعر الرسمي', `${money(official)} ${cur}`], ['قيمة الخصم الممنوح', `${money(discount)} ${cur}`], ['نسبة الخصم', `${pct}% ${t('تقريبًا')}`], ['المبلغ المطلوب', `${money(o.total)} ${cur}`], ['العمولة واسم الموزع', dist ? `${o.commissionPct ? `${o.commissionPct}% - ` : ''}${dist.name}` : o.commissionPct ? `${o.commissionPct}% (${t('بدون موزع')})` : '—'], ['طريقة السداد', pay], ...(o.guarantee?.type ? [['ضمان التقسيط', guaranteeText(o.guarantee)]] : [])],
+    ship: [...(deliveryText(o) ? [['طريقة التسليم', deliveryText(o)]] : []), ['اسم المستلم للجهاز', o.receiver?.name || c.name], ['رقم تليفون المستلم', intlPhoneText(o.receiver?.phone || c.phone1)], ['عنوان التسليم', o.receiver?.address || custAddress(c)]],
     tech: [['درجة ملوحة المياه', c.salinity || '—'], ['درجة ملوحة التربة', c.soilSalinity || '—'], ['نوع الزراعة وحالتها', [crops, c.farmState].filter(Boolean).join(' - ') || '—'], ['المساحة', c.area ? `${c.area} ${t('فدان')}` : '—'], ['نوع الري', tv(c.irrigation) || '—']],
     notes: [o.notes, share].filter(Boolean).join(' · '),
   };
@@ -8653,12 +8811,12 @@ function salesLedger(c) {
     const items = o.items || [];
     const offTotal = items.reduce((s, it) => s + official(it), 0);
     items.forEach(it => add(o.date, `${deviceName(it.type, it.size)}${+it.qty > 1 ? ` × ${it.qty}` : ''} (${t('طلب')} ${o.no})`, Math.round(official(it) * rate(o)), 0, oi * 10));
-    const disc = Math.round((offTotal - o.total) * rate(o));
+    const disc = Math.round((offTotal - orderDevicesTotal(o)) * rate(o));
     if (disc > 0) add(o.date, `${t('خصم على الطلب')} ${o.no}`, -disc, 0, oi * 10 + 1);
     else if (disc < 0) add(o.date, `${t('فرق سعر على الطلب')} ${o.no}`, -disc, 0, oi * 10 + 1);
     // المرتجع: قيمة الأجهزة المرتجعة (بنفس نسبة سعر البيع) بتنزل من المديونية، والخصم على المرتجع بيفضل على العميل
     (o.returns || []).forEach(r => {
-      const val = r.items.reduce((s, x) => { const it = items.find(y => y.productId === x.productId && y.type === x.type && y.size === x.size) || x; const one = official({ ...it, qty: 1 }); return s + one * x.qty; }, 0) * (offTotal ? o.total / offTotal : 1);
+      const val = r.items.reduce((s, x) => { const it = items.find(y => y.productId === x.productId && y.type === x.type && y.size === x.size) || x; const one = official({ ...it, qty: 1 }); return s + one * x.qty; }, 0) * (offTotal ? orderDevicesTotal(o) / offTotal : 1);
       add(r.date, `${t('مرتجع')}: ${r.items.map(x => `${deviceName(x.type, x.size)}${x.qty > 1 ? ` × ${x.qty}` : ''}`).join(' + ')}${r.withDeduction ? ` (${t('بخصم')} ${money(r.deduction)})` : ''}`, -Math.round((val - (r.withDeduction ? +r.deduction || 0 : 0)) * rate(o)), 0, oi * 10 + 5);
     });
   });
@@ -9938,11 +10096,14 @@ function openOrderEdit(o, onDone) {
     body: `<div class="grid2"><div class="field"><label>${t('تاريخ الطلب')}</label><input class="inp" type="date" id="od" value="${o.date}"></div><div class="field"><label>${t('عن طريق الموزع')}</label><select class="inp" id="odist">${opts(DB.distributors.map(d => [d.id, d.name]), o.distributorId || '', t('بدون موزع'))}</select></div></div>
     ${items.map((it, i) => `<div class="grid3" style="grid-template-columns:minmax(0,3fr) minmax(0,1fr) minmax(0,1.3fr)"><div class="field"><label>${t('الجهاز')}</label><select class="inp" data-i="${i}" data-k="productId">${opts(DB.products.map(p => [p.id, `${tv(p.type)} - ${tv(p.size)}`]), it.productId, `${tv(it.type)} ${tv(it.size)}`)}</select></div><div class="field"><label>${t('الكمية')}</label><input class="inp" type="number" min="1" data-i="${i}" data-k="qty" value="${it.qty}"></div><div class="field"><label>${t('سعر الوحدة')}</label><input class="inp" type="number" min="0" data-i="${i}" data-k="price" value="${it.price}"></div></div>`).join('')}
     <div class="grid2"><div class="field"><label>${t('الخصم')}</label><div style="display:flex;gap:6px"><input class="inp" type="number" min="0" step="any" id="disc" value="${o.discount || 0}" style="flex:1;min-width:0"><select class="inp" id="dkind" style="width:auto" aria-label="${t('نوع الخصم')}"><option value="amt">${t('مبلغ')}</option><option value="pct">%</option></select></div></div>${isIntlOrder(o) ? '<div></div>' : `<div class="field"><label>${t('قيمة المقدم')}</label><input class="inp" type="number" min="0" id="dep" value="${o.deposit || 0}"></div>`}</div>
+    ${orderExtrasFields(o)}${deliveryFields(o)}
     ${o.installments.length ? `<h4>${t('جدول السداد')}</h4>${o.installments.map((x, i) => `<div class="grid2"><div class="field"><label>${t('الاستحقاق')}</label><input class="inp" type="date" value="${x.due}" disabled title="${t('يُعدَّل تاريخ الاستحقاق من «تعديل جدول الأقساط» أو «تأجيل القسط»، وتبقى التواريخ السابقة محفوظة')}"></div><div class="field"><label>${t('المبلغ')}</label><input class="inp" type="number" min="0" data-ins="${i}" data-k="amount" value="${x.amount}" ${x.paid ? 'disabled' : ''}></div></div>`).join('')}` : ''}${o.payType !== 'cash' ? `<div id="oeGu">${guaranteeField(o.guarantee)}</div>` : ''}`,
     footer: `<button class="btn primary" id="sv">${t('حفظ التعديلات')}</button>`,
   });
   const gb = $('#oeGu', m.el);
   if (gb) bindGuarantee(gb, gu);
+  bindOrderExtras(m.el, () => {});
+  bindDelivery(m.el);
   $('#sv', m.el).onclick = () => {
     const changes = [];
     const note = (field, from, to) => { if (String(from ?? '') !== String(to ?? '')) changes.push({ field, from: String(from ?? ''), to: String(to ?? '') }); };
@@ -9958,8 +10119,12 @@ function openOrderEdit(o, onDone) {
     if (guar?.error) { toast(guar.error, 'err'); return; }
     const gross = items.reduce((s, i) => s + i.qty * i.price, 0), dv = Math.max(0, +$('#disc', m.el).value || 0);
     const discount = Math.round($('#dkind', m.el).value === 'pct' ? gross * Math.min(100, dv) / 100 : Math.min(dv, gross));
-    const total = Math.max(0, gross - discount);
+    // الطلبية القديمة بلا طريقة تسليم تبقى كما هي ما لم يُختر «شحن»
+    const extras = readOrderExtras(m.el), dlv = readDelivery(m.el), delivery = !o.delivery && dlv.mode === 'supply' ? o.delivery : dlv;
+    const total = Math.max(0, gross - discount) + extrasSumOf(extras);
     note('التاريخ', o.date, $('#od', m.el).value);
+    note('المصاريف الإضافية', extrasText(o), extrasText({ extras }));
+    note('طريقة التسليم', deliveryText(o), deliveryText({ delivery }));
     note('الموزع', DB.distributors.find(d => d.id === o.distributorId)?.name || '', DB.distributors.find(d => d.id === $('#odist', m.el).value)?.name || '');
     note('الأجهزة', o.items.map(i => `${i.type} ${i.size} ×${i.qty} @${i.price}`).join(' + '), items.map(i => `${i.type} ${i.size} ×${i.qty} @${i.price}`).join(' + '));
     note('الإجمالي', o.total, total);
@@ -9971,7 +10136,7 @@ function openOrderEdit(o, onDone) {
       note(`قسط ${fmtDate(x.due)}`, x[el.dataset.k], v); x[el.dataset.k] = v;
     });
     if (guar) { note('ضمان التقسيط', guaranteeText(o.guarantee), guaranteeText(guar.value)); o.guarantee = guar.value; }
-    Object.assign(o, { date: $('#od', m.el).value || o.date, distributorId: $('#odist', m.el).value, items, discount, total, deposit: +($('#dep', m.el)?.value ?? o.deposit) || 0 });
+    Object.assign(o, { date: $('#od', m.el).value || o.date, distributorId: $('#odist', m.el).value, items, discount, total, extras, delivery, deposit: +($('#dep', m.el)?.value ?? o.deposit) || 0 });
     if (changes.length) {
       audit('update', 'order', o.id, 'تعديل الطلب {no}', { no: o.no }, changes);
       // تعديل الحسابات بيتسجل في سجل الطلبية بالقديم والجديد، وبيوصل عنه إشعار لرجل البيع والإدارة
@@ -10793,7 +10958,8 @@ function openChangePassword() {
 
 // ------- الأكواد -------
 function viewRegions(root) {
-  root.innerHTML = `<div class="page-head"><h1>${t('أكواد المناطق')}</h1><span class="spacer"></span>${canEditRegions() ? `<button class="btn" id="rgPins">📍 ${t('مواقع الأكواد على الخريطة')}</button><button class="btn primary" id="rgNew">+ ${t('كود جديد')}</button>` : ''}<div class="hint">${t('الأكواد الرئيسية: {a}، والمناطق الفرعية: {b}، والأرقام المجاورة هي عدد العملاء', { a: REGIONS.length, b: REGIONS.reduce((s, r) => s + r.items.length, 0) })}</div></div>
+  root.innerHTML = `<div class="page-head"><h1>${t('أكواد المناطق')}</h1><span class="spacer"></span>${canEditRegions() ? `<button class="btn primary" id="rgLink">＋ ${t('منطقة من لينك')}</button><button class="btn" id="rgAuto">📍 ${t('تحديد مواقع المناطق تلقائيًا')}</button><button class="btn" id="rgPins">📍 ${t('مواقع الأكواد الرئيسية')}</button><button class="btn" id="rgNew">+ ${t('كود رئيسي جديد')}</button>` : ''}<div class="hint">${t('الأكواد الرئيسية: {a}، والمناطق الفرعية: {b}، والأرقام المجاورة هي عدد العملاء', { a: REGIONS.length, b: REGIONS.reduce((s, r) => s + r.items.length, 0) })}</div></div>
+  <div id="rgMap">${regionMapHtml()}</div>
   <div class="filters"><input class="inp search" id="q" placeholder="${t('ابحث بالكود أو المحافظة أو المنطقة')}"><select class="inp" id="g" aria-label="${t('المحافظة')}">${govOptions('')}</select></div><div id="rl"></div>`;
   const counts = {};
   visibleCustomers().forEach(c => { if (c.govCode) counts[c.govCode] = (counts[c.govCode] || 0) + 1; if (c.subCode) counts[c.subCode] = (counts[c.subCode] || 0) + 1; });
@@ -10815,9 +10981,13 @@ function viewRegions(root) {
   $('#g', root).onchange = draw;
   const pins = $('#rgPins', root); if (pins) pins.onclick = () => openRegionPins(() => viewRegions(root));
   const nw = $('#rgNew', root); if (nw) nw.onclick = () => openRegionNew(null, () => viewRegions(root));
+  const lk = $('#rgLink', root); if (lk) lk.onclick = () => openSubFromLink(code => { viewRegions(root); setTimeout(() => $('#rgMap', root)?.__rmShow?.(code), 900); });
+  const au = $('#rgAuto', root); if (au) au.onclick = () => openAutoLocate(() => viewRegions(root));
   draw();
+  mountRegionMap($('#rgMap', root), () => draw());
 }
-const canEditRegions = () => isConfigAdmin() || can('settings.general');
+// إضافة المناطق وتحديد مواقعها: الإدارة ومن له التحكم في الإعدادات ومسؤول الفريق ومدير المبيعات
+const canEditRegions = () => isConfigAdmin() || can('settings.general') || isTeamLeader() || isSalesManager();
 const REGION_SRC = { google: ['محدد من خرائط جوجل', 'p-green'], farms: ['من مواقع مزارع العملاء', 'p-blue'], approx: ['موقع تقريبي', 'p-orange'], none: ['بلا موقع', 'p-gray'] };
 // مواقع الأكواد: يلصق المدير رابط خرائط جوجل (أو الإحداثيات) لكل كود، فتظهر فقاعة الكود ونقاط عملائه في مكانها الصحيح
 function openRegionPins(done) {
@@ -10865,7 +11035,7 @@ function openRegionNew(code, done) {
     if (!q) { $('#rnMsg', m.el).textContent = `✗ ${t('تعذرت قراءة الموقع. استخدم الرابط الكامل من خرائط جوجل أو الإحداثيات')}`; return; }
     const item = { code: c, gov, main, subs: $('#rnSubs', m.el).value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 200), lat: +q.lat.toFixed(5), lng: +q.lng.toFixed(5) };
     DB.settings.customRegions = [...(DB.settings.customRegions || []).filter(r => r.code !== c), item];
-    applyCustomRegions(DB.settings.customRegions);
+    applyCustomRegions(DB.settings.customRegions, DB.settings?.customSubs || []);
     audit('settings', 'settings', null, cur ? 'تعديل كود منطقة مخصص: {c}' : 'إضافة كود منطقة مخصص: {c}', { c });
     m.close(); toast(t('حُفظ الكود {c}', { c }), 'ok'); done?.();
   };
@@ -10873,7 +11043,7 @@ function openRegionNew(code, done) {
   if (del) del.onclick = () => {
     if (DB.customers.some(x => x.govCode === cur.code)) { toast(t('لا يمكن حذف كود عليه عملاء. انقل عملاءه أولًا'), 'err'); return; }
     DB.settings.customRegions = (DB.settings.customRegions || []).filter(r => r.code !== cur.code);
-    applyCustomRegions(DB.settings.customRegions);
+    applyCustomRegions(DB.settings.customRegions, DB.settings?.customSubs || []);
     audit('settings', 'settings', null, 'حذف كود منطقة مخصص: {c}', { c: cur.code });
     m.close(); done?.();
   };
@@ -13567,6 +13737,260 @@ async function mountCustomerMap(box, custs) {
   setTimeout(() => map.invalidateSize(), 250);
 }
 
+// ------- خريطة أكواد المناطق: المناطق الرئيسية والفرعية بأكوادها، وعند الضغط على كود يظهر عملاؤه ومبيعاته ومهامه التسويقية -------
+// العملاء حسب ما يُسمح لكل شخص برؤيته: رجل البيع عملاؤه، والإدارة ومسؤول الفريق يختارون الكل أو شخصًا محددًا
+const subPins = () => DB.settings?.subPins || {};
+const customSubs = () => DB.settings?.customSubs || [];
+const subPoint = code => { const x = customSubs().find(s => s.code === code) || subPins()[code]; return x?.lat ? [x.lat, x.lng] : null; };
+const subRegionOf = code => REGIONS.find(r => r.items.some(i => i.code === code));
+const subItemOf = code => subRegionOf(code)?.items.find(i => i.code === code);
+const codePoint = code => regionByCode(code) ? regionPoint(code) : subPoint(code) || regionPoint(subRegionOf(code)?.code);
+const codeTitle = code => { const r = regionByCode(code); if (r) return `${govLabel(r.gov)}${r.main !== 'المناطق الرئيسية' ? ` · ${r.main}` : ''}`; const it = subItemOf(code), pr = subRegionOf(code); return it ? `${it.name} · ${govLabel(pr.gov)}` : code; };
+const rmState = { who: '' };
+const rmPickers = () => isAdmin() || isTeamLeader() || isSalesManager() || can('customers.view_all');
+const rmCusts = () => {
+  const all = visibleCustomers().filter(c => c.market === 'egypt'), w = rmState.who;
+  if (!w) return all;
+  const id = w === 'me' ? ME.id : w;
+  return all.filter(c => c.ownerId === id || sharedWith(c, id));
+};
+function codeStats(code, cs) {
+  const main = !!regionByCode(code), list = cs.filter(c => main ? c.govCode === code : c.subCode === code), ids = new Set(list.map(c => c.id));
+  const ords = visibleOrders().filter(o => ids.has(o.customerId) && countsAsSale(o));
+  const buyers = [...new Set(ords.map(o => o.customerId))].map(custById).filter(Boolean);
+  const effs = (typeof efforts === 'function' ? efforts() : []).filter(e => effortVisible(e) && e.status !== 'cancelled' && (main ? e.govCode === code : e.subCode === code));
+  return { list, buyers, value: ords.reduce((s, o) => s + orderValue(o), 0), orders: ords.length, effs };
+}
+const regionMapHtml = () => `<div class="card"><div class="row-card" style="align-items:flex-start;flex-wrap:wrap"><div class="grow"><h3 style="margin:0">🗺 ${t('خريطة المناطق والأكواد')}</h3><div class="sub">${t('اضغط على أي كود على الخريطة أو في القائمة لعرض عملائه ومبيعاته والمهام التسويقية فيه')}</div></div>
+  ${rmPickers() ? `<select class="inp" id="rmWho" style="width:auto" aria-label="${t('عملاء من')}"><option value="">${t('كل العملاء المتاحين لك')}</option><option value="me" ${rmState.who === 'me' ? 'selected' : ''}>${t('عملائي')}</option>${sellers().filter(u => u.id !== ME.id).map(u => `<option value="${u.id}" ${rmState.who === u.id ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select>` : ''}</div>
+  <div class="cmap"><div class="cmap-map" id="rmap"><div class="empty">${t('جارٍ تحميل الخريطة...')}</div></div><aside class="cmap-panel" id="rpanel"></aside></div></div>`;
+async function mountRegionMap(box, onChanged) {
+  if (!box) return;
+  const mapEl = $('#rmap', box), panel = $('#rpanel', box);
+  regionAuto = null;
+  let L;
+  try { L = await loadLeaflet(); } catch { mapEl.innerHTML = `<div class="empty">${t('تعذر تحميل الخريطة. تأكد من الاتصال بالإنترنت ثم أعد فتح الصفحة')}</div>`; return; }
+  if (!document.body.contains(mapEl)) return;
+  mapEl.innerHTML = '';
+  const map = L.map(mapEl, { scrollWheelZoom: false }).setView([28.3, 30.8], 6);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(map);
+  const mainLayer = L.layerGroup().addTo(map), subLayer = L.layerGroup(), custLayer = L.layerGroup().addTo(map);
+  let custs = rmCusts(), cur = '';
+  const editOk = canEditRegions();
+  const draw = () => {
+    custs = rmCusts();
+    mainLayer.clearLayers(); subLayer.clearLayers();
+    REGIONS.forEach(r => {
+      const p = regionPoint(r.code);
+      const n = custs.filter(c => c.govCode === r.code).length;
+      if (p) L.marker(p, { icon: L.divIcon({ className: 'rmap-main', html: `<span><b>${r.code}</b>${n ? `<i>${n}</i>` : ''}</span>`, iconSize: null }), title: codeTitle(r.code), zIndexOffset: n ? 600 : 300 }).addTo(mainLayer).on('click', () => showCode(r.code));
+      r.items.forEach(it => {
+        const sp = subPoint(it.code);
+        if (!sp) return;
+        const k = custs.filter(c => c.subCode === it.code).length;
+        L.marker(sp, { icon: L.divIcon({ className: `rmap-sub${k ? ' has' : ''}`, html: `<span>${esc(it.code)} ${esc(it.name)}${k ? ` <i>${k}</i>` : ''}</span>`, iconSize: null }), title: it.name }).addTo(subLayer).on('click', () => showCode(it.code));
+      });
+    });
+    toggleSub();
+  };
+  const toggleSub = () => { if (map.getZoom() >= 9) subLayer.addTo(map); else map.removeLayer(subLayer); };
+  map.on('zoomend', toggleSub);
+  const showAll = () => {
+    cur = ''; custLayer.clearLayers();
+    const rows = REGIONS.map(r => [r, custs.filter(c => c.govCode === r.code).length]).sort((a, b) => b[1] - a[1] || a[0].code.localeCompare(b[0].code, 'en', { numeric: true }));
+    panel.innerHTML = `<div class="cp-head"><b>${t('المناطق الرئيسية')}</b> <span class="muted">(${custs.length} ${t('عميل')})</span></div>
+      <input class="inp sm" id="rmQ" placeholder="${t('ابحث بالكود أو اسم المنطقة')}" style="margin-bottom:6px">
+      <div class="cp-list" id="rmL">${rows.map(([r, n]) => `<button type="button" class="cp-item" data-code="${r.code}" data-s="${esc(`${r.code} ${r.gov} ${r.main} ${r.items.map(i => i.name).join(' ')}`)}"><span class="code-tag">${r.code}</span> <b>${esc(codeTitle(r.code))}</b>${n ? `<span class="cp-dots">${n}</span>` : ''}</button>`).join('')}</div>`;
+    $('#rmQ', panel).oninput = e => { const q = e.target.value.trim(); $$('[data-code]', panel).forEach(b => { b.hidden = q && !b.dataset.s.includes(q) && !b.dataset.code.toLowerCase().includes(q.toLowerCase()); }); };
+    $$('[data-code]', panel).forEach(b => b.onclick = () => showCode(b.dataset.code));
+  };
+  const listBtn = (cs, title) => cs.length ? ` <button type="button" class="link-num" data-dd="${esc(title)}">${cs.length}</button>` : ' 0';
+  const showCode = code => {
+    cur = code;
+    const main = !!regionByCode(code), r = main ? regionByCode(code) : subRegionOf(code), p = codePoint(code);
+    if (!r) return;
+    const s = codeStats(code, custs);
+    if (p) map.setView(p, main ? 10 : 13);
+    custLayer.clearLayers();
+    s.list.forEach(c => { const fp = custFarmPoint(c); if (fp) L.circleMarker([fp.lat, fp.lng], { radius: 7, color: '#fff', weight: 2, fillColor: '#1075a3', fillOpacity: .9 }).bindTooltip(c.name).addTo(custLayer).on('click', () => showCust(c.id)); });
+    const subs = main ? r.items.map(i => [i, custs.filter(c => c.subCode === i.code).length]) : [];
+    const exactSub = !main && subPoint(code);
+    panel.innerHTML = `<div class="cp-head"><button type="button" class="btn sm" id="rmBack">→ ${t(main ? 'كل المناطق' : 'المنطقة الرئيسية')}</button></div>
+      <div class="cp-title"><span class="code-tag">${esc(code)}</span> <b>${esc(codeTitle(code))}</b></div>
+      ${!main && !exactSub ? `<div class="muted" style="font-size:12px">${t('لم يُحدَّد موقع هذه المنطقة بعد، ويظهر مكان منطقتها الرئيسية')}</div>` : ''}
+      <div class="rm-kpis"><div><span>${t('العملاء')}</span><b>${s.list.length}</b></div><div><span>${t('اشتروا')}</span><b>${listBtn(s.buyers, 'buyers')}</b></div><div><span>${t('المبيعات')}</span><b>${money(s.value)}</b><small>${t('{n} طلبية', { n: s.orders })}</small></div><div><span>${t('المهام التسويقية')}</span><b>${s.effs.length}</b></div></div>
+      ${editOk && !main ? `<div class="chips mt"><button type="button" class="btn sm" id="rmLoc">📍 ${t(exactSub ? 'تعديل موقع المنطقة' : 'تحديد موقع المنطقة')}</button>${subItemOf(code)?.added && !DB.customers.some(c => c.subCode === code) ? `<button type="button" class="btn sm danger" id="rmDelSub">${t('حذف المنطقة')}</button>` : ''}</div>` : ''}
+      ${s.effs.length ? `<div class="section-bar">${t('المهام التسويقية')}</div><div class="cp-list">${s.effs.map(e => `<button type="button" class="cp-item" data-eff="${e.id}"><b>${esc(e.title)}</b><span class="muted">${esc(effortWhen(e))}</span>${effortStatusPill(e)}</button>`).join('')}</div>` : ''}
+      ${subs.length ? `<div class="section-bar">${t('المناطق الفرعية ({n})', { n: subs.length })}</div><div class="chips">${subs.map(([i, n]) => `<button type="button" class="pill ${n ? 'p-blue' : 'p-gray'}" data-code="${esc(i.code)}"><span class="code-tag">${esc(i.code)}</span> ${esc(i.name)}${n ? ` <b>(${n})</b>` : ''}${subPoint(i.code) ? ' 📍' : ''}</button>`).join('')}</div>` : ''}
+      <div class="section-bar">${t('العملاء ({n})', { n: s.list.length })}</div>
+      ${s.list.length ? `<div class="cp-list">${s.list.sort((a, b) => a.name.localeCompare(b.name, 'ar')).map(c => `<button type="button" class="cp-item" data-cust="${c.id}"><b>${esc(c.name)}</b><span class="muted">${esc(custSubName(c) || '')}${custFarmPoint(c) ? ' 📍' : ''}</span></button>`).join('')}</div>` : `<div class="empty">${t('لا يوجد عملاء في هذا النطاق')}</div>`}`;
+    $('#rmBack', panel).onclick = () => main ? (map.setView([28.3, 30.8], 6), showAll()) : showCode(r.code);
+    $$('[data-code]', panel).forEach(b => b.onclick = () => showCode(b.dataset.code));
+    $$('[data-cust]', panel).forEach(b => b.onclick = () => showCust(b.dataset.cust));
+    $$('[data-eff]', panel).forEach(b => b.onclick = () => openEffort(b.dataset.eff, () => {}));
+    $$('[data-dd]', panel).forEach(b => b.onclick = () => custDrill(`${codeTitle(code)}: ${t('اشتروا')}`, s.buyers));
+    const loc = $('#rmLoc', panel); if (loc) loc.onclick = () => openSubLocation(code, () => { draw(); showCode(code); onChanged?.(); });
+    const ds = $('#rmDelSub', panel); if (ds) ds.onclick = () => confirmBox(t('حذف المنطقة'), t('ستُحذف المنطقة {c} من الأكواد.', { c: esc(code) }), () => {
+      DB.settings.customSubs = customSubs().filter(x => x.code !== code);
+      applyCustomRegions(DB.settings.customRegions || [], DB.settings.customSubs);
+      audit('settings', 'settings', null, 'حذف منطقة فرعية: {c}', { c: code });
+      saveDB(); draw(); showCode(r.code); onChanged?.();
+    }, t('حذف'));
+  };
+  const showCust = id => {
+    const c = custById(id);
+    if (!c) return;
+    const fp = custFarmPoint(c), open = customerVisible(c);
+    if (fp) { map.setView([fp.lat, fp.lng], 15); L.popup().setLatLng([fp.lat, fp.lng]).setContent(esc(c.name)).openOn(map); }
+    const gm = mapUrl(c.mapLink) || (fp ? `https://www.google.com/maps/search/?api=1&query=${fp.lat},${fp.lng}` : '');
+    const kv = (k, v) => v ? `<div class="cp-kv"><span class="muted">${k}</span><span>${v}</span></div>` : '';
+    panel.innerHTML = `<div class="cp-head"><button type="button" class="btn sm" id="rmBack">→ ${t('رجوع إلى المنطقة')}</button></div>
+      <div class="cp-card"><h3 style="margin:0 0 4px">${esc(c.name)}</h3><div class="muted">${esc(c.code || '')}</div>
+      ${kv(t('المكان'), esc(custAddress(c)))}${kv(t('رجل البيع'), esc(userName(c.ownerId)))}${kv(t('المرحلة'), esc(label(stageById(c.stageId)) || ''))}${kv(t('المتابعة'), c.followupDate ? followPill(c.followupDate) : '')}
+      ${fp ? '' : `<div class="muted" style="font-size:12px">${t('لم يُسجَّل موقع المزرعة بالضبط')}</div>`}
+      <div class="chips mt">${open ? `<button class="btn sm primary" id="rmOpen">${t('فتح الملف')}</button>` : ''}${gm ? `<a class="btn sm" href="${esc(gm)}" target="_blank" rel="noopener noreferrer">📍 ${t('خرائط جوجل')}</a>` : ''}</div></div>`;
+    $('#rmBack', panel).onclick = () => cur ? showCode(cur) : showAll();
+    const op = $('#rmOpen', panel); if (op) op.onclick = () => openCustomer(c.id);
+  };
+  const who = $('#rmWho', box);
+  if (who) who.onchange = () => { rmState.who = who.value; draw(); cur ? showCode(cur) : showAll(); };
+  draw();
+  showAll();
+  setTimeout(() => map.invalidateSize(), 250);
+  box.__rmShow = showCode;
+}
+
+// ------- قراءة المكان من OpenStreetMap (مجانًا): اسم القرية أو المنطقة والمحافظة بالعربية -------
+const normPlace = s => normAr(s).replace(/^محافظه\s+/, '').replace(/\s+/g, ' ');
+async function osmReverse(lat, lng) {
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=16&addressdetails=1&accept-language=ar`);
+    return r.ok ? (await r.json()).address || null : null;
+  } catch { return null; }
+}
+async function osmSearch(q, near) {
+  const box = near ? `&viewbox=${near[1] - 0.45},${near[0] + 0.45},${near[1] + 0.45},${near[0] - 0.45}&bounded=1` : '';
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=eg&accept-language=ar&q=${encodeURIComponent(q)}${box}`);
+    const j = r.ok ? await r.json() : [];
+    return j[0] ? { lat: +(+j[0].lat).toFixed(5), lng: +(+j[0].lon).toFixed(5) } : null;
+  } catch { return null; }
+}
+const govFromOsm = a => { const st = normPlace(a?.state || a?.province || ''); return st ? GOVS.find(g => { const n = normPlace(g); return n === st || n.includes(st) || st.includes(n); }) || '' : ''; };
+const placeFromOsm = a => a ? a.village || a.hamlet || a.isolated_dwelling || a.suburb || a.neighbourhood || a.quarter || a.town || a.city_district || a.municipality || a.city || a.county || '' : '';
+const placeFromLink = url => { const m = String(url || '').match(/\/place\/([^/@?]+)/); if (!m) return ''; try { return decodeURIComponent(m[1].replace(/\+/g, ' ')).trim(); } catch { return ''; } };
+// اللينك المختصر يُفتح عن طريق خدمة Cloudflare لمعرفة الإحداثيات واسم المكان
+async function resolveMapLinkFull(link) {
+  const s = String(link || '').trim(), direct = mapCoords(s);
+  if (direct) return { ...direct, url: s };
+  if (!/^https:\/\/(maps\.app\.goo\.gl|goo\.gl|g\.co)\//i.test(s) || typeof socialApi !== 'function' || !socialCfg().url) return null;
+  try { const out = await socialApi(`maplink?u=${encodeURIComponent(s)}`); const p = mapCoords(out.url) || mapCoords(decodeURIComponent(out.url || '')); return p ? { ...p, url: out.url } : null; } catch { return null; }
+}
+const distKm = (a, b) => { const k = Math.PI / 180, x = (b[1] - a[1]) * k * Math.cos((a[0] + b[0]) / 2 * k), y = (b[0] - a[0]) * k; return Math.sqrt(x * x + y * y) * 6371; };
+const nearestMain = (gov, p) => REGIONS.filter(r => !gov || r.gov === gov).map(r => [r, regionPoint(r.code)]).filter(x => x[1]).sort((x, y) => distKm(x[1], p) - distKm(y[1], p))[0]?.[0] || null;
+const nextSubCode = r => `${Math.max(0, ...r.items.map(i => +String(i.code).split('/')[0] || 0)) + 1}/${r.code}`;
+
+// منطقة جديدة من لينك: يقرأ السيستم مكانها واسمها ومحافظتها، وينسبها لأقرب منطقة رئيسية ويعطيها كودًا تلقائيًا
+function openSubFromLink(done) {
+  let pt = null;
+  const m = openModal({
+    title: t('إضافة منطقة من لينك خرائط جوجل'), wide: true,
+    body: `<div class="field"><label>${t('لينك الموقع')} <span class="req">*</span></label><div class="row-card" style="gap:6px"><input class="inp grow" dir="ltr" id="slL" placeholder="${t('الصق لينك خرائط جوجل أو الإحداثيات')}"><button type="button" class="btn" id="slRead">${t('قراءة الموقع')}</button></div><small class="muted">${t('مثل لينك لوكيشن أرسله أحد في المنطقة أو لينك مزرعة عميل')}</small></div>
+      <div id="slOut"></div>`,
+    footer: `<button class="btn primary" id="slSave" disabled>${t('حفظ المنطقة')}</button>`,
+  });
+  const out = $('#slOut', m.el);
+  const govSel = sel => `<select class="inp" id="slGov">${opts(GOVS.map(g => [g, govLabel(g)]), sel, t('اختر المحافظة'))}</select>`;
+  const mainSel = (gov, sel) => `<select class="inp" id="slMain">${opts(REGIONS.filter(r => !gov || r.gov === gov).map(r => [r.code, `${r.code} · ${r.main === 'المناطق الرئيسية' ? govLabel(r.gov) : r.main}`]), sel, t('اختر المنطقة الرئيسية'))}</select>`;
+  const drawCode = () => { const r = regionByCode($('#slMain', m.el)?.value); $('#slCode', m.el).textContent = r ? nextSubCode(r) : '—'; };
+  $('#slRead', m.el).onclick = async () => {
+    const btn = $('#slRead', m.el);
+    btn.disabled = true; out.innerHTML = `<div class="muted">${t('جارٍ قراءة الموقع...')}</div>`;
+    const q = await resolveMapLinkFull($('#slL', m.el).value);
+    if (!q) { btn.disabled = false; out.innerHTML = `<div class="err-msg">✗ ${t('تعذرت قراءة الموقع. استخدم الرابط الكامل من خرائط جوجل أو الإحداثيات')}</div>`; return; }
+    pt = [+q.lat.toFixed(5), +q.lng.toFixed(5)];
+    const a = await osmReverse(pt[0], pt[1]);
+    btn.disabled = false;
+    let gov = govFromOsm(a);
+    const near = nearestMain(gov, pt);
+    if (!gov && near) gov = near.gov;
+    const name = placeFromLink(q.url) || placeFromOsm(a);
+    out.innerHTML = `<div class="card soft"><div class="muted">${t('الموقع')}: <span dir="ltr">${pt[0]}, ${pt[1]}</span> · <a href="https://www.google.com/maps/search/?api=1&query=${pt[0]},${pt[1]}" target="_blank" rel="noopener noreferrer">${t('عرض على خرائط جوجل')} ↗</a>${a ? ` · ${t('حسب OpenStreetMap')}: ${esc([placeFromOsm(a), a.county || a.city || '', a.state || ''].filter(Boolean).join('، '))}` : ''}</div></div>
+      <div class="grid2 mt"><div class="field"><label>${t('اسم المنطقة')} <span class="req">*</span></label><input class="inp" id="slName" value="${esc(name)}" placeholder="${t('اكتب اسم المنطقة إن لم يظهر')}"></div>
+      <div class="field"><label>${t('المحافظة')}</label>${govSel(gov)}</div>
+      <div class="field"><label>${t('المنطقة الرئيسية')} <small class="muted">(${t('اختيرت الأقرب تلقائيًا ويمكن تغييرها')})</small></label><div id="slMainBox">${mainSel(gov, near?.gov === gov ? near.code : '')}</div></div>
+      <div class="field"><label>${t('الكود التلقائي')}</label><div class="kpi" style="padding:6px 10px"><b id="slCode" dir="ltr">—</b></div></div></div><div id="slDup"></div>`;
+    $('#slGov', m.el).onchange = e => { const nm = nearestMain(e.target.value, pt); $('#slMainBox', m.el).innerHTML = mainSel(e.target.value, nm?.code || ''); $('#slMain', m.el).onchange = drawCode; drawCode(); };
+    $('#slMain', m.el).onchange = drawCode;
+    drawCode();
+    $('#slSave', m.el).disabled = false;
+  };
+  $('#slSave', m.el).onclick = () => {
+    const name = $('#slName', m.el)?.value.trim(), r = regionByCode($('#slMain', m.el)?.value);
+    if (!pt || !name || !r) { toast(t('اكتب اسم المنطقة واختر المنطقة الرئيسية'), 'err'); return; }
+    // منطقة بالاسم نفسه موجودة: يُحفظ موقعها فقط بدل تكرارها
+    const same = r.items.find(i => normPlace(i.name) === normPlace(name));
+    if (same) {
+      DB.settings.subPins = { ...subPins(), [same.code]: { lat: pt[0], lng: pt[1], src: 'link' } };
+      const cs = customSubs().find(x => x.code === same.code); if (cs) Object.assign(cs, { lat: pt[0], lng: pt[1] });
+      audit('settings', 'settings', null, 'تحديد موقع منطقة فرعية: {c}', { c: same.code });
+      saveDB(); m.close(); toast(t('المنطقة {n} موجودة بالكود {c}، وحُفظ موقعها', { n: name, c: same.code }), 'ok'); done?.(same.code); return;
+    }
+    const code = nextSubCode(r);
+    DB.settings.customSubs = [...customSubs(), { code, main: r.code, name, lat: pt[0], lng: pt[1], by: ME.id, at: nowStamp() }];
+    applyCustomRegions(DB.settings.customRegions || [], DB.settings.customSubs);
+    audit('settings', 'settings', null, 'إضافة منطقة فرعية {n} بالكود {c}', { n: name, c: code });
+    saveDB(); m.close(); toast(t('أُضيفت المنطقة {n} بالكود {c}', { n: name, c: code }), 'ok'); done?.(code);
+  };
+}
+// تحديد موقع منطقة فرعية أو تصحيحه بلينك
+function openSubLocation(code, done) {
+  const cur = subPoint(code);
+  const m = openModal({ title: t('موقع المنطقة {c}', { c: esc(code) }),
+    body: `<div class="field"><label>${esc(subItemOf(code)?.name || code)}</label><input class="inp" dir="ltr" id="sbL" value="${cur ? `${cur[0]}, ${cur[1]}` : ''}" placeholder="${t('الصق لينك خرائط جوجل أو الإحداثيات')}"></div><span class="muted" id="sbM"></span>`,
+    footer: `<button class="btn primary" id="sbOk">${t('حفظ')}</button>` });
+  $('#sbOk', m.el).onclick = async () => {
+    $('#sbM', m.el).textContent = t('جارٍ قراءة الموقع...');
+    const q = await resolveMapLinkFull($('#sbL', m.el).value);
+    if (!q) { $('#sbM', m.el).textContent = `✗ ${t('تعذرت قراءة الموقع. استخدم الرابط الكامل من خرائط جوجل أو الإحداثيات')}`; return; }
+    const p = { lat: +q.lat.toFixed(5), lng: +q.lng.toFixed(5) };
+    const cs = customSubs().find(x => x.code === code);
+    if (cs) Object.assign(cs, p); else DB.settings.subPins = { ...subPins(), [code]: { ...p, src: 'link' } };
+    audit('settings', 'settings', null, 'تحديد موقع منطقة فرعية: {c}', { c: code });
+    saveDB(); m.close(); toast(t('حُفظ موقع المنطقة'), 'ok'); done?.();
+  };
+}
+// تحديد مواقع المناطق الفرعية تلقائيًا بالبحث عن اسمها في OpenStreetMap قرب منطقتها الرئيسية (طلب كل ثانية، ويمكن الإيقاف والاستكمال)
+function openAutoLocate(done) {
+  const todo = () => REGIONS.flatMap(r => r.items.filter(i => !subPoint(i.code) && !subPins()[i.code]?.miss).map(i => [r, i]));
+  let stop = false, running = false;
+  const m = openModal({ title: t('تحديد مواقع المناطق الفرعية تلقائيًا'),
+    body: `<p class="muted" style="margin-top:0">${t('يبحث السيستم عن اسم كل منطقة فرعية على OpenStreetMap قرب منطقتها الرئيسية، ويحفظ موقعها. المنطقة التي لا يجدها تبقى بلا موقع ويمكن تحديدها بلينك. الموقع الذي يجده تقريبي، ويمكن تصحيح أي منطقة من الخريطة.')}</p>
+      <div class="kpi"><div class="l">${t('مناطق بلا موقع')}</div><div class="v" id="alN">${todo().length}</div></div><div class="muted mt" id="alS"></div>`,
+    footer: `<button class="btn primary" id="alGo">${t('ابدأ')}</button>`,
+    onClose: () => { stop = true; done?.(); } });
+  $('#alGo', m.el).onclick = async () => {
+    if (running) { stop = true; return; }
+    running = true; stop = false;
+    const btn = $('#alGo', m.el); btn.textContent = t('إيقاف');
+    let found = 0, miss = 0;
+    const list = todo();
+    for (let k = 0; k < list.length && !stop; k++) {
+      const [r, i] = list[k], near = regionPoint(r.code);
+      const p = await osmSearch(`${i.name}، ${govShort(r.gov)}`, near) || await osmSearch(i.name, near);
+      DB.settings.subPins = { ...subPins(), [i.code]: p ? { ...p, src: 'osm' } : { miss: true } };
+      p ? found++ : miss++;
+      $('#alS', m.el).textContent = t('{a} من {b} · وُجد {f} · لم يوجد {x}', { a: k + 1, b: list.length, f: found, x: miss });
+      $('#alN', m.el).textContent = todo().length;
+      if ((k + 1) % 10 === 0) saveDB();
+      await new Promise(res => setTimeout(res, 1100));
+    }
+    saveDB();
+    audit('settings', 'settings', null, 'تحديد مواقع المناطق الفرعية تلقائيًا: {n}', { n: found });
+    running = false; btn.textContent = t('ابدأ');
+    toast(t('حُدِّدت مواقع {n} منطقة', { n: found }), 'ok');
+  };
+}
 </script>
 <script>
 // ------- تقارير بتصميم دلتا ووتر: PDF (من نافذة الطباعة) أو صورة أو رسالة واتساب -------
@@ -13711,6 +14135,8 @@ function bindReportButtons(root, p, get) {
 const EFFORT_STATUS = { planned: 'مخططة', done: 'تمت', cancelled: 'أُلغيت' };
 const efforts = () => (DB.efforts = DB.efforts || []);
 const canPlanEfforts = () => !!ME && (isAdmin() || can('customers.assign') || isTeamLeader());
+// إلغاء المهمة كلها أو حذفها نهائيًا: الإدارة ومسؤول الفريق (ومدير المبيعات). والتأجيل لأي مسؤول عن تنفيذها دون الرجوع للإدارة
+const canManageEffort = () => !!ME && (isAdmin() || isTeamLeader() || isSalesManager());
 const canSeeEfforts = () => !!ME && (canPlanEfforts() || efforts().some(e => (e.assignees || []).includes(ME.id)));
 const effortVisible = e => e.createdBy === ME.id || (e.assignees || []).includes(ME.id) || (canPlanEfforts() && (e.assignees || []).every(id => inMyScope(id)));
 const effortWorker = e => (e.assignees || []).includes(ME.id) || canPlanEfforts();
@@ -13942,7 +14368,7 @@ function openEffort(id, onDone) {
       <div><div class="k">${t('المنطقة')}</div><div class="val">${esc(effortPlace(e) || '—')}${e.subCode || e.govCode ? ` <span class="code-tag">${esc(e.subCode || e.govCode)}</span>` : ''}${gm ? `<br><a href="${esc(gm)}" target="_blank" rel="noopener noreferrer">📍 ${t('موقع المنطقة على خرائط جوجل')}</a>` : ''}</div></div>
       <div><div class="k">${t('المسؤولون')}</div><div class="val">${esc((e.assignees || []).map(userName).join('، '))}</div></div><div><div class="k">${t('الهدف')}</div><div class="val">${e.goal ? t('{a} من {b} عميل', { a: leads.length + visited.length, b: e.goal }) : leads.length + visited.length}</div></div><div><div class="k">${t('أعدها')}</div><div class="val">${esc(userName(e.createdBy))}</div></div></div>
       ${e.notes ? `<p class="muted">${esc(e.notes)}</p>` : ''}
-      <h4 class="mt">${t('أيام النزول ({n})', { n: effortVisits(e).length })}</h4><div class="chips">${effortVisits(e).map(v => `<span class="pill ${v.date === today() ? 'p-orange' : v.date < today() ? 'p-gray' : 'p-blue'}">${fmtDate(v.date)}${v.from ? ` · ${esc(v.from)}` : ''}</span>`).join('')}</div>
+      <h4 class="mt">${t('أيام النزول ({n})', { n: effortVisits(e).length })}</h4><div class="chips">${effortVisits(e).map(v => `<span class="pill ${v.date === today() ? 'p-orange' : v.date < today() ? 'p-gray' : 'p-blue'}">${fmtDate(v.date)}${v.from ? ` · ${esc(v.from)}` : ''}${v.origDate && v.origDate !== v.date ? ` <small>(${t('مؤجل من {d}', { d: fmtDate(v.origDate) })})</small>` : ''}</span>`).join('')}</div>
       ${targets.length ? `<h4 class="mt">🎯 ${t('العملاء المستهدف زيارتهم ({n})', { n: targets.length })}</h4><div class="tbl-wrap"><table class="tbl">${tHead}<tbody>${targets.map(c => custRow(c, visitedSet.has(c.id) ? `<span class="pill p-green">✓ ${t('تمت الزيارة')}</span>` : work && e.status === 'planned' ? `<button type="button" class="btn sm" data-visit="${c.id}">✓ ${t('تمت الزيارة')}</button>` : `<span class="muted">${t('لم تتم')}</span>`)).join('')}</tbody></table></div>` : ''}
       <h4 class="mt">${t('الحضور في الموقع')}</h4>${(e.checkins || []).length ? `<ul class="timeline">${e.checkins.map(x => `<li><div class="when">${fmtDT(x.at)}</div><b>${esc(userName(x.userId))}</b> ${t('وصل للموقع')}${x.lat ? ` · <a href="https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lng}" target="_blank" rel="noopener noreferrer">📍 ${t('مكان التسجيل')}</a>` : ''}</li>`).join('')}</ul>` : `<div class="muted">${t('لم يسجل أحد وصوله بعد')}</div>`}
       <h4 class="mt">${t('عملاء جدد من المهمة ({n})', { n: leads.length })}</h4>${leads.length ? `<div class="tbl-wrap"><table class="tbl">${tHead}<tbody>${leads.map(c => custRow(c, svOf(c) ? `<span class="pill p-blue">📋 ${svOf(c)}</span>` : '')).join('')}</tbody></table></div>` : `<div class="muted">${t('لم يُسجَّل عملاء جدد بعد')}</div>`}
@@ -13950,7 +14376,7 @@ function openEffort(id, onDone) {
       ${e.result ? `<h4 class="mt">${t('النتيجة')}</h4><p>${esc(e.result)}</p>` : ''}
       ${(e.history || []).length ? `<details class="mt"><summary><b>${t('سجل تعديلات المهمة ({n})', { n: e.history.length })}</b></summary>${e.history.slice().reverse().map(h => `<div class="card soft mt"><div class="muted">${fmtDT(h.at)} · ${esc(userName(h.by))}</div>${h.changes.map(c => `<div>• <b>${esc(t(c.field))}</b>: <s class="muted">${esc(c.from || '—')}</s> ← ${esc(c.to || '—')}</div>`).join('')}</div>`).join('')}</details>` : ''}
       <div class="chips mt">${reportButtons('efr')}</div>`,
-    footer: `${work && e.status === 'planned' ? `<button class="btn" id="efIn">📍 ${t('وصلت للموقع')}</button><button class="btn primary" id="efLead">＋ ${t('تسجيل عميل')}</button><button class="btn" id="efSv">📋 ${t('استمارة معاينة')}</button>` : ''}${plan && e.status === 'planned' ? `<button class="btn" id="efDone">✓ ${t('إنهاء المهمة')}</button><button class="btn" id="efEd">${t('تعديل')}</button><button class="btn danger" id="efCancel">${t('إلغاء')}</button>` : ''}`,
+    footer: `${work && e.status === 'planned' ? `<button class="btn" id="efIn">📍 ${t('وصلت للموقع')}</button><button class="btn primary" id="efLead">＋ ${t('تسجيل عميل')}</button><button class="btn" id="efSv">📋 ${t('استمارة معاينة')}</button>` : ''}${work && e.status === 'planned' ? `<button class="btn" id="efPost">⏭ ${t('تأجيل')}</button>` : ''}${plan && e.status === 'planned' ? `<button class="btn" id="efDone">✓ ${t('إنهاء المهمة')}</button><button class="btn" id="efEd">${t('تعديل')}</button>` : ''}${canManageEffort() && e.status === 'planned' ? `<button class="btn danger" id="efCancel">${t('إلغاء المهمة')}</button>` : ''}${canManageEffort() ? `<button class="btn danger" id="efDel">🗑 ${t('حذف نهائي')}</button>` : ''}`,
     onClose: onDone,
   });
   rememberPlace('eff:' + e.id, () => openEffort(e.id, onDone), m.el);
@@ -13991,7 +14417,55 @@ function openEffort(id, onDone) {
     const md = openModal({ title: t('إنهاء المهمة التسويقية'), body: `<div class="field"><label>${t('النتيجة والملاحظات')}</label><textarea class="inp" id="efR" rows="4" placeholder="${t('ما الذي تم؟ عدد المزارع التي زرتموها، الاهتمام، الملاحظات')}">${esc(e.result || '')}</textarea></div>`, footer: `<button class="btn primary" id="ok">${t('حفظ وإنهاء')}</button>` });
     $('#ok', md.el).onclick = () => { e.status = 'done'; e.result = $('#efR', md.el).value.trim(); e.doneAt = nowStamp(); audit('edit', 'effort', e.id, 'إنهاء مهمة تسويقية: {n}', { n: e.title }); saveDB(); md.close(); reopen(); };
   });
-  on('#efCancel', () => confirmBox(t('إلغاء المهمة'), t('ستُلغى المهمة "{n}". العملاء المسجلون منها يبقون كما هم.', { n: esc(e.title) }), () => { e.status = 'cancelled'; e.history = [...(e.history || []), { at: nowStamp(), by: ME.id, changes: [{ field: 'الحالة', from: EFFORT_STATUS.planned, to: EFFORT_STATUS.cancelled }] }]; audit('edit', 'effort', e.id, 'إلغاء مهمة تسويقية: {n}', { n: e.title }); saveDB(); reopen(); }, t('إلغاء المهمة')));
+  on('#efCancel', () => confirmBox(t('إلغاء المهمة'), t('ستُلغى المهمة "{n}". العملاء المسجلون منها يبقون كما هم.', { n: esc(e.title) }), () => { e.status = 'cancelled'; e.history = [...(e.history || []), { at: nowStamp(), by: ME.id, changes: [{ field: 'الحالة', from: EFFORT_STATUS.planned, to: EFFORT_STATUS.cancelled }] }]; audit('edit', 'effort', e.id, 'إلغاء مهمة تسويقية: {n}', { n: e.title }); effortNotify(e, t('أُلغيت المهمة التسويقية "{n}"', { n: e.title })); saveDB(); reopen(); }, t('إلغاء المهمة')));
+  on('#efPost', () => openEffortPostpone(e, reopen));
+  on('#efDel', () => confirmBox(t('حذف المهمة نهائيًا'), t('ستُحذف المهمة "{n}" وسجلها من النظام نهائيًا ولا يمكن إعادتها. العملاء المسجلون منها والمعاينات يبقون كما هم.', { n: esc(e.title) }), () => {
+    DB.efforts = efforts().filter(x => x.id !== e.id);
+    audit('delete', 'effort', e.id, 'حذف مهمة تسويقية نهائيًا: {n}', { n: e.title });
+    effortNotify(e, t('حُذفت المهمة التسويقية "{n}"', { n: e.title }));
+    saveDB();
+    m.close();
+    toast(t('حُذفت المهمة'), 'ok');
+  }, t('حذف نهائي')));
+}
+// إشعار باقي المسؤولين عن المهمة ومن أعدها بأي تأجيل أو إلغاء
+function effortNotify(e, text) {
+  [...new Set([...(e.assignees || []), e.createdBy])].filter(u => u && u !== ME.id).forEach(u => addNotice(u, 'effort', [], text, { id: e.id, name: e.title }));
+}
+// تأجيل المهمة: يوم المهمة أو أي يوم من أيام الخطة الشهرية إلى يوم وساعة أخرى، ولمسؤول الفريق والإدارة إلغاء يوم بعينه
+function openEffortPostpone(e, done) {
+  const vs = effortVisits(e), td = today(), mgr = canManageEffort();
+  const when = v => `${dmy(v.date)}${v.from ? ` ${v.from}` : ''}`;
+  const m = openModal({
+    title: t('تأجيل المهمة: {n}', { n: esc(e.title) }),
+    body: `<p class="muted" style="margin-top:0">${t('اختر اليوم الجديد لكل يوم نزول تريد تأجيله. يُسجَّل التأجيل في سجل المهمة ويصل إشعار لباقي المسؤولين عنها.')}</p>
+      ${vs.map((v, i) => `<div class="row-card" style="gap:6px;margin-bottom:6px;flex-wrap:wrap"><b style="min-width:150px">${fmtDate(v.date)}${v.from ? ` · ${esc(v.from)}` : ''}</b><label class="muted" for="pd${i}">${t('إلى يوم')}</label><input class="inp" type="date" id="pd${i}" data-pd="${i}" min="${td}" style="width:auto"><input class="inp" type="time" data-pt="${i}" value="${esc(v.from || '')}" style="width:120px" aria-label="${t('الساعة')}">${mgr && vs.length > 1 ? `<label class="chk"><input type="checkbox" data-px="${i}"> ${t('إلغاء هذا اليوم')}</label>` : ''}</div>`).join('')}
+      <div class="field"><label>${t('السبب (اختياري)')}</label><input class="inp" id="pr"></div>`,
+    footer: `<button class="btn primary" id="ok">${t('حفظ التأجيل')}</button>`,
+  });
+  $('#ok', m.el).onclick = () => {
+    const changes = [], next = [];
+    vs.forEach((v, i) => {
+      if ($(`[data-px="${i}"]`, m.el)?.checked) { changes.push({ field: 'إلغاء يوم نزول', from: when(v), to: '—' }); return; }
+      const nd = $(`[data-pd="${i}"]`, m.el).value, nt = $(`[data-pt="${i}"]`, m.el).value;
+      if (nd && nd !== v.date) { const nv = { ...v, date: nd, from: nt, origDate: v.origDate || v.date }; changes.push({ field: 'تأجيل يوم نزول', from: when(v), to: when(nv) }); next.push(nv); }
+      else if (nt !== (v.from || '')) { const nv = { ...v, from: nt }; changes.push({ field: 'تغيير ساعة يوم نزول', from: when(v), to: when(nv) }); next.push(nv); }
+      else next.push(v);
+    });
+    if (!changes.length) { toast(t('اختر يومًا جديدًا لتأجيله'), 'err'); return; }
+    if (!next.length) { toast(t('لا يمكن إلغاء كل الأيام من هنا. لإلغاء المهمة كلها استخدم «إلغاء المهمة»'), 'err'); return; }
+    if (new Set(next.map(v => v.date)).size < next.length) { toast(t('يوجد يومان للنزول في التاريخ نفسه. اختر تاريخًا آخر'), 'err'); return; }
+    const reason = $('#pr', m.el).value.trim();
+    next.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    e.visits = next; e.date = next[0].date; e.from = next[0].from || '';
+    e.history = [...(e.history || []), { at: nowStamp(), by: ME.id, changes: [...changes, ...(reason ? [{ field: 'سبب التأجيل', from: '', to: reason }] : [])] }];
+    audit('edit', 'effort', e.id, 'تأجيل مهمة تسويقية: {n}', { n: e.title }, changes);
+    effortNotify(e, t('عدّل {u} مواعيد المهمة التسويقية "{n}": {c}', { u: ME.name, n: e.title, c: changes.map(c => `${c.from} ← ${c.to}`).join('، ') }));
+    saveDB();
+    m.close();
+    toast(t('حُفظ التأجيل'), 'ok');
+    done && done();
+  };
 }
 // عميل مسجل تمت زيارته ضمن المهمة: يُربط بها وتُسجَّل الزيارة متابعةً في ملفه
 function linkVisited(e, c) {
@@ -15773,7 +16247,7 @@ function route() {
   $('#modal-root').querySelectorAll('.drawer, .drawer-back').forEach(x => { x.__closedAt = Date.now(); x.remove(); });
   if (!ME) { renderLogin(); updateBackBtn(); return; }
   if (ME.mustChangePw) { renderSetPassword(); return; }
-  if (window.applyCustomRegions) applyCustomRegions(DB.settings?.customRegions || []);
+  if (window.applyCustomRegions) applyCustomRegions(DB.settings?.customRegions || [], DB.settings?.customSubs || []);
   const [, path = 'today', sub] = location.hash.split('/');
   // رابط من تطبيق كاشف المتصلين: #/find/رقم يفتح ملف العميل، أو نموذج عميل جديد بالرقم إذا لم يكن مسجلًا
   if (path === 'find') {
