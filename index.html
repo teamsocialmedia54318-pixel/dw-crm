@@ -1084,6 +1084,14 @@ button.pill.rc-dd:hover,button.pill.rc-dd:focus-visible{filter:brightness(.95);o
 .sm-inp { width: 60px; display: inline-block; padding: 2px 6px; }
 .cmap-pin{background:none;border:0}.cmap-pin svg{display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));transition:transform .15s;transform-origin:50% 100%}.cmap-pin:hover svg{transform:scale(1.18)}.cmap-pin.approx svg{opacity:.85}
 
+/* تحديد عدد من العملاء، ووقت المتابعة (2026-12-15) */
+.sel-col { width: 34px; text-align: center; }
+.sel-col input { width: 18px; height: 18px; cursor: pointer; }
+.bulk-bar { background: var(--card, #fff); border: 1px solid var(--line, #e3e8f0); border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; align-items: center; }
+.fu-when { display: flex; gap: 8px; flex-wrap: wrap; }
+.fu-when .inp[type="date"] { flex: 1 1 160px; }
+.fu-when .inp[type="time"] { flex: 0 1 140px; }
+.push-ask { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 </style>
 </head>
 <body>
@@ -1826,6 +1834,106 @@ Object.assign(EN, { 'جميع المجموعات': 'All groups', 'اسم الم�
 Object.assign(EN, { 'هذا الرقم مسجل لعميل عند رجل بيع آخر': 'This number belongs to a customer of another sales rep' });
 Object.assign(EN, { 'الملف فيه أسعار ومبالغ مسددة': 'The file has prices and paid amounts', 'الرفع من هنا يضيف العملاء فقط بلا طلبات ولا أسعار ولا أقساط ولا تواريخ شراء. لكي تُسجَّل كل هذه البيانات استخدم «رفع الملف كمبيعات».': 'Uploading here adds customers only, without orders, prices, installments or purchase dates. To record all of that, use «Upload the file as sales».', 'إضافة العملاء فقط': 'Add customers only', 'أكواد البيع السابقة': 'Previous sale codes' });
 
+Object.assign(EN, {
+  'لم يتم الاتصال بالعميل اليوم من هاتفك، فلا يمكن تسجيل المتابعة أو تحديد موعد جديد. اتصل بالعميل أولًا من هاتفك المفعّل عليه تطبيق Delta Connect.': 'You have not called this customer today from your phone, so the follow-up cannot be logged or rescheduled. Call the customer first from the phone that runs Delta Connect.',
+  'المكالمة اليوم رنّت {r} ثانية فقط ولم يرد العميل. لتحديد موعد متابعة جديد يجب أن يرد العميل أو ترنّ المكالمة {m} ثانية على الأقل. يمكنك كتابة ملاحظة الآن ويبقى موعد المتابعة كما هو.': 'Today the call rang only {r} seconds and was not answered. To set a new follow-up date the customer must answer, or the call must ring at least {m} seconds. You can write a note now and the follow-up date stays as it is.',
+  'إشعار تجريبي على هذا الجهاز': 'Test notification on this device',
+  'الإشعارات ممنوعة على هذا الجهاز، فلن تصلك التحويلات ولا تذكيرات المتابعة. اسمح بها من إعدادات الموقع في المتصفح (رمز القفل بجوار العنوان) ثم أعد فتح النظام.': 'Notifications are blocked on this device, so transfers and follow-up reminders will not reach you. Allow them in the browser site settings (the lock icon next to the address), then reopen the system.',
+  'فعّل الإشعارات على هذا الجهاز لتصلك التحويلات وتذكيرات المتابعة في لحظتها حتى والنظام مغلق.': 'Turn on notifications on this device to get transfers and follow-up reminders instantly, even when the system is closed.',
+  'تفعيل الإشعارات': 'Turn on notifications',
+  'لاحقًا': 'Later',
+  'على آيفون: لتصلك الإشعارات أضف النظام إلى الشاشة الرئيسية (زر المشاركة ← إضافة إلى الشاشة الرئيسية) ثم افتحه من الأيقونة وفعّل الإشعارات.': 'On iPhone: to get notifications, add the system to the Home Screen (Share, then Add to Home Screen), open it from the icon and turn on notifications.',
+  'حان موعد متابعة العميل {name} (الساعة {h})': 'Time to follow up with {name} ({h})',
+  'تذكير متابعة · Delta CRM': 'Follow-up reminder · Delta CRM',
+  'لم يتم الاتصال بالعميل': 'The customer was not called',
+  'اتصال الآن': 'Call now',
+  'وقت المتابعة': 'Follow-up time',
+  'وقت المتابعة (اختياري): يصلك تذكير في هذا الوقت': 'Follow-up time (optional): you get a reminder at this time',
+  'الوقت اختياري: إذا طلب العميل الاتصال في ساعة محددة يصلك تذكير في موعدها': 'Time is optional: if the customer asked for a call at a set hour, you get a reminder then',
+  'لم تصل مكالمتك مع العميل من تطبيق Delta Connect بعد. بعد انتهاء المكالمة انتظر قليلًا ثم اضغط «تحقق من المكالمة». يمكنك حفظ الملاحظة الآن ويبقى موعد المتابعة كما هو.': 'Your call with this customer has not arrived from Delta Connect yet. After the call ends, wait a moment and press Check the call. You can save the note now and the follow-up date stays as it is.',
+  'تحقق من المكالمة': 'Check the call',
+  'تم رصد المكالمة، ويمكنك تحديد موعد المتابعة': 'The call was found. You can set the follow-up date',
+  'سُجّلت الملاحظة، وبقي موعد المتابعة كما هو حتى تتصل بالعميل': 'The note was saved. The follow-up date stays until you call the customer',
+  'مشترك بين {u}': 'Shared between {u}',
+  'هذه الصفحة لمسؤولي الفرق والإدارة': 'This page is for team leaders and management',
+  'المتابعات المتأخرة': 'Overdue follow-ups',
+  'كل المتابعات التي فات موعدها لعملاء فريقك. حدّد العملاء ثم أعد جدولتهم ووزّعهم على أعضاء الفريق.': 'All overdue follow-ups for your team customers. Select customers, then reschedule and distribute them to team members.',
+  'منها مشتركة': 'Shared',
+  'متأخرة أكثر من أسبوع': 'Overdue more than a week',
+  'ابحث بالاسم أو الكود': 'Search by name or code',
+  'المتابع': 'Follower',
+  'كل المتابعين': 'All followers',
+  'مدة التأخير': 'Delay',
+  'متأخرة يومًا فأكثر': '1 day or more',
+  '3 أيام فأكثر': '3 days or more',
+  'أسبوع فأكثر': 'A week or more',
+  'شهر فأكثر': 'A month or more',
+  'كل مدد التأخير': 'Any delay',
+  'تحديد كل المعروض ({n})': 'Select all shown ({n})',
+  'إعادة الجدولة والتوزيع': 'Reschedule and distribute',
+  'المتابعون': 'Followers',
+  'معيّنة لـ': 'Assigned to',
+  'يظهر أول 400، استخدم التصفية لعرض الباقي': 'Showing the first 400. Use the filters to see the rest',
+  'لا توجد متابعات متأخرة': 'No overdue follow-ups',
+  'اكتب عدد العملاء': 'Enter the number of customers',
+  'إعادة جدولة وتوزيع {n} متابعة': 'Reschedule and distribute {n} follow-ups',
+  'تبدأ من يوم': 'Starting on',
+  'عدد المتابعات في اليوم لكل شخص': 'Follow-ups per person per day',
+  'طريقة التوزيع': 'Distribution',
+  'كل عميل لمتابعه الحالي': 'Each customer to the current follower',
+  'بالتساوي على المحددين': 'Evenly among the selected people',
+  'التوزيع على': 'Distribute to',
+  'أنا': 'Me',
+  'من لا يتابع العميل يُضاف متابعًا مشتركًا له ويصله إشعار': 'Anyone who does not follow the customer is added as a shared follower and notified',
+  'منها {n} عميل مشترك بين أكثر من شخص، ويظهر في الجدول بين من. إذا اخترت التوزيع بالتساوي يُعيَّن لمن يقع عليه الدور سواء كان من متابعيه أو زميلًا آخر.': '{n} of them are shared between more than one person, as shown in the table. With even distribution, each goes to whoever is next in turn, a current follower or another colleague.',
+  'حفظ الجدولة': 'Save schedule',
+  'اختر تاريخ البداية ومن ستُوزَّع عليهم المتابعات': 'Choose the start date and who gets the follow-ups',
+  'الشخص': 'Person',
+  'عدد المتابعات': 'Follow-ups',
+  'حتى يوم': 'Until',
+  'أُعيدت جدولة متابعات متأخرة لك': 'Overdue follow-ups were rescheduled for you',
+  'أُعيدت جدولة {n} متابعة': '{n} follow-ups rescheduled',
+  'تحديد عملاء الصفحة': 'Select customers on this page',
+  'تحويل المحددين': 'Transfer selected',
+  'استبعاد المحددين': 'Remove selected',
+  'حذف المحددين نهائيًا': 'Delete selected permanently',
+  'لا تملك تحويل العملاء المحددين': 'You cannot transfer the selected customers',
+  'سيُحوَّل {a} من {b} فقط، والباقي ليس لك تحويله': 'Only {a} of {b} will be transferred. You cannot transfer the rest',
+  'استبعاد العملاء المحددين ({n})': 'Remove the selected customers ({n})',
+  'تم استبعاد {n} عميل': '{n} customers removed',
+  'المتابعات: {n}': 'Follow-ups: {n}',
+  'الطلبيات بأقساطها وتحصيلها: {n} بقيمة {v} ج.م': 'Orders with their installments and payments: {n}, worth {v} EGP',
+  'متابعات ما بعد البيع: {n}': 'After-sales follow-ups: {n}',
+  'طلبات الدعم الفني: {n}': 'Support requests: {n}',
+  'المعاينات الميدانية: {n}': 'Field surveys: {n}',
+  'تنبيه للإدارة: حذف نهائي': 'Management warning: permanent delete',
+  'سيُحذف من النظام نهائيًا:': 'This will be deleted permanently:',
+  'ستنقص أرقام المبيعات والتحصيل والمديونية في الحسابات والتقارير بقيمة هذه الطلبيات.': 'Sales, collections and debts in accounts and reports will drop by the value of these orders.',
+  'لا يمكن التراجع من هذه الشاشة، وتبقى نسخة في النسخ الاحتياطية على Drive.': 'This cannot be undone here. A copy stays in the Drive backups.',
+  'حُذف {n} عميل نهائيًا': '{n} customers deleted permanently',
+  'حالة الإشعارات': 'Notification status',
+  'صلاحيات الإدارة كاملة (كل الإعدادات والمستخدمين والصلاحيات والفرق) مع بقائه في فريقه': 'Full management access (all settings, users, permissions and teams) while staying in the team',
+  'ربط المتابعة بمكالمة فعلية': 'Require a real call for follow-ups',
+  'لعملاء مصر فقط. العميل الذي حان موعد متابعته (أو عليه قسط مستحق أو متأخر) لا يحدد له رجل البيع موعدًا جديدًا إلا بعد مكالمة اليوم من هاتفه: رد فيها العميل، أو رنّت المدة المحددة دون رد. ودون أي اتصال لا تُفتح المتابعة. الزيارات الميدانية وعملاء الخارج والإدارة لا يتأثرون.': 'Egypt customers only. When a follow-up (or an installment) is due, the rep can set a new date only after a call today from their phone: the customer answered, or it rang for the set time without an answer. With no call at all, the follow-up does not open. Field visits, international customers and management are not affected.',
+  'التشغيل': 'On',
+  'أقل مدة رنين دون رد (بالثانية)': 'Minimum unanswered ring (seconds)',
+  'مستثنون من الشرط': 'Exempt from the rule',
+  'حسابات الإدارة مستثناة دائمًا': 'Management accounts are always exempt',
+  'تعذر جلب حالة الإشعارات. تأكد أن خدمة جوجل محدّثة للإصدار 24.': 'Could not load the notification status. Make sure the Google service is updated to version 24.',
+  'الإشعارات لا تصل إلا لمن فعّلها على جهازه من زر «تفعيل الإشعارات» داخل النظام. من يظهر أمامه 0 لم يفعّلها على أي جهاز بعد.': 'Notifications only reach people who turned them on from the Turn on notifications button. A 0 means not turned on on any device yet.',
+  'الأجهزة المفعّلة': 'Devices on',
+  'إرسال إشعار تجريبي': 'Send a test notification',
+  'أُرسل إشعار تجريبي إلى {n} جهاز': 'Test notification sent to {n} devices',
+  'لا يوجد جهاز مفعّل عليه الإشعارات لهذا المستخدم': 'This user has no device with notifications on',
+  'تعذر إرسال الإشعار التجريبي. تأكد أن خدمة جوجل محدّثة للإصدار 24.': 'Could not send the test notification. Make sure the Google service is updated to version 24.',
+  'المسؤول يرى تواصل أعضاء الفريق ومن يتواصل مع عملاء الفريق': 'Leader sees the contact of team members and anyone contacting team customers',
+  'تواصل أي شخص من خارج الفريق لا يظهر لأعضائه': 'Contact by anyone outside the team is hidden from its members',
+  'يرى تواصل زملائه على العملاء المشتركين': 'Sees colleagues contact on shared customers',
+  'صلاحياته في النظام': 'System permissions',
+  'إضافة {u} إلى {n}': 'Add {u} to {n}',
+  'أُضيف {u} إلى الفريق': '{u} was added to the team',
+});
+
 </script>
 <script>
 // قارئ وكاتب xlsx من غير مكتبات خارجية، عشان النظام يشتغل بدون إنترنت
@@ -2291,7 +2399,7 @@ const OUTCOMES = ['تم الرد', 'لم يرد', 'مشغول', 'غير متاح
 const curLabel = o => t(o.currency === 'USD' ? 'دولار' : 'ج.م');
 
 const FIELD_LABELS = {
-  payPlan: 'جدول الأقساط', landTypes: 'نوع الأرض', soilTextures: 'قوام التربة', cropDetails: 'تفاصيل المحاصيل', effortKind: 'نوع المهمة التسويقية', chequeBank: 'بنك الشيك',
+  payPlan: 'جدول الأقساط', followupTime: 'وقت المتابعة', landTypes: 'نوع الأرض', soilTextures: 'قوام التربة', cropDetails: 'تفاصيل المحاصيل', effortKind: 'نوع المهمة التسويقية', chequeBank: 'بنك الشيك',
   name: 'الاسم', mapLink: 'موقع المزرعة', category: 'تصنيف العميل',buyerClass: 'تصنيف العميل المشتري', viaDistributorId: 'عن طريق الوكيل أو الموزع', exhibition: 'اسم المعرض', phone1: 'رقم الهاتف 1', phone2: 'رقم الهاتف 2', phone3: 'رقم الهاتف 3', phone4: 'رقم الهاتف 4', address: 'العنوان', govCode: 'كود المحافظة', subCode: 'كود المنطقة الفرعية', country: 'الدولة', area: 'المساحة', irrigation: 'نوع الري', crops: 'نوع المحصول', salinity: 'درجة ملوحة المياه', soilSalinity: 'درجة ملوحة التربة', farmState: 'حالة المزرعة', waterSource: 'مصدر المياه', deviceType: 'نوع الجهاز المطلوب', deviceSize: 'مقاس الجهاز المطلوب', source: 'مصدر المعرفة', rating: 'تقييم العميل', contactDate: 'تاريخ الاتصال', followupDate: 'تاريخ المتابعة', ownerId: 'رجل البيع', payType: 'حالة الشراء', deposit: 'قيمة المقدم', payDate: 'تاريخ السداد', domainId: 'المجال', assistantIds: 'الزملاء المساعدون', asNextDate: 'موعد متابعة ما بعد البيع', asLastDate: 'آخر متابعة بعد البيع', purchased: 'عميل مشترٍ', purchaseDate: 'تاريخ الشراء', waters: 'مصادر المياه ودرجة ملوحتها', devices: 'الأجهزة المطلوبة', email1: 'البريد الإلكتروني 1', email2: 'البريد الإلكتروني 2',
 };
 // البريد الإلكتروني للعميل اختياري (بريد واحد أو اثنان)، ويُقبل فقط بصيغة صحيحة
@@ -2353,7 +2461,7 @@ const CLOUD_KEY_STORE = 'dw_crm_cloud_key';
 const cloudMode = !!window.DW_CLOUD_URL;
 const cloudApi = (action, extra = '') => `${window.DW_CLOUD_URL}?key=${encodeURIComponent(localStorage.getItem(CLOUD_KEY_STORE) || '')}&action=${action}${extra}`;
 // صفحة رابط جوجل تتصل بالخدمة مباشرة عبر google.script.run، والملف يتصل عبر الإنترنت بالرابط نفسه
-const CLOUD_POST = ['save', 'send', 'test', 'upload', 'delfile', 'subscribe', 'backupnow'];
+const CLOUD_POST = ['save', 'send', 'test', 'upload', 'delfile', 'subscribe', 'backupnow', 'testpush'];
 // بعض الشبكات (راوتر أو شركة نت) بتقفل script.google.com: ساعتها الطلب بيروح من ممر على Cloudflare (DW_RELAY_URL)
 // ويفضل يستخدمه 30 دقيقة من غير ما يجرب جوجل الأول. كود الاتصال بيتبعت في هيدر، مش في الرابط
 const RELAY_FLAG = 'dw_cloud_relay_until';
@@ -2389,7 +2497,7 @@ function refreshCalls(force) {
     try {
       const res = await cloudFetch('callsget', `&since=${CALLS.at || 0}`, false, null, localStorage.getItem(CLOUD_KEY_STORE) || '');
       const out = await res.json();
-      if (!out.ok) return 0;
+      if (!out.ok) { CALLS.failedAt = Date.now(); return 0; }
       const ids = new Set(CALLS.items.map(c => c.id));
       const fresh = (out.items || []).filter(c => !ids.has(c.id) && c.at >= CALLS_START);
       const min = Date.now() - 120 * 86400000;
@@ -2397,8 +2505,9 @@ function refreshCalls(force) {
       CALLS.at = out.at || Date.now();
       CALLS.fetchedAt = Date.now();
       try { localStorage.setItem(CALLS_STORE, JSON.stringify({ items: CALLS.items, at: CALLS.at })); } catch {}
+      CALLS.failedAt = 0;
       return fresh.length;
-    } catch { return 0; } finally { CALLS.loading = null; }
+    } catch { CALLS.failedAt = Date.now(); return 0; } finally { CALLS.loading = null; }
   })();
   return CALLS.loading;
 }
@@ -2425,6 +2534,34 @@ function followupCall(c, f) {
   if (real) return { state: 'verified', call: real };
   return near.length ? { state: 'attempt', count: near.length } : { state: 'none' };
 }
+// ------- ربط المتابعة بمكالمة فعلية (عملاء مصر فقط، ولرجال البيع ومسؤولي الفرق دون الإدارة ومن تستثنيهم) -------
+// العميل المطلوب متابعته اليوم (موعد متابعته اليوم أو فات، أو عليه قسط مستحق اليوم أو متأخر) لا يُحدَّد له موعد جديد
+// إلا بعد مكالمة اليوم من هاتف رجل البيع: رد فيها العميل، أو رنّت 30 ثانية على الأقل دون رد. ولا تُفتح متابعته إطلاقًا دون أي اتصال
+const callGateCfg = () => ({ on: true, minRing: 30, exempt: [], ...((typeof DB !== 'undefined' && DB?.settings?.callGate) || {}) });
+const callGateUser = (u = ME) => !!u && callGateCfg().on && !isAdmin(u) && !(callGateCfg().exempt || []).includes(u.id) && userCan(u, 'customers.hold');
+function followupDueNow(c) {
+  const td = today();
+  if (c.followupDate && c.followupDate <= td) return true;
+  return DB.orders.some(o => o.customerId === c.id && countsAsSale(o) && (o.installments || []).some(i => i.due && i.due <= td && instPaidAmount(i) < (+i.amount || 0)));
+}
+function todayCallState(c, u = ME) {
+  const keys = new Set(custPhones(c).map(phoneKey9).filter(k => k.length === 9));
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  const mine = CALLS.items.filter(x => x.userId === u.id && keys.has(x.n) && x.at >= d0.getTime());
+  const min = +callGateCfg().minRing || 30;
+  if (mine.some(x => callAnswered(x) || (x.t === 'out' && (+x.r || 0) >= min))) return { state: 'ok' };
+  return mine.length ? { state: 'short', ring: Math.max(0, ...mine.map(x => +x.r || 0)), min } : { state: 'none', min };
+}
+// null = مسموح. إذا تعذر جلب المكالمات (انقطاع أو خطأ في الخدمة) لا يُمنع رجل البيع بسبب عطل ليس منه
+function callGate(c) {
+  if (!c || c.market !== 'egypt' || !callGateUser() || !followupDueNow(c)) return null;
+  if (CALLS.failedAt && Date.now() - (CALLS.fetchedAt || 0) > 10 * 60000) return null;
+  const s = todayCallState(c);
+  return s.state === 'ok' ? null : s;
+}
+const callGateText = g => g.state === 'none'
+  ? t('لم يتم الاتصال بالعميل اليوم من هاتفك، فلا يمكن تسجيل المتابعة أو تحديد موعد جديد. اتصل بالعميل أولًا من هاتفك المفعّل عليه تطبيق Delta Connect.')
+  : t('المكالمة اليوم رنّت {r} ثانية فقط ولم يرد العميل. لتحديد موعد متابعة جديد يجب أن يرد العميل أو ترنّ المكالمة {m} ثانية على الأقل. يمكنك كتابة ملاحظة الآن ويبقى موعد المتابعة كما هو.', { r: g.ring, m: g.min });
 const fmtDur = s => { s = Math.round(+s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
 function callBadge(c, f) {
   const r = followupCall(c, f);
@@ -2437,9 +2574,9 @@ function callBadge(c, f) {
 // ------- سجل المكالمات التلقائي: كل مكالمة مع العميل تظهر في ملفه وفي «إنجاز اليوم» حتى لو لم تُكتب متابعة -------
 // المدة بالثانية من سجل الهاتف. سرعة الرد (w) والرنين (r) من تطبيق Delta Connect 1.9 فأحدث
 const CALL_FAST = 10, CALL_SLOW = 25;
-function callsOf(c) {
+function callsOf(c, all) {
   const keys = new Set(custPhones(c).map(phoneKey9).filter(k => k.length === 9));
-  return CALLS.items.filter(x => keys.has(x.n)).sort((a, b) => b.at - a.at);
+  return CALLS.items.filter(x => keys.has(x.n) && (all || contactSeen(c, x.userId))).sort((a, b) => b.at - a.at);
 }
 // رقم الهاتف (آخر 9 أرقام) ← العميل
 function callCustomerIndex() {
@@ -2919,15 +3056,17 @@ const extraRoles = () => [
 const roleById = id => DB.roles.find(r => r.id === id);
 function userCan(u, p) {
   if (!u) return false;
-  if (u.role === 'owner') return true;
+  if (u.role === 'owner' || u.fullAccess) return true;
   if (u.overrides && p in u.overrides) return !!u.overrides[p];
   return !!roleById(u.role)?.perms.includes(p);
 }
 const can = p => userCan(ME, p);
+// صلاحيات الإدارة الكاملة: حساب الإدارة، أو مستخدم فتحت له الإدارة كل شيء (م. منة الجوهري) مع بقائه في فريقه ومتابعة عملائه
+const isAdmin = (u = ME) => !!u && (u.role === 'owner' || !!u.fullAccess);
 // مدير المبيعات: بدوره القديم، أو رجل بيع احتفظ بصلاحيات مدير المبيعات (د. محمد عيسى)
 const isSalesManager = (u = ME) => !!u && (u.role === 'manager' || !!u.salesManager);
 // لا يمنح المستخدم صلاحية لا يملكها، وصلاحيات الحسابات تمنحها الإدارة وحدها
-const canGrant = p => OWNER_GRANTS.includes(p) ? ME?.role === 'owner' : can(p);
+const canGrant = p => OWNER_GRANTS.includes(p) ? isAdmin() : can(p);
 const effectivePerms = u => ALL_PERMS.filter(p => userCan(u, p));
 const canTeam = () => can('users.manage') || can('users.create') || can('roles.manage');
 
@@ -3062,7 +3201,7 @@ const orderRepsName = o => orderReps(o).map(userName).join(' + ');
 const teamsAll = () => DB?.teams || [];
 const teamUserIds = tm => tm ? [tm.leaderId, ...(tm.members || []).map(m => m.userId)] : [];
 const teamOfUser = id => teamsAll().find(tm => teamUserIds(tm).includes(id));
-const myTeam = () => (ME && ME.role !== 'owner' ? teamOfUser(ME.id) : null) || null;
+const myTeam = () => (ME && !isAdmin() ? teamOfUser(ME.id) : null) || null;
 const ledTeam = () => (ME ? teamsAll().find(tm => tm.leaderId === ME.id) : null) || null;
 const isTeamLeader = (id = ME?.id) => teamsAll().some(tm => tm.leaderId === id);
 const myMembership = () => { const tm = myTeam(); return tm && tm.leaderId !== ME.id ? (tm.members || []).find(m => m.userId === ME.id) || null : null; };
@@ -3073,13 +3212,31 @@ const inMyScope = userId => { const s = scopeUserIds(); return !s || s.has(userI
 const custTeams = c => [...new Set([c.ownerId, ...(c.assistantIds || [])].map(id => teamOfUser(id)?.id).filter(Boolean))];
 const crossTeam = c => custTeams(c).length > 1;
 const custTeamId = c => { const ids = custTeams(c); return ids.includes(c.teamId) ? c.teamId : teamOfUser(c.ownerId)?.id || ids[0] || ''; };
-const canPickTeam = () => !!ME && (ME.role === 'owner' || (can('customers.assign') && !myTeam()));
+const canPickTeam = () => !!ME && (isAdmin() || (can('customers.assign') && !myTeam()));
 const teamName = id => { const tm = teamsAll().find(x => x.id === id); return tm ? tm.name || t('فريق {u}', { u: userName(tm.leaderId) }) : ''; };
 function setCustomerTeam(c, teamId) {
   const from = teamName(custTeamId(c));
   c.teamId = teamId;
   audit('edit', 'customer', c.id, 'تحديد فريق العميل المشترك: {name}', { name: c.name }, [{ field: 'الفريق', from, to: teamName(teamId) }]);
   saveDB();
+}
+// ------- من يرى تواصل الآخرين مع العميل (المكالمات والمتابعات وتغيير المراحل وسجل التعديلات) -------
+// كل شخص يرى تواصله هو. داخل الفريق: يرى العضو تواصل زميله على العميل المشترك بينهما فقط (ما لم يمنعه المسؤول)،
+// ويرى المسؤول تواصل كل أعضاء فريقه، وتواصل أي شخص آخر مع عملاء فريقه، إلا إذا أُغلق ذلك عنه (leaderCalls: false، فريق د. جمعة).
+// تواصل أي شخص من خارج الفريق لا يظهر لعضو الفريق إطلاقًا. الإدارة ومن خارج الفرق يرون كل شيء كما كانوا
+function contactSeen(c, userId, u = ME) {
+  if (!u || !userId || userId === u.id || isAdmin(u)) return true;
+  const tm = teamOfUser(u.id);
+  if (!tm) return true;
+  const ids = teamUserIds(tm), fol = c ? followersOf(c) : [];
+  if (tm.leaderId === u.id) {
+    if (tm.leaderCalls !== false) return ids.includes(userId) || fol.some(id => ids.includes(id));
+    return ids.includes(userId) && fol.includes(u.id) && fol.includes(userId);
+  }
+  const mem = (tm.members || []).find(x => x.userId === u.id) || {};
+  if (!ids.includes(userId)) return false;
+  if (mem.seeLeader && userId === tm.leaderId && c?.ownerId === tm.leaderId) return true;
+  return mem.seeShared !== false && fol.includes(u.id) && fol.includes(userId);
 }
 const teamSees = c => {
   const tm = myTeam();
@@ -3094,7 +3251,7 @@ const teamSees = c => {
 const customerVisible = c => !c.archived && inUserScope(c, ME) && (c.ownerId === ME.id || !myTeam() || inMyScope(c.ownerId) || (crossTeam(c) && custTeamId(c) === myTeam().id)) && (isMineOrAssisted(c) || teamSees(c));
 // من يمكن التحويل إليه: زملاء الفريق، والإدارة ومن خارج الفرق يحوّلون لأي رجل بيع
 const transferTargets = () => DB.users.filter(u => u.active && u.id !== ME.id && userCan(u, 'customers.hold') && inMyScope(u.id));
-const canTransferCustomer = c => !!c && customerVisible(c) && (ME.role === 'owner' || can('customers.assign') || c.ownerId === ME.id || sharedWith(c, ME.id) || ledTeam()?.leaderId === ME.id);
+const canTransferCustomer = c => !!c && customerVisible(c) && (isAdmin() || can('customers.assign') || c.ownerId === ME.id || sharedWith(c, ME.id) || ledTeam()?.leaderId === ME.id);
 
 // ------- إشعارات التحويل: تظهر أعلى النظام بصوت، وتصل للموبايل فورًا حتى والنظام مغلق -------
 const NOTICE_KINDS = { follow: 'حوّل إليك العميل {name} للمتابعة', move: 'نقل إليك مسؤولية العميل {name}', support: 'حوّل إليك العميل {name} للدعم الفني', new: 'سجّل العميل {name} باسمك', social: 'حوّل إليك محادثة {name} من رسائل السوشيال',
@@ -3386,7 +3543,7 @@ const partnerCustomers = d => { const ids = new Set(); return [...territoryCusto
 // تراهم الإدارة والحسابات والتسويق كلهم. ولا يراهم رجال البيع نهائيًا، إلا من حددت له الإدارة دولًا بعينها (agentCountries)
 // فيرى وكلاء هذه الدول ومن أضافه بنفسه. ومن يحيل عملاء السوشيال إلى الوكلاء (agentReferrer) يختار من قائمة الإحالة فقط
 const AGENT_ALL_ROLES = ['owner', 'manager', 'accounts', 'marketing', 'viewer'];
-const agentAccess = (u = ME) => !u ? 'none' : Array.isArray(u.agentCountries) ? 'some' : AGENT_ALL_ROLES.includes(u.role) ? 'all' : 'none';
+const agentAccess = (u = ME) => !u ? 'none' : Array.isArray(u.agentCountries) ? 'some' : AGENT_ALL_ROLES.includes(u.role) || u.fullAccess ? 'all' : 'none';
 function agentVisible(d, u = ME) {
   if (!isAgent(d)) return true;
   const a = agentAccess(u);
@@ -3558,15 +3715,17 @@ function advanceTo(c, stage) {
 }
 
 // ------- المتابعات -------
-const followupsOf = id => DB.followups.filter(f => f.customerId === id).sort((a, b) => b.at.localeCompare(a.at));
+const followupsOf = id => { const c = custById(id); return DB.followups.filter(f => f.customerId === id && (!c || contactSeen(c, f.userId))).sort((a, b) => b.at.localeCompare(a.at)); };
 // phase 'after' متابعة منفصلة للعميل المشتري، بموعد مستقل عن متابعة البيع
-function addFollowup(customerId, { text, outcome, nextDate, viaVoice, rating, stageId, phase }) {
+function addFollowup(customerId, { text, outcome, nextDate, nextTime, viaVoice, rating, stageId, phase, keepNext }) {
   const c = custById(customerId);
-  DB.followups.unshift({ id: uid(), customerId, userId: ME.id, at: nowStamp(), text, outcome, nextDate, viaVoice: !!viaVoice, stageId: stageId || c.stageId, phase: phase || 'sales' });
-  const patch = phase === 'after' ? { asLastDate: today(), asNextDate: nextDate || '' } : { contactDate: today(), followupDate: nextDate || '' };
+  // keepNext: لم يُسمح بتحديد موعد جديد (لا مكالمة كافية اليوم)، فيبقى موعد المتابعة كما هو
+  if (keepNext) { nextDate = ''; nextTime = ''; }
+  DB.followups.unshift({ id: uid(), customerId, userId: ME.id, at: nowStamp(), text, outcome, nextDate, ...(nextTime ? { nextTime } : {}), viaVoice: !!viaVoice, stageId: stageId || c.stageId, phase: phase || 'sales', ...(keepNext ? { gated: true } : {}) });
+  const patch = phase === 'after' ? { asLastDate: today(), asNextDate: nextDate || '' } : keepNext ? { contactDate: today() } : { contactDate: today(), followupDate: nextDate || '', followupTime: nextDate && nextTime ? nextTime : '', followupTimeBy: nextDate && nextTime ? ME.id : '' };
   if (rating) patch.rating = rating;
   const changes = [];
-  Object.keys(patch).forEach(k => { if (String(c[k] ?? '') !== String(patch[k] ?? '')) changes.push({ field: FIELD_LABELS[k], from: String(c[k] ?? ''), to: String(patch[k] ?? '') }); });
+  Object.keys(patch).forEach(k => { if (k !== 'followupTimeBy' && String(c[k] ?? '') !== String(patch[k] ?? '')) changes.push({ field: FIELD_LABELS[k], from: String(c[k] ?? ''), to: String(patch[k] ?? '') }); });
   Object.assign(c, patch);
   audit('followup', 'customer', customerId, viaVoice ? 'متابعة صوتية: {name}' : 'متابعة كتابية: {name}', { name: c.name }, [{ field: 'المتابعة', from: '', to: text || outcome }, ...changes]);
   if (stageId) moveStage(c, stageId);
@@ -3580,11 +3739,12 @@ function myNotifications() {
   const live = liveCustomers();
   const mine = new Set(live.filter(c => involvedIn(c, ME.id)).map(c => c.id));
   const out = [];
-  live.forEach(c => sharesOf(c).forEach(s => { if (s.userId === ME.id && s.by !== ME.id && s.at > since) out.push({ at: s.at, kind: 'share', customerId: c.id, userId: s.by, text: '' }); }));
-  DB.followups.forEach(f => { if (mine.has(f.customerId) && f.userId !== ME.id && f.at > since) out.push({ at: f.at, kind: f.phase === 'after' ? 'after' : 'followup', customerId: f.customerId, userId: f.userId, text: f.text }); });
-  DB.afterSales.forEach(a => { if (a.status === 'done' && mine.has(a.customerId) && a.doneBy && a.doneBy !== ME.id && a.doneAt > since) out.push({ at: a.doneAt, kind: 'after', customerId: a.customerId, userId: a.doneBy, text: `${a.name}: ${a.feedback}` }); });
-  DB.tickets.forEach(tk => (tk.updates || []).forEach(u => { if (mine.has(tk.customerId) && u.userId !== ME.id && u.at > since) out.push({ at: u.at, kind: 'ticket', customerId: tk.customerId, userId: u.userId, text: `${tk.no}: ${u.text || ''}` }); }));
-  DB.audit.forEach(a => { if (a.action === 'update' && a.entity === 'customer' && mine.has(a.entityId) && a.userId !== ME.id && a.at > since && a.changes?.some(ch => ch.field === 'رجل البيع')) out.push({ at: a.at, kind: 'assign', customerId: a.entityId, userId: a.userId, text: '' }); });
+  const seen = (cid, uid_) => { const c = custById(cid); return !c || contactSeen(c, uid_); };
+  live.forEach(c => sharesOf(c).forEach(s => { if (s.userId === ME.id && s.by !== ME.id && s.at > since && seen(c.id, s.by)) out.push({ at: s.at, kind: 'share', customerId: c.id, userId: s.by, text: '' }); }));
+  DB.followups.forEach(f => { if (mine.has(f.customerId) && f.userId !== ME.id && f.at > since && seen(f.customerId, f.userId)) out.push({ at: f.at, kind: f.phase === 'after' ? 'after' : 'followup', customerId: f.customerId, userId: f.userId, text: f.text }); });
+  DB.afterSales.forEach(a => { if (a.status === 'done' && mine.has(a.customerId) && a.doneBy && a.doneBy !== ME.id && a.doneAt > since && seen(a.customerId, a.doneBy)) out.push({ at: a.doneAt, kind: 'after', customerId: a.customerId, userId: a.doneBy, text: `${a.name}: ${a.feedback}` }); });
+  DB.tickets.forEach(tk => (tk.updates || []).forEach(u => { if (mine.has(tk.customerId) && u.userId !== ME.id && u.at > since && seen(tk.customerId, u.userId)) out.push({ at: u.at, kind: 'ticket', customerId: tk.customerId, userId: u.userId, text: `${tk.no}: ${u.text || ''}` }); }));
+  DB.audit.forEach(a => { if (a.action === 'update' && a.entity === 'customer' && mine.has(a.entityId) && a.userId !== ME.id && a.at > since && seen(a.entityId, a.userId) && a.changes?.some(ch => ch.field === 'رجل البيع')) out.push({ at: a.at, kind: 'assign', customerId: a.entityId, userId: a.userId, text: '' }); });
   return out.sort((a, b) => b.at.localeCompare(a.at));
 }
 
@@ -3648,7 +3808,7 @@ const orderCollected = o => o.payType === 'cash' ? o.total : (+o.deposit || 0) +
 // ومسؤول الفريق يرى مبيعات فريقه، إلا إذا أخفتها الإدارة عنه (leaderSales: false) فيرى عملاء فريقه ومبيعاته هو فقط.
 // الإدارة والحسابات ومن خارج الفرق كما كانوا
 function orderSeen(o, u = ME) {
-  if (!u || u.role === 'owner') return !!u;
+  if (!u || isAdmin(u)) return !!u;
   const tm = teamOfUser(u.id);
   if (!tm) return true;
   if (tm.leaderId !== u.id || tm.leaderSales === false) return creditedTo(o, u.id);
@@ -4198,7 +4358,20 @@ function migrateDB(db) {
   const v17 = migrateV17(db);
   const v18 = migrateV18(db, startVer);
   const v19 = migrateV19(db);
-  return v2 || v3 || v4 || v5 || v6 || v7 || v8 || v9 || v10 || v11 || v12 || v13 || v14 || v15 || v16 || v17 || v18 || v19;
+  const v20 = migrateV20(db);
+  return v20 || v2 || v3 || v4 || v5 || v6 || v7 || v8 || v9 || v10 || v11 || v12 || v13 || v14 || v15 || v16 || v17 || v18 || v19;
+}
+// الإصدار 20 (2026-12-15): بطلب الإدارة تُفتح لحساب م. منة الجوهري كل الصلاحيات (الإعدادات والمستخدمون والصلاحيات والفرق)،
+// وفريق د. محمود جمعة لا يرى مسؤوله تواصل أعضائه، والمتابعة المربوطة بالمكالمة تُستثنى منها حسابات م. شريف
+function migrateV20(db) {
+  if ((db.version || 1) >= 20) return false;
+  db.version = 20;
+  const norm = s => String(s || '').replace(/[ةه]/g, 'ه').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي');
+  (db.users || []).forEach(u => { if (/منه\s*الجوهري/.test(norm(u.name))) u.fullAccess = true; });
+  (db.teams || []).forEach(tm => { if (/جمعه|حجازي/.test(norm(tm.name))) tm.leaderCalls = false; });
+  const s = db.settings = db.settings || {};
+  if (!s.callGate) s.callGate = { on: true, minRing: 30, exempt: (db.users || []).filter(u => /شريف/.test(u.name || '')).map(u => u.id) };
+  return true;
 }
 // الإصدار 19 (2026-12-13): اختيارات جديدة في القوائم (دكتور جامعي، تيك توك ولينكد إن وسناب شات، جهود تسويقية، بيفوت، معاينة)،
 // وأسباب استبعاد العملاء، وسجل الجهود التسويقية الميدانية. لا يُحذف أي شيء
@@ -5357,7 +5530,7 @@ function bindKpis(root, apply) {
 const custState = { egypt: { page: 1 }, intl: { page: 1 } };
 const PAGE_SIZE = 40;
 // الفصل بين «عملائي» وعملاء الآخرين: من يرى أكثر من عملائه (الإدارة ومسؤول الفريق) يبدأ بعملائه هو فقط، ويختار رؤية الباقي
-const wideCustView = () => ME.role === 'owner' || can('customers.view_all') || !!ledTeam();
+const wideCustView = () => isAdmin() || can('customers.view_all') || !!ledTeam();
 const custScopeOk = (st, c) => !wideCustView() || st.rep || st.scope === 'all' || (st.scope === 'others' ? !followedBy(c, ME.id) : followedBy(c, ME.id));
 const custScopeHtml = (st, base) => !wideCustView() ? '' : (st.scope ||= base.some(c => followedBy(c, ME.id)) ? 'mine' : 'all', `<div class="tabs" id="cscope">${[['mine', t('عملائي')], ['others', t('عملاء الفريق')], ['all', t('الكل')]].map(([k, l]) => `<button class="tab ${(st.scope || 'mine') === k ? 'on' : ''}" data-s="${k}">${l} <span class="c">(${base.filter(c => custScopeOk({ scope: k }, c)).length})</span></button>`).join('')}</div>`);
 
@@ -5456,12 +5629,15 @@ function viewCustomers(root, market) {
     const el = $('#tbl', root);
     if (!rows.length) { el.innerHTML = `<div class="card empty">${t('لا يوجد عملاء مطابقون.')} ${t(visibleCustomers().some(c => c.market === market) ? 'جرّب تغيير عوامل التصفية.' : 'ابدأ برفع ملف أو إضافة عميل جديد.')}</div>`; return; }
     const manyOwners = can('customers.view_all') || ledTeam() || (ME.assists || []).length;
-    el.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead>
-      <tr><th class="sticky-col" rowspan="2">${t('الاسم')}</th><th rowspan="2">${t('التصنيف')}</th><th rowspan="2">${t('رقم الهاتف 1')}</th><th rowspan="2">${t('رقم الهاتف 2')}</th><th rowspan="2">${t(market === 'egypt' ? 'العنوان' : 'الدولة / العنوان')}</th>${market === 'egypt' ? `<th rowspan="2">${t('الكود')}</th>` : ''}<th rowspan="2">${t('المساحة')}</th><th rowspan="2">${t('نوع الري')}</th><th rowspan="2">${t('نوع المحصول')}</th><th rowspan="2">${t('الملوحة')}</th><th rowspan="2">${t('مصدر المياه')}</th><th rowspan="2">${t('الجهاز المطلوب')}</th><th rowspan="2">${t('مصدر المعرفة')}</th><th rowspan="2">${t('التقييم')}</th><th rowspan="2">${t('المرحلة')}</th><th rowspan="2">${t('تاريخ الاتصال')}</th><th rowspan="2">${t('تاريخ المتابعة')}</th><th colspan="3" class="grp">${t('حالة الشراء')}</th>${fields.map(f => `<th rowspan="2">${esc(label(f))}</th>`).join('')}${manyOwners ? `<th rowspan="2">${t('رجل البيع')}</th>` : ''}</tr>
+    const sel = st.sel = st.sel || new Set();
+    [...sel].forEach(id => { if (!list.some(c => c.id === id)) sel.delete(id); });
+    const bulkOk = bulkActions().length > 0;
+    el.innerHTML = `${bulkOk ? bulkBarHtml(sel.size, list.length) : ''}<div class="tbl-wrap"><table class="tbl"><thead>
+      <tr>${bulkOk ? `<th rowspan="2" class="sel-col"><input type="checkbox" id="selPage" aria-label="${t('تحديد عملاء الصفحة')}" ${rows.length && rows.every(c => sel.has(c.id)) ? 'checked' : ''}></th>` : ''}<th class="sticky-col" rowspan="2">${t('الاسم')}</th><th rowspan="2">${t('التصنيف')}</th><th rowspan="2">${t('رقم الهاتف 1')}</th><th rowspan="2">${t('رقم الهاتف 2')}</th><th rowspan="2">${t(market === 'egypt' ? 'العنوان' : 'الدولة / العنوان')}</th>${market === 'egypt' ? `<th rowspan="2">${t('الكود')}</th>` : ''}<th rowspan="2">${t('المساحة')}</th><th rowspan="2">${t('نوع الري')}</th><th rowspan="2">${t('نوع المحصول')}</th><th rowspan="2">${t('الملوحة')}</th><th rowspan="2">${t('مصدر المياه')}</th><th rowspan="2">${t('الجهاز المطلوب')}</th><th rowspan="2">${t('مصدر المعرفة')}</th><th rowspan="2">${t('التقييم')}</th><th rowspan="2">${t('المرحلة')}</th><th rowspan="2">${t('تاريخ الاتصال')}</th><th rowspan="2">${t('تاريخ المتابعة')}</th><th colspan="3" class="grp">${t('حالة الشراء')}</th>${fields.map(f => `<th rowspan="2">${esc(label(f))}</th>`).join('')}${manyOwners ? `<th rowspan="2">${t('رجل البيع')}</th>` : ''}</tr>
       <tr><th class="grp">${t('الدفع')}</th><th class="grp">${t('قيمة المقدم')}</th><th class="grp">${t('تاريخ السداد')}</th></tr></thead><tbody>
       ${rows.map(c => {
         const seas = customerSeason(c, m).length > 0;
-        return `<tr class="click ${seas ? 'season' : ''}" data-id="${c.id}">
+        return `<tr class="click ${seas ? 'season' : ''}" data-id="${c.id}">${bulkOk ? `<td class="sel-col" data-label=""><input type="checkbox" data-sel="${c.id}" ${sel.has(c.id) ? 'checked' : ''} aria-label="${t('تحديد')}"></td>` : ''}
         <td class="sticky-col card-title" data-label="">${esc(c.name)} ${c.rating === 'مميز' ? ratingPill(c.rating) : ''}${(c.files || []).length ? ` <span class="pill p-gray" title="${t('التحاليل')}">📎 ${c.files.length}</span>` : ''}</td><td data-label="${t('التصنيف')}">${c.category ? categoryPill(c.category) : ''}</td><td data-label="${t('رقم الهاتف 1')}">${phoneLink(c.phone1)}</td><td data-label="${t('رقم الهاتف 2')}">${phoneLink(c.phone2)}</td>
         <td class="wrap card-wide" data-label="${t('العنوان')}">${esc(custAddress(c))}</td>${market === 'egypt' ? `<td class="card-hide" data-label="${t('الكود')}"><span class="code-tag">${esc(c.subCode || c.govCode || '-')}</span></td>` : ''}
         <td class="card-hide" data-label="${t('المساحة')}">${c.area === '' ? '' : `${esc(c.area)} ${t('فدان')}`}</td><td class="card-hide" data-label="${t('نوع الري')}">${esc(tv(c.irrigation))}</td><td class="card-wide" data-label="${t('نوع المحصول')}">${esc(c.crops.map(tv).join(LANG === 'en' ? ', ' : '، '))} ${seasonBadges(c, m)}</td><td class="num card-hide" data-label="${t('الملوحة')}">${custWaters(c).filter(w => w.salinity).map(w => esc(w.salinity)).join('<br>')}</td><td class="card-hide" data-label="${t('مصدر المياه')}">${esc(custWaters(c).map(w => tv(w.source)).filter(Boolean).join(' + '))}</td><td class="card-wide" data-label="${t('الجهاز المطلوب')}">${devicesHtml(c)}</td><td class="card-hide" data-label="${t('مصدر المعرفة')}">${esc(tv(c.source))}${c.viaDistributorId ? `<div class="muted">${esc(distName(c.viaDistributorId))}</div>` : ''}${c.exhibition ? `<div class="muted">${esc(c.exhibition)}</div>` : ''}</td>
@@ -5469,7 +5645,11 @@ function viewCustomers(root, market) {
         ${salesHiddenFor(c) ? '<td class="card-hide"></td><td class="card-hide"></td><td class="card-hide"></td>' : `<td class="card-hide" data-label="${t('الدفع')}">${payPill(c)}</td><td class="card-hide" data-label="${t('قيمة المقدم')}">${c.deposit ? money(c.deposit) : ''}</td><td class="card-hide" data-label="${t('تاريخ السداد')}">${fmtDate(c.payDate)}</td>`}${fields.map(f => `<td class="card-hide" data-label="${esc(label(f))}">${esc(c.custom?.[f.id] ?? '')}</td>`).join('')}${manyOwners ? `<td data-label="${t('رجل البيع')}">${esc(userName(c.ownerId))}</td>` : ''}</tr>`;
       }).join('')}</tbody></table>
       <div class="pager"><button class="btn sm" id="prev" ${st.page <= 1 ? 'disabled' : ''}>${t('السابق')}</button><span>${t('صفحة {a} من {b}', { a: st.page, b: pages })} · ${t('العملاء: {n}', { n: list.length })}</span><button class="btn sm" id="next" ${st.page >= pages ? 'disabled' : ''}>${t('التالي')}</button></div></div>`;
-    $$('tr.click', el).forEach(tr => tr.onclick = () => openCustomer(tr.dataset.id));
+    $$('tr.click', el).forEach(tr => tr.onclick = e => { if (e.target.closest('.sel-col')) return; openCustomer(tr.dataset.id); });
+    $$('[data-sel]', el).forEach(cb => cb.onchange = () => { cb.checked ? sel.add(cb.dataset.sel) : sel.delete(cb.dataset.sel); draw(); });
+    const sp = $('#selPage', el);
+    if (sp) sp.onchange = () => { rows.forEach(c => sp.checked ? sel.add(c.id) : sel.delete(c.id)); draw(); };
+    if (bulkOk) bindBulkBar(el, sel, list, draw);
     $('#prev', el).onclick = () => { st.page--; draw(); };
     $('#next', el).onclick = () => { st.page++; draw(); };
   };
@@ -5506,6 +5686,39 @@ function viewCustomers(root, market) {
   };
   drawTabs();
   draw();
+}
+
+// ------- تحديد عدد من العملاء مرة واحدة: تحويلهم لرجل بيع، أو استبعادهم، أو حذفهم نهائيًا (للإدارة) -------
+const bulkActions = () => [
+  (isAdmin() || can('customers.assign') || ledTeam()) && transferTargets().length ? 'move' : '',
+  can('customers.archive') ? 'remove' : '',
+  isAdmin() ? 'purge' : '',
+].filter(Boolean);
+function bulkBarHtml(n, total) {
+  const a = bulkActions();
+  return `<div class="filters bulk-bar"><b>${t('المحدد: {n}', { n })}</b>
+    <input class="inp" type="number" min="1" max="${total}" id="selN" style="max-width:110px" placeholder="${t('العدد')}"><button class="btn sm" id="selTop">${t('تحديد أول العدد')}</button>
+    <button class="btn sm" id="selAll">${t('تحديد كل المعروض ({n})', { n: total })}</button>${n ? `<button class="btn sm" id="selClr">${t('إلغاء التحديد')}</button>` : ''}
+    <span class="spacer"></span>
+    ${a.includes('move') ? `<button class="btn sm" id="bMove" ${n ? '' : 'disabled'}>↪ ${t('تحويل المحددين')}</button>` : ''}
+    ${a.includes('remove') ? `<button class="btn sm" id="bRemove" ${n ? '' : 'disabled'}>🗂 ${t('استبعاد المحددين')}</button>` : ''}
+    ${a.includes('purge') ? `<button class="btn sm danger" id="bPurge" ${n ? '' : 'disabled'}>🗑 ${t('حذف المحددين نهائيًا')}</button>` : ''}</div>`;
+}
+function bindBulkBar(el, sel, list, redraw) {
+  const on = (id, fn) => { const b = $(id, el); if (b) b.onclick = fn; };
+  on('#selTop', () => { const n = +$('#selN', el).value; if (!n || n < 1) { toast(t('اكتب عدد العملاء'), 'err'); return; } sel.clear(); list.slice(0, n).forEach(c => sel.add(c.id)); redraw(); });
+  on('#selAll', () => { list.forEach(c => sel.add(c.id)); redraw(); });
+  on('#selClr', () => { sel.clear(); redraw(); });
+  const picked = () => list.filter(c => sel.has(c.id));
+  const done = () => { sel.clear(); route(); };
+  on('#bMove', () => {
+    const ok = picked().filter(canTransferCustomer);
+    if (!ok.length) { toast(t('لا تملك تحويل العملاء المحددين'), 'err'); return; }
+    if (ok.length < sel.size) toast(t('سيُحوَّل {a} من {b} فقط، والباقي ليس لك تحويله', { a: ok.length, b: sel.size }), 'info');
+    openTransfer(ok.map(c => c.id), done);
+  });
+  on('#bRemove', () => openRemoveCustomer(picked(), done));
+  on('#bPurge', () => purgeCustomers(picked(), done));
 }
 
 // ------- لوحة مسار العملاء -------
@@ -6001,9 +6214,11 @@ function openWizard(market = 'egypt', preset = {}, opts = {}) {
 // ------- مسار العميل وسجله الموحد -------
 // استبعاد العملاء غير المهمين (باع الأرض، تواصل بالخطأ...): يختفي العميل من القوائم والتحليل، ويبقى محفوظًا ويمكن إعادته
 function openRemoveCustomer(c, onDone) {
+  const list = Array.isArray(c) ? c : [c];
+  if (!list.length) return;
   const reasons = DB.lists.removeReason || REMOVE_REASONS;
   const m = openModal({
-    title: t('استبعاد العميل: {name}', { name: esc(c.name) }),
+    title: list.length === 1 ? t('استبعاد العميل: {name}', { name: esc(list[0].name) }) : t('استبعاد العملاء المحددين ({n})', { n: list.length }),
     body: `<p class="muted" style="margin-top:0">${t('يختفي العميل من القوائم والمتابعات والتحليل، ويبقى محفوظًا في «العملاء المستبعدون» ويمكن إعادته في أي وقت.')}</p>
       <div class="field"><label>${t('سبب الاستبعاد')} <span class="req">*</span></label><div class="chips" id="rr">${reasons.map(r => `<button type="button" class="chip" data-r="${esc(r)}">${esc(tv(r))}</button>`).join('')}</div></div>
       <div class="field"><label>${t('ملاحظة')} <span class="req">*</span></label><div class="mic-box mic-inline"><button type="button" class="mic" id="rmic" aria-label="${t('تسجيل صوتي')}">🎙</button><div class="mic-status" id="rms"></div></div><textarea class="inp" id="rn" rows="3" placeholder="${t('اكتب ما حدث مع العميل أو سجّله صوتيًا')}"></textarea></div>`,
@@ -6018,12 +6233,14 @@ function openRemoveCustomer(c, onDone) {
     if (!reason) { toast(t('يرجى اختيار سبب الاستبعاد'), 'err'); return; }
     if (note.length < 3) { toast(t('يرجى كتابة ملاحظة توضح سبب الاستبعاد أو تسجيلها صوتيًا'), 'err'); $('#rn', m.el).focus(); return; }
     stopMic();
-    c.archived = true;
-    c.removed = { reason, note, by: ME.id, at: nowStamp() };
-    audit('archive', 'customer', c.id, 'استبعاد العميل: {name} ({r})', { name: c.name, r: reason }, [{ field: 'سبب الاستبعاد', from: '', to: note ? `${reason}: ${note}` : reason }]);
+    list.forEach(c => {
+      c.archived = true;
+      c.removed = { reason, note, by: ME.id, at: nowStamp() };
+      audit('archive', 'customer', c.id, 'استبعاد العميل: {name} ({r})', { name: c.name, r: reason }, [{ field: 'سبب الاستبعاد', from: '', to: note ? `${reason}: ${note}` : reason }]);
+    });
     saveDB();
     m.close();
-    toast(t('تم استبعاد العميل'), 'ok');
+    toast(list.length === 1 ? t('تم استبعاد العميل') : t('تم استبعاد {n} عميل', { n: list.length }), 'ok');
     onDone && onDone();
   };
 }
@@ -6032,7 +6249,7 @@ function openRemovedList(onDone) {
   const list = removedCustomers().sort((a, b) => String(b.removed?.at || '').localeCompare(String(a.removed?.at || '')));
   const m = openModal({
     title: `${t('العملاء المستبعدون')} <span class="muted">(${list.length})</span>`, wide: true,
-    body: list.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('العميل')}</th><th>${t('رجل البيع')}</th><th>${t('سبب الاستبعاد')}</th><th>${t('ملاحظة')}</th><th>${t('استبعده')}</th><th>${t('التاريخ')}</th><th></th></tr></thead><tbody>${list.map(c => `<tr><td><b class="click-name" data-oc="${c.id}" role="button" tabindex="0">${esc(c.name)}</b> <span class="muted">${esc(c.code || '')}</span></td><td>${esc(userName(c.ownerId))}</td><td>${c.removed ? `<span class="pill p-gray">${esc(tv(c.removed.reason))}</span>` : `<span class="muted">${t('أرشفة سابقة')}</span>`}</td><td class="wrap">${esc(c.removed?.note || '')}</td><td>${esc(userName(c.removed?.by))}</td><td>${c.removed ? fmtDate(c.removed.at.slice(0, 10)) : '—'}</td><td style="white-space:nowrap"><button class="btn sm" data-rs="${c.id}">↩ ${t('إعادة')}</button>${ME.role === 'owner' ? ` <button class="btn sm danger" data-del="${c.id}">🗑 ${t('حذف نهائي')}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${t('لا يوجد عملاء مستبعدون')}</div>`,
+    body: list.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('العميل')}</th><th>${t('رجل البيع')}</th><th>${t('سبب الاستبعاد')}</th><th>${t('ملاحظة')}</th><th>${t('استبعده')}</th><th>${t('التاريخ')}</th><th></th></tr></thead><tbody>${list.map(c => `<tr><td><b class="click-name" data-oc="${c.id}" role="button" tabindex="0">${esc(c.name)}</b> <span class="muted">${esc(c.code || '')}</span></td><td>${esc(userName(c.ownerId))}</td><td>${c.removed ? `<span class="pill p-gray">${esc(tv(c.removed.reason))}</span>` : `<span class="muted">${t('أرشفة سابقة')}</span>`}</td><td class="wrap">${esc(c.removed?.note || '')}</td><td>${esc(userName(c.removed?.by))}</td><td>${c.removed ? fmtDate(c.removed.at.slice(0, 10)) : '—'}</td><td style="white-space:nowrap"><button class="btn sm" data-rs="${c.id}">↩ ${t('إعادة')}</button>${isAdmin() ? ` <button class="btn sm danger" data-del="${c.id}">🗑 ${t('حذف نهائي')}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${t('لا يوجد عملاء مستبعدون')}</div>`,
     onClose: onDone,
   });
   $$('[data-oc]', m.el).forEach(b => b.onclick = () => openCustomer(b.dataset.oc));
@@ -6048,11 +6265,39 @@ function openRemovedList(onDone) {
     toast(t('أُعيد العميل إلى القوائم'), 'ok');
   });
 }
-// الحذف النهائي للإدارة فقط ومن قائمة المستبعدين: يُحذف العميل ومتابعاته، ولا يُسمح به لعميل له طلبات أو دعم فني حتى لا تختل الحسابات
-function purgeCustomer(c, onDone) {
-  if (!c || ME.role !== 'owner') return;
-  const orders = DB.orders.filter(o => o.customerId === c.id).length, tickets = (DB.tickets || []).filter(x => x.customerId === c.id).length;
-  if (orders || tickets) { toast(t('لا يمكن حذف هذا العميل نهائيًا لأن له طلبات أو طلبات دعم مسجلة. يبقى مستبعدًا ويمكن إعادته.'), 'err'); return; }
+// الحذف النهائي للإدارة فقط: يُحذف العميل وكل ما يخصه (المتابعات والطلبيات والأقساط والتحصيل وما بعد البيع والدعم الفني والإشعارات)،
+// بعد تنبيه يوضح ما سيُحذف وأثره على الحسابات. تبقى نسخة في النسخ الاحتياطية اليومية على Drive
+function purgeCustomers(list, onDone) {
+  list = (list || []).filter(Boolean);
+  if (!list.length || !isAdmin()) return;
+  const ids = new Set(list.map(c => c.id));
+  const of = arr => (arr || []).filter(x => ids.has(x.customerId));
+  const orders = of(DB.orders), fu = of(DB.followups), after = of(DB.afterSales), tickets = of(DB.tickets), surveys = of(DB.surveys);
+  const money_ = orders.reduce((s, o) => s + orderValue(o), 0);
+  const lines = [
+    t('العملاء: {n}', { n: list.length }), t('المتابعات: {n}', { n: fu.length }),
+    orders.length ? t('الطلبيات بأقساطها وتحصيلها: {n} بقيمة {v} ج.م', { n: orders.length, v: money(money_) }) : '',
+    after.length ? t('متابعات ما بعد البيع: {n}', { n: after.length }) : '', tickets.length ? t('طلبات الدعم الفني: {n}', { n: tickets.length }) : '',
+    surveys.length ? t('المعاينات الميدانية: {n}', { n: surveys.length }) : '',
+  ].filter(Boolean);
+  confirmBox(t('تنبيه للإدارة: حذف نهائي'), `<p>${t('سيُحذف من النظام نهائيًا:')}</p><ul>${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>${orders.length ? `<p class="bad"><b>${t('ستنقص أرقام المبيعات والتحصيل والمديونية في الحسابات والتقارير بقيمة هذه الطلبيات.')}</b></p>` : ''}<p class="muted">${t('لا يمكن التراجع من هذه الشاشة، وتبقى نسخة في النسخ الاحتياطية على Drive.')}</p>`, () => {
+    const keep = x => !ids.has(x.customerId);
+    DB.customers = DB.customers.filter(x => !ids.has(x.id));
+    DB.followups = DB.followups.filter(keep);
+    DB.orders = DB.orders.filter(keep);
+    if (DB.afterSales) DB.afterSales = DB.afterSales.filter(keep);
+    if (DB.tickets) DB.tickets = DB.tickets.filter(keep);
+    if (DB.surveys) DB.surveys = DB.surveys.filter(keep);
+    if (DB.notices) DB.notices = DB.notices.filter(n => !(n.customerIds || []).some(id => ids.has(id)));
+    list.forEach(c => audit('delete', 'customer', c.id, 'حذف نهائي للعميل: {name} ({code})، ومتابعاته: {n}، وطلبياته: {o}', { name: c.name, code: c.code || '', n: fu.filter(f => f.customerId === c.id).length, o: orders.filter(o => o.customerId === c.id).length }, [{ field: 'الحذف', from: c.removed ? `${c.removed.reason}: ${c.removed.note || ''}` : '', to: '—' }]));
+    saveDB();
+    toast(list.length === 1 ? t('حُذف العميل نهائيًا') : t('حُذف {n} عميل نهائيًا', { n: list.length }), 'ok');
+    onDone && onDone();
+  }, t('حذف نهائي'));
+}
+const purgeCustomer = (c, onDone) => purgeCustomers([c], onDone);
+function purgeCustomerOld(c, onDone) {
+  if (!c || !isAdmin()) return;
   confirmBox(t('حذف العميل نهائيًا'), t('سيُحذف العميل {name} وكل متابعاته من النظام نهائيًا ولا يمكن إعادته من هذه الشاشة (تبقى نسخة في النسخ الاحتياطية على Drive). هل أنت متأكد؟', { name: esc(c.name) }), () => {
     const fu = DB.followups.filter(x => x.customerId === c.id).length;
     DB.customers = DB.customers.filter(x => x.id !== c.id);
@@ -6073,7 +6318,7 @@ function journeyHtml(c) {
   return `<div class="journey" role="list">${line.map((s, i) => {
     const h = lastVisit(s.id);
     const state = s.id === c.stageId ? 'cur' : (cur?.type !== 'lost' && i < curIdx) || (cur?.type === 'lost' && h) ? 'done' : '';
-    return `${i === divider && divider > 0 ? `<div class="j-sep" aria-hidden="true"><span>${t('ما بعد البيع')}</span></div>` : ''}<div class="j-step ${state} ${s.type}" role="listitem"><span class="j-dot">${state === 'done' ? '✓' : i + 1}</span><b>${esc(label(s))}</b>${h ? `<small>${fmtDate(h.at)}<br>${esc(userName(h.userId))}</small>` : '<small>&nbsp;</small>'}${state === 'cur' && s.maxDays ? `<small class="${stageOverdue(c) ? 'bad' : 'muted'}">⏱ ${t('{a} من {b} يوم', { a: stageDays(c), b: s.maxDays })}</small>` : ''}</div>`;
+    return `${i === divider && divider > 0 ? `<div class="j-sep" aria-hidden="true"><span>${t('ما بعد البيع')}</span></div>` : ''}<div class="j-step ${state} ${s.type}" role="listitem"><span class="j-dot">${state === 'done' ? '✓' : i + 1}</span><b>${esc(label(s))}</b>${h ? `<small>${fmtDate(h.at)}${contactSeen(c, h.userId) ? `<br>${esc(userName(h.userId))}` : ''}</small>` : '<small>&nbsp;</small>'}${state === 'cur' && s.maxDays ? `<small class="${stageOverdue(c) ? 'bad' : 'muted'}">⏱ ${t('{a} من {b} يوم', { a: stageDays(c), b: s.maxDays })}</small>` : ''}</div>`;
   }).join('')}</div>`;
 }
 // علاقة كاتب المتابعة بالعميل، ليظهر لرجل البيع ما قام به زميله المساعد
@@ -6097,6 +6342,9 @@ function customerTimeline(c) {
     ev.push({ at: tk.createdAt, ic: '🛠', title: t('طلب دعم فني {no}', { no: tk.no }), text: tk.desc, user: tk.createdBy });
     tk.updates.forEach(u => ev.push({ at: u.at, ic: '🛠', title: `${tk.no} · ${t(TICKET_STATUS[u.status])}`, text: u.text, user: u.userId }));
   });
+  // لا يظهر لرجل البيع ما قام به غيره مع العميل إلا بحسب قواعد رؤية التواصل في فريقه
+  const seen = ev.filter(e => contactSeen(c, e.user));
+  ev.length = 0; ev.push(...seen);
   ev.sort((a, b) => String(b.at).localeCompare(String(a.at)));
   if (!ev.length) return `<div class="card empty">${t('لم تُسجَّل أي متابعة بعد')}</div>`;
   return `<ul class="timeline card">${ev.map(e => `<li><div class="when"><span aria-hidden="true">${e.ic}</span> ${fmtDT(e.at)} · <b>${esc(userName(e.user))}</b> ${relationTag(c, e.user)}${e.stage ? ` · ${esc(label(e.stage))}` : ''}</div><div class="tl-title">${esc(e.title)} ${e.html || ''}${e.fid && (e.user === ME.id || can('customers.edit')) ? ` <button class="btn sm" data-efu="${e.fid}" aria-label="${t('تعديل')}">✎</button>` : ''}</div>${e.text ? `<div>${esc(e.text)}</div>` : ''}${e.extra ? `<div class="when">${esc(e.extra)}</div>` : ''}</li>`).join('')}</ul>`;
@@ -6120,7 +6368,7 @@ function openCustomer(id, tab = 'journey') {
   const c = custById(id);
   if (!c) return;
   // العميل المستبعد: تفتحه الإدارة دائمًا، ويفتحه من كان يراه قبل الاستبعاد
-  const archivedOk = c.archived && (ME.role === 'owner' || can('customers.view_all') || customerVisible({ ...c, archived: false }));
+  const archivedOk = c.archived && (isAdmin() || can('customers.view_all') || customerVisible({ ...c, archived: false }));
   if (!customerVisible(c) && !archivedOk) { toast(t('هذا العميل خارج نطاق صلاحياتك'), 'err'); return; }
   audit('view', 'customer', c.id, 'فتح ملف العميل: {name}', { name: c.name });
   const back = document.createElement('div');
@@ -6134,7 +6382,7 @@ function openCustomer(id, tab = 'journey') {
   const draw = () => {
     const season = customerSeason(c);
     const orders = DB.orders.filter(o => o.customerId === c.id && orderSeen(o));
-    const history = DB.audit.filter(a => a.entityId === c.id && a.changes?.length);
+    const history = DB.audit.filter(a => a.entityId === c.id && a.changes?.length && contactSeen(c, a.userId));
     const after = afterSalesOf(c.id);
     const tickets = c.market === 'egypt' && can('support.view') ? DB.tickets.filter(x => x.customerId === c.id) : [];
     const showSupport = c.market === 'egypt' && can('support.view');
@@ -6174,7 +6422,7 @@ function openCustomer(id, tab = 'journey') {
     } else if (tab === 'info') {
       const kv = (k, v) => `<div><div class="k">${k}</div><div class="val">${v || '<span class="muted">—</span>'}</div></div>`;
       const assistants = DB.users.filter(u => (u.assists || []).includes(c.ownerId) && !(c.assistantIds || []).includes(u.id)).map(u => u.id);
-      const shared = sharesOf(c).filter(s => sharedWith(c, s.userId)).map(s => `${esc(userName(s.userId))} <span class="muted">(${t('عيّنه {u} في {d}', { u: esc(userName(s.by)), d: fmtDate(s.at) })})</span>`).join('<br>');
+      const shared = sharesOf(c).filter(s => sharedWith(c, s.userId)).filter(s => contactSeen(c, s.userId)).map(s => `${esc(userName(s.userId))}${contactSeen(c, s.by) ? ` <span class="muted">(${t('عيّنه {u} في {d}', { u: esc(userName(s.by)), d: fmtDate(s.at) })})</span>` : ''}`).join('<br>');
       body.innerHTML = `<div class="card"><div class="kv">
         ${c.buyerClass ? kv(t('تصنيف العميل المشتري'), buyerClassPill(c.buyerClass)) : ''}${kv(t('تصنيف العميل'), c.category ?`${categoryPill(c.category)}${c.partnerId ? ` <span class="muted">${t('مسجل في قائمة الموزعين')}</span>` : ''}` : '')}${agentVisible(DB.distributors.find(x => x.id === c.viaDistributorId)) ? kv(t('عن طريق الوكيل أو الموزع'), esc(distName(c.viaDistributorId))) : ''}${c.market === 'intl' && agentAccess() !== 'none' ? kv(t('وكيل الدولة'), esc(territoryPartners(c).map(d => d.name).join('، '))) : ''}
         ${kv(t('رقم الهاتف 1'), phoneLink(c.phone1))}${kv(t('رقم الهاتف 2'), phoneLink(c.phone2))}${kv(t('أرقام إضافية'), [c.phone3, c.phone4].filter(Boolean).map(phoneLink).join('<br>'))}
@@ -6247,7 +6495,7 @@ function openCustomer(id, tab = 'journey') {
 function openTransferCustomer(c, onDone) {
   const targets = transferTargets();
   const supportOk = c.market === 'egypt' && can('support.create');
-  const moveOk = ME.role === 'owner' || can('customers.assign') || c.ownerId === ME.id || ledTeam()?.leaderId === ME.id;
+  const moveOk = isAdmin() || can('customers.assign') || c.ownerId === ME.id || ledTeam()?.leaderId === ME.id;
   let to = '', kind = 'follow';
   const kinds = [['follow', 'للمتابعة معه', 'يبقى المسؤول كما هو، ويتابع الزميل العميل ويرى كل متابعة'], ...(moveOk ? [['move', 'نقل المسؤولية بالكامل', 'يصبح الزميل هو المسؤول عن العميل']] : []), ...(supportOk ? [['support', 'للدعم الفني', 'يُنشأ طلب دعم فني مُسند للزميل ويتابع العميل']] : [])];
   const m = openModal({
@@ -6295,7 +6543,7 @@ function openEditCustomer(id, onDone) {
       <div class="field"><label>${t('نوع المحصول')}</label>${cropPicker()}</div>${cropDetailsField(c)}
       ${farmStateField(c, 'e')}
       ${deviceFields(c)}
-      <div class="grid3"><div class="field"><label>${t('مصدر المعرفة')}</label><select class="inp" data-f="source">${optsT(DB.lists.source, c.source, t('اختر'))}</select></div><div class="field"><label>${t('التقييم')}</label><select class="inp" data-f="rating">${optsT(RATINGS, c.rating)}</select></div><div class="field"><label>${t('تاريخ المتابعة')}</label><input class="inp" type="date" data-f="followupDate" value="${c.followupDate}"></div></div>
+      <div class="grid3"><div class="field"><label>${t('مصدر المعرفة')}</label><select class="inp" data-f="source">${optsT(DB.lists.source, c.source, t('اختر'))}</select></div><div class="field"><label>${t('التقييم')}</label><select class="inp" data-f="rating">${optsT(RATINGS, c.rating)}</select></div><div class="field"><label>${t('تاريخ المتابعة')}</label><input class="inp" type="date" data-f="followupDate" value="${c.followupDate}" ${callGate(c) ? `disabled title="${esc(callGateText(callGate(c)))}"` : ''}></div></div>
       ${viaField(d)}
       ${exhibitionField(c)}
       ${effortKindField(c)}
@@ -6509,9 +6757,30 @@ function resumePendingCall() {
   if (p && p.userId === ME.id && custById(p.customerId) && !$('.fu-modal')) openFollowup(p.customerId, { locked: true, onDone: () => route() });
 }
 
-function openFollowup(customerId, { locked, onDone, phase } = {}) {
+function openFollowup(customerId, opt = {}) {
+  const c = custById(customerId);
+  if (!c) return;
+  // عملاء مصر المطلوب متابعتهم اليوم: تُجلب المكالمات أولًا، ولا تُفتح المتابعة دون أي اتصال اليوم (إلا بعد بدء مكالمة من النظام)
+  if (!opt.locked && opt.phase !== 'after' && callGate(c)) {
+    refreshCalls(true).then(() => {
+      const g = callGate(c);
+      if (g?.state === 'none') {
+        const m = openModal({ title: t('لم يتم الاتصال بالعميل'), body: `<div class="demo-banner">⚠ ${esc(callGateText(g))}</div>`, footer: `${can('customers.view_phones') ? `<button class="btn primary call" id="gCall">📞 ${t('اتصال الآن')}</button>` : ''}<button class="btn" id="gNo">${t('رجوع')}</button>` });
+        $('#gNo', m.el).onclick = m.close;
+        const gc = $('#gCall', m.el);
+        if (gc) gc.onclick = () => { m.close(); startCall(c.id); };
+        return;
+      }
+      openFollowupForm(customerId, opt);
+    });
+    return;
+  }
+  openFollowupForm(customerId, opt);
+}
+function openFollowupForm(customerId, { locked, onDone, phase } = {}) {
   const c = custById(customerId);
   let outcome = 'تم الرد', viaVoice = false;
+  const timed = c.market === 'egypt' && phase !== 'after';
   const m = openModal({
     title: t(phase === 'after' ? 'متابعة ما بعد البيع: {name}' : 'متابعة: {name}', { name: esc(c.name) }), locked,
     body: `<div class="fu-modal"></div>
@@ -6520,12 +6789,25 @@ function openFollowup(customerId, { locked, onDone, phase } = {}) {
       <div class="mic-box"><button type="button" class="mic" id="mic" aria-label="${t('تسجيل صوتي')}">🎙</button><div class="mic-status" id="ms"></div></div>
       <div class="field"><label>${t('نص المتابعة')}</label><textarea class="inp" id="txt" rows="4" placeholder="${t('يظهر الكلام هنا ويمكن تعديله')}"></textarea></div>
       <div class="field"><label>${t('المتابعة التالية')} <span class="req">*</span></label><div class="chips" id="quick">${[['غدًا', 1], ['بعد 3 أيام', 3], ['بعد أسبوع', 7], ['بعد شهر', 30]].map(([l, n]) => `<button type="button" class="chip" data-n="${n}">${t(l)}</button>`).join('')}<button type="button" class="chip" data-n="">${t('لا توجد متابعة (إغلاق)')}</button></div>
-        <input class="inp mt" type="date" id="next" min="${today()}" value="${addDays(today(), 3)}"></div>
+        <div class="fu-when mt"><input class="inp" type="date" id="next" min="${today()}" value="${addDays(today(), 3)}">${timed ? `<input class="inp" type="time" id="ntime" aria-label="${t('وقت المتابعة')}" title="${t('وقت المتابعة (اختياري): يصلك تذكير في هذا الوقت')}">` : ''}</div>
+        ${timed ? `<small class="muted">${t('الوقت اختياري: إذا طلب العميل الاتصال في ساعة محددة يصلك تذكير في موعدها')}</small>` : ''}
+        <div id="gateBox"></div></div>
       <div class="grid2"><div class="field"><label>${t('مرحلة العميل')}</label><select class="inp" id="stg" ${can('stages.move') ? '' : 'disabled'}>${opts(stagesFor(c).map(s => [s.id, label(s)]), c.stageId)}</select></div>
       <div class="field"><label>${t('تحديث تقييم العميل')}</label><select class="inp" id="rate">${optsT(RATINGS, c.rating)}</select></div></div>`,
     footer: `<button class="btn primary" id="save">${t('حفظ المتابعة')}</button>`,
   });
-  const txt = $('#txt', m.el), next = $('#next', m.el);
+  const txt = $('#txt', m.el), next = $('#next', m.el), ntime = $('#ntime', m.el);
+  // قفل الموعد الجديد حتى تُرصد مكالمة كافية اليوم، مع زر لإعادة الفحص بعد انتهاء المكالمة
+  let gate = phase === 'after' ? null : callGate(c);
+  const drawGate = () => {
+    const box = $('#gateBox', m.el);
+    [next, ntime, ...$$('#quick .chip', m.el)].forEach(x => { if (x) x.disabled = !!gate; });
+    box.innerHTML = gate ? `<div class="demo-banner mt">⚠ ${esc(gate.state === 'none' ? t('لم تصل مكالمتك مع العميل من تطبيق Delta Connect بعد. بعد انتهاء المكالمة انتظر قليلًا ثم اضغط «تحقق من المكالمة». يمكنك حفظ الملاحظة الآن ويبقى موعد المتابعة كما هو.') : callGateText(gate))} <button type="button" class="btn sm" id="gRe">🔄 ${t('تحقق من المكالمة')}</button></div>` : '';
+    const re = $('#gRe', m.el);
+    if (re) re.onclick = async () => { re.disabled = true; await refreshCalls(true); gate = callGate(c); drawGate(); if (!gate) toast(t('تم رصد المكالمة، ويمكنك تحديد موعد المتابعة'), 'ok'); };
+  };
+  drawGate();
+  if (gate) refreshCalls(true).then(() => { if (document.body.contains(m.el)) { gate = callGate(c); drawGate(); } });
   const stopMic = bindMic(m.el, { mic: '#mic', status: '#ms', input: '#txt', onVoice: () => { viaVoice = true; } });
   $$('#oc .chip', m.el).forEach(b => b.onclick = () => {
     outcome = b.dataset.o;
@@ -6538,24 +6820,26 @@ function openFollowup(customerId, { locked, onDone, phase } = {}) {
     stopMic();
     const text = txt.value.trim();
     if (outcome === 'تم الرد' && !text) { toast(t('سجّل المتابعة صوتيًا أو اكتب ملخص المكالمة'), 'err'); return; }
-    if (!next.value && !['رقم خطأ', 'غير مهتم', 'تم البيع'].includes(outcome) && !confirm(t('هل تريد إغلاق العميل دون متابعة قادمة؟'))) return;
+    if (!gate && !next.value && !['رقم خطأ', 'غير مهتم', 'تم البيع'].includes(outcome) && !confirm(t('هل تريد إغلاق العميل دون متابعة قادمة؟'))) return;
     const stageSel = $('#stg', m.el).value;
-    addFollowup(customerId, { text: text || tv(outcome), outcome, nextDate: next.value, viaVoice, rating: $('#rate', m.el).value, stageId: can('stages.move') && stageSel !== c.stageId ? stageSel : '', phase });
+    addFollowup(customerId, { text: text || tv(outcome), outcome, nextDate: next.value, nextTime: ntime?.value || '', keepNext: !!gate, viaVoice, rating: $('#rate', m.el).value, stageId: can('stages.move') && stageSel !== c.stageId ? stageSel : '', phase });
     localStorage.removeItem(PENDING_CALL);
     m.close();
-    toast(t('تم تسجيل المتابعة'), 'ok');
+    toast(gate ? t('سُجّلت الملاحظة، وبقي موعد المتابعة كما هو حتى تتصل بالعميل') : t('تم تسجيل المتابعة'), gate ? 'info' : 'ok');
     onDone && onDone();
   };
 }
 
 // على الموبايل يظهر كل صف كبطاقة، وعنوان كل خانة من data-label
-const callRow = c => `<tr class="click" data-id="${c.id}"><td class="sticky-col card-title" data-label="">${esc(c.name)}</td><td data-label="${t('الهاتف')}">${phoneLink(c.phone1)}</td><td data-label="${t('الموقع')}">${esc(custLocation(c))}</td><td data-label="${t('المحصول')}">${esc(c.crops.map(tv).join(LANG === 'en' ? ', ' : '، '))}</td><td data-label="${t('التقييم')}">${ratingPill(c.rating)}</td><td data-label="${t('المرحلة')}">${stagePill(c)}</td><td data-label="${t('المتابعة')}">${followPill(c.followupDate)}</td>${can('customers.view_all') ? `<td data-label="${t('رجل البيع')}">${esc(userName(c.ownerId))}</td>` : ''}<td class="wrap card-wide" data-label="${t('آخر متابعة')}">${esc((followupsOf(c.id)[0]?.text || '').slice(0, 70))}</td><td class="card-wide" data-label="">${can('followups.add') && can('customers.view_phones') ? `<button class="btn sm call" data-call="${c.id}">📞 ${t('اتصال')}</button>` : ''}</td></tr>`;
+const callRow = c => `<tr class="click" data-id="${c.id}"><td class="sticky-col card-title" data-label="">${esc(c.name)}</td><td data-label="${t('الهاتف')}">${phoneLink(c.phone1)}</td><td data-label="${t('الموقع')}">${esc(custLocation(c))}</td><td data-label="${t('المحصول')}">${esc(c.crops.map(tv).join(LANG === 'en' ? ', ' : '، '))}</td><td data-label="${t('التقييم')}">${ratingPill(c.rating)}</td><td data-label="${t('المرحلة')}">${stagePill(c)}</td><td data-label="${t('المتابعة')}">${followPill(c.followupDate)}${c.followupTime && c.followupDate ? ` <span class="pill p-blue" dir="ltr">🕒 ${esc(fmtClock(c.followupTime))}</span>` : ''}</td>${can('customers.view_all') ? `<td data-label="${t('رجل البيع')}">${esc(userName(c.ownerId))}</td>` : ''}<td class="wrap card-wide" data-label="${t('آخر متابعة')}">${esc((followupsOf(c.id)[0]?.text || '').slice(0, 70))}</td><td class="card-wide" data-label="">${can('followups.add') && can('customers.view_phones') ? `<button class="btn sm call" data-call="${c.id}">📞 ${t('اتصال')}</button>` : ''}</td></tr>`;
 const callHead = () => `<thead><tr><th class="sticky-col">${t('الاسم')}</th><th>${t('الهاتف')}</th><th>${t('الموقع')}</th><th>${t('المحصول')}</th><th>${t('التقييم')}</th><th>${t('المرحلة')}</th><th>${t('المتابعة')}</th>${can('customers.view_all') ? `<th>${t('رجل البيع')}</th>` : ''}<th>${t('آخر متابعة')}</th><th></th></tr></thead>`;
 function bindCallRows(el) {
   $$('[data-call]', el).forEach(b => b.onclick = e => { e.stopPropagation(); startCall(b.dataset.call); });
   $$('tr.click[data-id]', el).forEach(tr => tr.onclick = () => openCustomer(tr.dataset.id));
 }
-const ratingSort = (a, b) => RATINGS.indexOf(a.rating) - RATINGS.indexOf(b.rating);
+const ratingSort = (a, b) => (a.followupTime || '99').localeCompare(b.followupTime || '99') || RATINGS.indexOf(a.rating) - RATINGS.indexOf(b.rating);
+// «17:00» ← «5:00 م»
+const fmtClock = hm => { const [h, m] = String(hm || '').split(':').map(Number); return isNaN(h) ? '' : `${h % 12 || 12}:${String(m || 0).padStart(2, '0')} ${t(h < 12 ? 'ص' : 'م')}`; };
 
 // ------- إنجاز اليوم: ما سجّله الموظف اليوم من عملاء ومتابعات وطلبات -------
 // التواريخ محفوظة بتوقيت جرينتش، فيُقارن اليوم بالتوقيت المحلي حتى لا تضيع أعمال ما بعد منتصف الليل
@@ -6576,6 +6860,8 @@ function todayWork(day, who) {
   });
   DB.followups.forEach(f => {
     if (!mine(f.userId) || localDay(f.at) !== day) return;
+    const fc = custById(f.customerId);
+    if (fc && !contactSeen(fc, f.userId)) return;
     items.push({ at: f.at, kind: 'fu', userId: f.userId, c: custById(f.customerId), outcome: f.outcome, text: f.text, next: f.nextDate, voice: f.viaVoice });
   });
   // المكالمات المرصودة من تطبيق Delta Connect تُحسب في إنجاز اليوم تلقائيًا حتى لو لم تُكتب متابعة
@@ -6583,7 +6869,7 @@ function todayWork(day, who) {
     const idx = callCustomerIndex();
     CALLS.items.forEach(x => {
       const at = new Date(x.at).toISOString(), c = idx.get(x.n);
-      if (!c || !customerVisible(c) || !mine(x.userId) || localDay(at) !== day) return;
+      if (!c || !customerVisible(c) || !mine(x.userId) || !contactSeen(c, x.userId) || localDay(at) !== day) return;
       items.push({ at, kind: 'call', userId: x.userId, c, call: x, text: callPhoneText(x) });
     });
   }
@@ -6908,6 +7194,112 @@ function openMailLog() {
   openModal({ title: t('سجل البريد اليومي'), wide: true, body: list.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('الوقت')}</th><th>${t('إلى')}</th><th>${t('متابعات')}</th><th>${t('متأخرة')}</th><th>${t('أقساط')}</th><th>${t('الحالة')}</th></tr></thead><tbody>${list.map(x => `<tr><td>${fmtDT(x.at)}</td><td class="ltr">${esc(x.to)}</td><td>${x.due}</td><td>${x.late}</td><td>${x.inst}</td><td><span class="pill p-gray">${t('محاكاة')}</span></td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${t('لا توجد رسائل بعد')}</div>` });
 }
 
+// ------- المتابعات المتأخرة: لمسؤول الفريق والإدارة، لإعادة جدولتها وتوزيعها على الفريق -------
+// العميل المشترك يظهر عليه أنه مشترك وبين من، ويمكن تعيين متابعته لأحد متابعيه أو لزميل آخر في الفريق
+const canRedistribute = () => !!ME && (isAdmin() || isTeamLeader() || isSalesManager());
+const lateState = { rep: '', min: '', q: '', sel: new Set() };
+function lateList() {
+  const td = today(), st = lateState, q = st.q.trim().toLowerCase();
+  return overdue().filter(c => {
+    if (st.rep && !followedBy(c, st.rep)) return false;
+    if (st.min && daysBetween(c.followupDate, td) < +st.min) return false;
+    if (q && !(c.name.toLowerCase().includes(q) || (c.code || '').toLowerCase().includes(q))) return false;
+    return true;
+  }).sort((a, b) => a.followupDate.localeCompare(b.followupDate));
+}
+const followersHtml = c => {
+  const ids = followersOf(c);
+  return `${ids.map((id, i) => `<span class="pill ${i ? 'p-after' : 'p-blue'}">${i ? '🔗 ' : ''}${esc(userName(id))}</span>`).join(' ')}${ids.length > 1 ? `<div class="muted" style="font-size:12px">${esc(t('مشترك بين {u}', { u: ids.map(userName).join(' و') }))}</div>` : ''}`;
+};
+function viewLate(root) {
+  if (!canRedistribute()) { root.innerHTML = `<div class="card empty">${t('هذه الصفحة لمسؤولي الفرق والإدارة')}</div>`; return; }
+  const st = lateState, td = today(), all = lateList();
+  [...st.sel].forEach(id => { if (!all.some(c => c.id === id)) st.sel.delete(id); });
+  const reps = [...new Set(overdue().flatMap(followersOf))].filter(id => userById(id));
+  root.innerHTML = `<div class="page-head"><h1>${t('المتابعات المتأخرة')}</h1><span class="spacer"></span><div class="hint">${t('كل المتابعات التي فات موعدها لعملاء فريقك. حدّد العملاء ثم أعد جدولتهم ووزّعهم على أعضاء الفريق.')}</div></div>
+  <div class="kpis"><div class="kpi alert"><div class="l">${t('متابعات متأخرة')}</div><div class="v">${overdue().length}</div></div><div class="kpi"><div class="l">${t('منها مشتركة')}</div><div class="v">${overdue().filter(c => followersOf(c).length > 1).length}</div></div><div class="kpi"><div class="l">${t('متأخرة أكثر من أسبوع')}</div><div class="v">${overdue().filter(c => daysBetween(c.followupDate, td) > 7).length}</div></div></div>
+  <div class="filters"><input class="inp search" id="lq" placeholder="${t('ابحث بالاسم أو الكود')}" value="${esc(st.q)}">
+    <select class="inp" id="lrep" aria-label="${t('المتابع')}">${opts(reps.map(id => [id, `${userName(id)} (${overdue().filter(c => followedBy(c, id)).length})`]), st.rep, t('كل المتابعين'))}</select>
+    <select class="inp" id="lmin" aria-label="${t('مدة التأخير')}">${opts([['1', t('متأخرة يومًا فأكثر')], ['3', t('3 أيام فأكثر')], ['7', t('أسبوع فأكثر')], ['30', t('شهر فأكثر')]], st.min, t('كل مدد التأخير'))}</select></div>
+  <div class="filters bulk-bar"><b>${t('المحدد: {n}', { n: st.sel.size })}</b><input class="inp" type="number" min="1" id="lN" style="max-width:110px" placeholder="${t('العدد')}"><button class="btn sm" id="lTop">${t('تحديد أول العدد')}</button><button class="btn sm" id="lAll">${t('تحديد كل المعروض ({n})', { n: all.length })}</button>${st.sel.size ? `<button class="btn sm" id="lClr">${t('إلغاء التحديد')}</button>` : ''}<span class="spacer"></span><button class="btn primary sm" id="lGo" ${st.sel.size ? '' : 'disabled'}>📅 ${t('إعادة الجدولة والتوزيع')}</button></div>
+  ${all.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th class="sel-col"><input type="checkbox" id="lPage" ${all.length && all.every(c => st.sel.has(c.id)) ? 'checked' : ''} aria-label="${t('تحديد الكل')}"></th><th class="sticky-col">${t('العميل')}</th><th>${t('المتابعون')}</th><th>${t('موعد المتابعة')}</th><th>${t('التأخير')}</th><th>${t('المرحلة')}</th><th>${t('آخر متابعة')}</th><th>${t('معيّنة لـ')}</th></tr></thead><tbody>${all.slice(0, 400).map(c => {
+    const late = daysBetween(c.followupDate, td), last = followupsOf(c.id)[0];
+    return `<tr class="click" data-id="${c.id}"><td class="sel-col" data-label=""><input type="checkbox" data-ls="${c.id}" ${st.sel.has(c.id) ? 'checked' : ''} aria-label="${t('تحديد')}"></td><td class="sticky-col card-title" data-label="">${esc(c.name)} <span class="muted">${esc(c.code || '')}</span></td><td data-label="${t('المتابعون')}">${followersHtml(c)}</td><td data-label="${t('موعد المتابعة')}">${fmtDate(c.followupDate)}</td><td data-label="${t('التأخير')}"><span class="pill ${late > 7 ? 'p-red' : 'p-orange'}">${t('{n} يوم', { n: late })}</span></td><td data-label="${t('المرحلة')}">${stagePill(c)}</td><td class="wrap card-wide" data-label="${t('آخر متابعة')}">${last ? `<span class="muted">${fmtDate(last.at.slice(0, 10))} · ${esc(userName(last.userId))}</span><br>${esc(String(last.text || '').slice(0, 80))}` : '—'}</td><td data-label="${t('معيّنة لـ')}">${c.lateAssign && c.lateAssign.date === c.followupDate ? esc(userName(c.lateAssign.to)) : '—'}</td></tr>`;
+  }).join('')}</tbody></table>${all.length > 400 ? `<div class="pager">${t('يظهر أول 400، استخدم التصفية لعرض الباقي')}</div>` : ''}</div>` : `<div class="card empty">${t('لا توجد متابعات متأخرة')}</div>`}`;
+  const redraw = () => viewLate(root);
+  $('#lq', root).oninput = e => { st.q = e.target.value; clearTimeout(viewLate.tm); viewLate.tm = setTimeout(() => { redraw(); const q = $('#lq', root); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }, 300); };
+  $('#lrep', root).onchange = e => { st.rep = e.target.value; redraw(); };
+  $('#lmin', root).onchange = e => { st.min = e.target.value; redraw(); };
+  $$('[data-ls]', root).forEach(cb => cb.onchange = () => { cb.checked ? st.sel.add(cb.dataset.ls) : st.sel.delete(cb.dataset.ls); redraw(); });
+  $('#lPage', root)?.addEventListener('change', e => { all.forEach(c => e.target.checked ? st.sel.add(c.id) : st.sel.delete(c.id)); redraw(); });
+  $('#lTop', root).onclick = () => { const n = +$('#lN', root).value; if (!n) { toast(t('اكتب عدد العملاء'), 'err'); return; } st.sel.clear(); all.slice(0, n).forEach(c => st.sel.add(c.id)); redraw(); };
+  $('#lAll', root).onclick = () => { all.forEach(c => st.sel.add(c.id)); redraw(); };
+  $('#lClr', root)?.addEventListener('click', () => { st.sel.clear(); redraw(); });
+  $('#lGo', root).onclick = () => openLateAssign(all.filter(c => st.sel.has(c.id)), () => { st.sel.clear(); redraw(); });
+  $$('tr.click[data-id]', root).forEach(tr => tr.onclick = e => { if (e.target.closest('.sel-col')) return; openCustomer(tr.dataset.id); });
+}
+function openLateAssign(list, onDone) {
+  if (!list.length) return;
+  // من يمكن التوزيع عليهم: أعضاء الفريق (ومن خارج الفرق للإدارة)، وأنا
+  const people = [ME, ...transferTargets()].filter((u, i, a) => u && a.findIndex(x => x.id === u.id) === i);
+  const shared = list.filter(c => followersOf(c).length > 1).length;
+  const m = openModal({
+    title: t('إعادة جدولة وتوزيع {n} متابعة', { n: list.length }), wide: true,
+    body: `<div class="grid3"><div class="field"><label>${t('تبدأ من يوم')} <span class="req">*</span></label><input class="inp" type="date" id="ad" min="${today()}" value="${today()}"></div>
+      <div class="field"><label>${t('عدد المتابعات في اليوم لكل شخص')}</label><input class="inp" type="number" min="1" id="ap" value="15"></div>
+      <div class="field"><label>${t('طريقة التوزيع')}</label><select class="inp" id="am"><option value="keep">${t('كل عميل لمتابعه الحالي')}</option><option value="spread">${t('بالتساوي على المحددين')}</option></select></div></div>
+      <div class="field" id="apeople"><label>${t('التوزيع على')}</label><div class="chips">${people.map(u => `<button type="button" class="chip" data-ap="${u.id}">${esc(u.id === ME.id ? t('أنا') : u.name)}</button>`).join('')}</div><small class="muted">${t('من لا يتابع العميل يُضاف متابعًا مشتركًا له ويصله إشعار')}</small></div>
+      ${shared ? `<div class="demo-banner">🔗 ${t('منها {n} عميل مشترك بين أكثر من شخص، ويظهر في الجدول بين من. إذا اخترت التوزيع بالتساوي يُعيَّن لمن يقع عليه الدور سواء كان من متابعيه أو زميلًا آخر.', { n: shared })}</div>` : ''}
+      <div class="field"><label>${t('ملاحظة للمتابعة')}</label><textarea class="inp" id="an" rows="2" placeholder="${t('اختياري')}"></textarea></div>
+      <div id="aprev"></div>`,
+    footer: `<button class="btn primary" id="asv">${t('حفظ الجدولة')}</button>`,
+  });
+  const picked = new Set();
+  const toggleMode = () => { $('#apeople', m.el).style.display = $('#am', m.el).value === 'spread' ? '' : 'none'; preview(); };
+  const plan = () => {
+    const start = $('#ad', m.el).value, per = Math.max(1, +$('#ap', m.el).value || 1), mode = $('#am', m.el).value;
+    const ppl = [...picked];
+    if (!start || (mode === 'spread' && !ppl.length)) return null;
+    const load = {};
+    return list.map((c, i) => {
+      const to = mode === 'spread' ? ppl[i % ppl.length] : (followedBy(c, c.lateAssign?.to) && c.lateAssign?.to) || c.ownerId;
+      const k = load[to] = (load[to] || 0) + 1;
+      return { c, to, date: addDays(start, Math.floor((k - 1) / per)) };
+    });
+  };
+  const preview = () => {
+    const p = plan(), box = $('#aprev', m.el);
+    if (!p) { box.innerHTML = `<div class="muted">${t('اختر تاريخ البداية ومن ستُوزَّع عليهم المتابعات')}</div>`; return; }
+    const by = {};
+    p.forEach(x => { const r = by[x.to] = by[x.to] || { n: 0, last: x.date }; r.n++; if (x.date > r.last) r.last = x.date; });
+    box.innerHTML = `<table class="tbl"><thead><tr><th>${t('الشخص')}</th><th>${t('عدد المتابعات')}</th><th>${t('حتى يوم')}</th></tr></thead><tbody>${Object.entries(by).map(([id, r]) => `<tr><td>${esc(userName(id))}</td><td>${r.n}</td><td>${fmtDate(r.last)}</td></tr>`).join('')}</tbody></table>`;
+  };
+  $$('[data-ap]', m.el).forEach(b => b.onclick = () => { picked.has(b.dataset.ap) ? picked.delete(b.dataset.ap) : picked.add(b.dataset.ap); b.classList.toggle('on', picked.has(b.dataset.ap)); preview(); });
+  ['#ad', '#ap'].forEach(s => $(s, m.el).oninput = preview);
+  $('#am', m.el).onchange = toggleMode;
+  toggleMode();
+  $('#asv', m.el).onclick = () => {
+    const p = plan();
+    if (!p) { toast(t('اختر تاريخ البداية ومن ستُوزَّع عليهم المتابعات'), 'err'); return; }
+    const note = $('#an', m.el).value.trim();
+    const share = {}, notify = {};
+    p.forEach(({ c, to, date }) => {
+      const from = c.followupDate;
+      c.followupDate = date; c.followupTime = ''; c.followupTimeBy = '';
+      c.lateAssign = { to, by: ME.id, at: nowStamp(), date, note };
+      audit('edit', 'customer', c.id, 'إعادة جدولة متابعة متأخرة: {name}', { name: c.name }, [{ field: 'تاريخ المتابعة', from: fmtDate(from), to: fmtDate(date) }, { field: 'المتابعة على', from: '', to: userName(to) }]);
+      if (to === ME.id && followedBy(c, to)) return;
+      (followedBy(c, to) ? notify : share)[to] = [...((followedBy(c, to) ? notify : share)[to] || []), c.id];
+    });
+    const text = note || t('أُعيدت جدولة متابعات متأخرة لك');
+    Object.entries(share).forEach(([u, ids]) => shareCustomers(ids, [u], text));
+    Object.entries(notify).forEach(([u, ids]) => addNotice(u, 'follow', ids, text));
+    saveDB();
+    m.close();
+    toast(t('أُعيدت جدولة {n} متابعة', { n: p.length }), 'ok');
+    onDone && onDone();
+  };
+}
 </script>
 <script>
 // ------- أداء الفريق: المكالمات وسرعة الرد وضغط العمل وتذكير الأقساط لكل موظف -------
@@ -6915,7 +7307,7 @@ function openMailLog() {
 const perfState = { period: 'today' };
 const PERF_PERIODS = [['today', 'اليوم'], ['yesterday', 'أمس'], ['7d', 'آخر 7 أيام'], ['month', 'هذا الشهر']];
 // الصفحة للإدارة (الشركة كلها) ولمسؤولي الفرق (فريق كل منهم فقط عبر inMyScope)، ولا تظهر لغيرهم
-const canSeeTeamPerf = () => !!ME && (ME.role === 'owner' || isSalesManager() || isTeamLeader() || (!teamOfUser(ME.id) && can('analytics.team') && !can('customers.hold')));
+const canSeeTeamPerf = () => !!ME && (isAdmin() || isSalesManager() || isTeamLeader() || (!teamOfUser(ME.id) && can('analytics.team') && !can('customers.hold')));
 function perfRange(p) {
   const d0 = new Date(); d0.setHours(0, 0, 0, 0);
   const day = 86400000, s = d0.getTime();
@@ -6925,7 +7317,8 @@ function perfRange(p) {
   return [s, s + day];
 }
 function perfUsers() {
-  if (!canSeeTeamPerf()) return [ME];
+  // مسؤول الفريق الذي لا يرى تواصل أعضاء فريقه (فريق د. جمعة) يرى أداءه هو فقط
+  if (!canSeeTeamPerf() || ledTeam()?.leaderCalls === false && !isAdmin() && !isSalesManager()) return [ME];
   const callers = new Set(CALLS.items.map(x => x.userId));
   return DB.users.filter(u => u.active && inMyScope(u.id) && (userCan(u, 'customers.hold') || callers.has(u.id)));
 }
@@ -7455,8 +7848,8 @@ const REVIEW_LABELS = { accounts: 'بانتظار مراجعة الحسابات'
 // منذ 2026-12-09 بطلب الإدارة: الطلبية تُسجَّل مباشرة دون مراجعة الحسابات أو اعتماد الإدارة، ويصل الإشعار للجميع.
 // دوال المراجعة باقية فقط للطلبيات القديمة التي ما زالت بانتظار المراجعة
 // صاحب الشركة عنده كل الصلاحيات تلقائيًا، لكن التعديل المالي لمدير الحسابات وحده، والإدارة بتعتمد بس
-const canFinance = () => !!ME && ME.role !== 'owner' && can('finance.manage');
-const isOwnerUser = () => ME?.role === 'owner';
+const canFinance = () => !!ME && !isAdmin() && can('finance.manage');
+const isOwnerUser = () => isAdmin();
 // رفع المبيعات السابقة والمتأخرات: الإدارة والحسابات وكل من يرفع ملفات العملاء (رجل البيع يرفع عملاءه ومتأخراته باسمه)
 const canImportSales = () => !!ME && (isOwnerUser() || canFinance() || can('customers.import'));
 // من يرفع لغيره: الإدارة والحسابات ومن يوزع العملاء. غيرهم تُسجَّل مبيعاتهم المرفوعة باسمهم هم
@@ -10168,13 +10561,14 @@ function viewTeam(root) {
   const st = teamState;
   const seeUsers = can('users.manage') || can('users.create');
   if (!seeUsers && st.tab === 'users') st.tab = 'roles';
-  root.innerHTML = `<div class="page-head"><h1>${t('المستخدمون والصلاحيات')}</h1><span class="spacer"></span>${st.tab === 'users' && can('users.create') ? `<button class="btn primary" id="add">+ ${t('مستخدم جديد')}</button>` : ''}${st.tab === 'roles' && can('roles.manage') ? `<button class="btn primary" id="addR">+ ${t('دور جديد')}</button>` : ''}<div class="hint">${t('لكل شخص اسم مستخدم وكلمة مرور خاصة به، ويختار كلمة مروره بنفسه عند أول دخول. تسجيل المستخدمين الجدد تفتحه إدارة الشركة لمن تحدده')}</div></div>
+  root.innerHTML = `<div class="page-head"><h1>${t('المستخدمون والصلاحيات')}</h1><span class="spacer"></span>${st.tab === 'users' && isAdmin() && cloudMode ? `<button class="btn" id="pushSt">🔔 ${t('حالة الإشعارات')}</button>` : ''}${st.tab === 'users' && can('users.create') ? `<button class="btn primary" id="add">+ ${t('مستخدم جديد')}</button>` : ''}${st.tab === 'roles' && can('roles.manage') ? `<button class="btn primary" id="addR">+ ${t('دور جديد')}</button>` : ''}<div class="hint">${t('لكل شخص اسم مستخدم وكلمة مرور خاصة به، ويختار كلمة مروره بنفسه عند أول دخول. تسجيل المستخدمين الجدد تفتحه إدارة الشركة لمن تحدده')}</div></div>
   <div class="tabs">${seeUsers ? `<button class="tab ${st.tab === 'users' ? 'on' : ''}" data-t="users">${t('المستخدمون')}</button>` : ''}<button class="tab ${st.tab === 'roles' ? 'on' : ''}" data-t="roles">${t('الأدوار')}</button></div><div id="tb"></div>`;
   $$('.tab', root).forEach(b => b.onclick = () => { st.tab = b.dataset.t; viewTeam(root); });
   const tb = $('#tb', root);
   const refresh = () => viewTeam(root);
   const add = $('#add', root), addR = $('#addR', root);
   if (add) add.onclick = () => openUserForm(null, refresh);
+  $('#pushSt', root)?.addEventListener('click', openPushStatus);
   if (addR) addR.onclick = () => openRoleForm(null, refresh);
   if (st.tab === 'roles') {
     tb.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('الدور')}</th><th>${t('عدد الصلاحيات')}</th><th>${t('المستخدمون')}</th><th></th></tr></thead><tbody>${DB.roles.map(r => `<tr><td><b>${esc(label(r))}</b> ${r.system ? `<span class="pill p-gray">${t('أساسي')}</span>` : ''}</td><td>${r.id === 'owner' ? ALL_PERMS.length : r.perms.length} / ${ALL_PERMS.length}</td><td>${DB.users.filter(u => u.role === r.id).length}</td><td>${can('roles.manage') && r.id !== 'owner' ? `<button class="btn sm" data-er="${r.id}">${t('تعديل')}</button> ${!r.system && !DB.users.some(u => u.role === r.id) ? `<button class="btn sm danger" data-dr="${r.id}">${t('حذف')}</button>` : ''}` : ''}</td></tr>`).join('')}</tbody></table></div>`;
@@ -10190,7 +10584,7 @@ function viewTeam(root) {
   tb.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('الاسم')}</th><th>${t('اسم المستخدم')}</th><th>${t('البريد الإلكتروني')}</th><th>${t('الدور')}</th><th>${t('الصلاحيات')}</th><th>${t('العملاء')}</th><th>${t('آخر ظهور')}</th><th>${t('الحالة')}</th><th></th></tr></thead><tbody>${DB.users.map(u => {
     const last = DB.sessions.find(s => s.userId === u.id);
     const custom = Object.keys(u.overrides || {}).length;
-    const editable = can('users.manage') && (u.role !== 'owner' || ME.role === 'owner');
+    const editable = can('users.manage') && (u.role !== 'owner' || isAdmin());
     return `<tr><td><b>${esc(u.name)}</b>${u.phone ? `<div class="muted num">${esc(u.phone)}</div>` : ''}</td><td class="ltr">${esc(u.username)}${u.mustChangePw ? ` <span class="pill p-orange">${t('لم يختر كلمة مروره بعد')}</span>` : ''}</td><td class="ltr">${esc(u.email)}</td><td>${esc(roleName(u))}</td><td>${effectivePerms(u).length} / ${ALL_PERMS.length} ${custom ? `<span class="pill p-orange">${t('مخصصة')}</span>` : ''}</td><td>${liveCustomers().filter(c => c.ownerId === u.id).length}</td><td>${last ? fmtDT(last.lastSeen) : '—'}</td><td>${u.active ? `<span class="pill p-green">${t('نشط')}</span>` : `<span class="pill p-red">${t('موقوف')}</span>`}</td><td>${editable ? `<button class="btn sm" data-ed="${u.id}">${t('تعديل')}</button> ` : ''}${can('roles.manage') && u.role !== 'owner' && u.id !== ME.id ? `<button class="btn sm" data-pm="${u.id}">${t('الصلاحيات')}</button> ` : ''}${can('users.manage') && u.id !== ME.id && u.role !== 'owner' ? `<button class="btn sm ${u.active ? 'danger' : ''}" data-tg="${u.id}">${t(u.active ? 'إيقاف' : 'تفعيل')}</button>` : ''}</td></tr>`;
   }).join('')}</tbody></table></div>`;
   $$('[data-ed]', tb).forEach(b => b.onclick = () => openUserForm(b.dataset.ed, refresh));
@@ -10298,7 +10692,8 @@ function openUserForm(id, onDone) {
     body: `<div class="grid2"><div class="field"><label>${t('الاسم')} <span class="req">*</span></label><input class="inp" id="n" value="${esc(u?.name || '')}"></div><div class="field"><label>${t('رقم الهاتف')}</label><input class="inp" dir="ltr" id="ph" value="${esc(u?.phone || '')}"></div></div>
     <div class="grid2"><div class="field"><label>${t('اسم المستخدم')} <span class="req">*</span></label><input class="inp" dir="ltr" id="un" autocomplete="off" value="${esc(u?.username || '')}"></div><div class="field"><label>${t('البريد الإلكتروني (لاستلام ملف المتابعة)')} <span class="req">*</span></label><input class="inp" dir="ltr" type="email" id="em" value="${esc(u?.email || '')}"></div></div>
     <div class="grid2"><div class="field"><label>${t('الدور')}</label><select class="inp" id="ro" ${roleOpen ? '' : 'disabled'}>${opts(roles.map(r => [r.id, label(r)]), u?.role || 'rep')}</select></div><div class="field"><label>${t(u && !self ? 'كلمة مرور مؤقتة جديدة' : u ? 'كلمة المرور' : 'كلمة مرور مؤقتة')} ${u ? `<small>(${t('فارغ = دون تغيير')})</small>` : '<span class="req">*</span>'}</label><input class="inp" dir="ltr" type="password" id="pw" autocomplete="new-password">${self ? '' : `<small>${t('يُطلب من صاحب الحساب اختيار كلمة مرور خاصة به عند أول دخول')}</small>`}</div></div>
-    <label class="chk"><input type="checkbox" id="md" ${u?.mailDaily === false ? '' : 'checked'}> ${t('يستلم بريدًا يوميًا بعملائه المطلوب متابعتهم والمتأخرات')}</label>`,
+    <label class="chk"><input type="checkbox" id="md" ${u?.mailDaily === false ? '' : 'checked'}> ${t('يستلم بريدًا يوميًا بعملائه المطلوب متابعتهم والمتأخرات')}</label>
+    ${isAdmin() && !lockedRole ? `<label class="chk"><input type="checkbox" id="fa" ${u?.fullAccess ? 'checked' : ''}> ${t('صلاحيات الإدارة كاملة (كل الإعدادات والمستخدمين والصلاحيات والفرق) مع بقائه في فريقه')}</label>` : ''}`,
     footer: `<button class="btn primary" id="sv">${t(u ? 'حفظ' : can('roles.manage') ? 'حفظ وتحديد الصلاحيات' : 'حفظ')}</button>`,
   });
   $('#sv', m.el).onclick = async () => {
@@ -10307,11 +10702,13 @@ function openUserForm(id, onDone) {
     if (!/^\S+@\S+\.\S+$/.test(email)) { toast(t('البريد الإلكتروني غير صحيح'), 'err'); return; }
     if (DB.users.some(x => x !== u && x.username.toLowerCase() === username.toLowerCase())) { toast(t('اسم المستخدم مستخدم من قبل'), 'err'); return; }
     if ((!u || pw) && pw.length < 8) { toast(t('يجب ألا تقل كلمة المرور عن 8 أحرف'), 'err'); return; }
-    const role = $('#ro', m.el).value, mailDaily = $('#md', m.el).checked;
+    const role = $('#ro', m.el).value, mailDaily = $('#md', m.el).checked, faEl = $('#fa', m.el), fullAccess = faEl ? faEl.checked : !!u?.fullAccess;
     if (u) {
       const ch = [];
       if ((u.mailDaily !== false) !== mailDaily) ch.push({ field: 'البريد اليومي', from: u.mailDaily !== false ? 'نعم' : 'لا', to: mailDaily ? 'نعم' : 'لا' });
       u.mailDaily = mailDaily;
+      if (!!u.fullAccess !== fullAccess) ch.push({ field: 'صلاحيات الإدارة كاملة', from: u.fullAccess ? 'نعم' : 'لا', to: fullAccess ? 'نعم' : 'لا' });
+      if (fullAccess) u.fullAccess = true; else delete u.fullAccess;
       if (u.name !== name) ch.push({ field: 'الاسم', from: u.name, to: name });
       if (u.username !== username) ch.push({ field: 'اسم المستخدم', from: u.username, to: username });
       if (u.email !== email) ch.push({ field: 'البريد الإلكتروني', from: u.email, to: email });
@@ -10322,7 +10719,7 @@ function openUserForm(id, onDone) {
       if (pw) { u.passHash = await sha(pw); if (!self) u.mustChangePw = true; }
       audit('user', 'user', u.id, 'تعديل حساب {u}', { u: name }, ch);
     } else {
-      const nu = { id: uid(), name, username, email, phone, role, mailDaily, passHash: await sha(pw), mustChangePw: true, active: true, createdAt: nowStamp(), createdBy: ME.id, overrides: {}, scope: { market: 'all', govCodes: [] }, assists: [] };
+      const nu = { id: uid(), name, username, email, phone, role, mailDaily, passHash: await sha(pw), mustChangePw: true, active: true, createdAt: nowStamp(), createdBy: ME.id, overrides: {}, scope: { market: 'all', govCodes: [] }, assists: [], ...(fullAccess ? { fullAccess: true } : {}) };
       DB.users.push(nu);
       audit('user', 'user', nu.id, 'إنشاء حساب {u}', { u: name }, [{ field: 'الدور', from: '', to: roleById(role).name }, { field: 'اسم المستخدم', from: '', to: username }]);
       m.close();
@@ -10377,7 +10774,7 @@ function viewRegions(root) {
   const nw = $('#rgNew', root); if (nw) nw.onclick = () => openRegionNew(null, () => viewRegions(root));
   draw();
 }
-const canEditRegions = () => ME.role === 'owner' || can('settings.general');
+const canEditRegions = () => isAdmin() || can('settings.general');
 const REGION_SRC = { google: ['محدد من خرائط جوجل', 'p-green'], farms: ['من مواقع مزارع العملاء', 'p-blue'], approx: ['موقع تقريبي', 'p-orange'], none: ['بلا موقع', 'p-gray'] };
 // مواقع الأكواد: يلصق المدير رابط خرائط جوجل (أو الإحداثيات) لكل كود، فتظهر فقاعة الكود ونقاط عملائه في مكانها الصحيح
 function openRegionPins(done) {
@@ -10439,6 +10836,24 @@ function openRegionNew(code, done) {
   };
 }
 
+// ------- ربط المتابعة بالمكالمة (عملاء مصر): التشغيل، وأقل مدة رنين، ومن يُستثنى -------
+function drawCallGate(sb, redraw) {
+  const cfg = callGateCfg();
+  const save = (patch, field, from, to) => { DB.settings.callGate = { ...callGateCfg(), ...patch }; audit('config', 'settings', null, 'تعديل ربط المتابعة بالمكالمة', null, [{ field, from, to }]); toast(t('تم الحفظ'), 'ok'); redraw(); };
+  const people = DB.users.filter(u => u.active !== false && userCan(u, 'customers.hold'));
+  sb.innerHTML = `<div class="card"><h3 style="margin-top:0">${t('ربط المتابعة بمكالمة فعلية')}</h3>
+    <p class="muted">${t('لعملاء مصر فقط. العميل الذي حان موعد متابعته (أو عليه قسط مستحق أو متأخر) لا يحدد له رجل البيع موعدًا جديدًا إلا بعد مكالمة اليوم من هاتفه: رد فيها العميل، أو رنّت المدة المحددة دون رد. ودون أي اتصال لا تُفتح المتابعة. الزيارات الميدانية وعملاء الخارج والإدارة لا يتأثرون.')}</p>
+    <label class="switch"><input type="checkbox" id="cgOn" ${cfg.on ? 'checked' : ''}> <span>${t('التشغيل')}: ${t(cfg.on ? 'نعم' : 'لا')}</span></label>
+    <div class="field mt" style="max-width:260px"><label>${t('أقل مدة رنين دون رد (بالثانية)')}</label><input class="inp" type="number" min="5" max="120" id="cgMin" value="${+cfg.minRing || 30}"></div>
+    <div class="field"><label>${t('مستثنون من الشرط')}</label><div class="chips">${people.map(u => `<button type="button" class="chip ${(cfg.exempt || []).includes(u.id) ? 'on' : ''}" data-cx="${u.id}">${esc(u.name)}</button>`).join('')}</div><small class="muted">${t('حسابات الإدارة مستثناة دائمًا')}</small></div></div>`;
+  $('#cgOn', sb).onchange = e => save({ on: e.target.checked }, 'التشغيل', cfg.on ? 'نعم' : 'لا', e.target.checked ? 'نعم' : 'لا');
+  $('#cgMin', sb).onchange = e => { const v = Math.min(120, Math.max(5, Math.round(+e.target.value || 30))); save({ minRing: v }, 'أقل مدة رنين', String(cfg.minRing), String(v)); };
+  $$('[data-cx]', sb).forEach(b => b.onclick = () => {
+    const id = b.dataset.cx, ex = new Set(cfg.exempt || []), had = ex.has(id);
+    had ? ex.delete(id) : ex.add(id);
+    save({ exempt: [...ex] }, 'مستثنون من الشرط', had ? userName(id) : '', had ? '' : userName(id));
+  });
+}
 // ------- مركز الإعدادات: كل ما يضيفه المدير دون إعادة بناء النظام -------
 const SETTINGS_TABS = [
   ['catalog', 'المجالات والمنتجات', 'catalog.manage'],
@@ -10448,6 +10863,7 @@ const SETTINGS_TABS = [
   ['aftersales', 'خطة ما بعد البيع', 'stages.manage'],
   ['mail', 'البريد اليومي', 'settings.general'],
   ['general', 'الإعدادات العامة', 'settings.general'],
+  ['calls', 'المتابعة والمكالمات', 'settings.general'],
   ['data', 'النسخ الاحتياطي', 'data.backup'],
 ];
 const settingsTabs = () => SETTINGS_TABS.filter(x => can(x[2]) || (x[0] === 'data' && can('data.reset')));
@@ -10461,7 +10877,7 @@ function viewSettings(root, sub) {
   $$('.tab', root).forEach(b => b.onclick = () => { settingsTab = b.dataset.t; history.replaceState(null, '', '#/settings'); viewSettings(root); });
   const sb = $('#sb', root);
   const redraw = () => viewSettings(root);
-  ({ catalog: drawCatalog, stages: drawStages, fields: drawFields, lists: drawLists, aftersales: drawPlan, mail: drawMail, general: drawGeneral, data: drawData }[settingsTab] || (() => {}))(sb, redraw);
+  ({ catalog: drawCatalog, stages: drawStages, fields: drawFields, lists: drawLists, aftersales: drawPlan, mail: drawMail, general: drawGeneral, calls: drawCallGate, data: drawData }[settingsTab] || (() => {}))(sb, redraw);
 }
 const nameFields = (ar = '', en = '') => `<div class="field"><label>${t('الاسم بالعربية')} <span class="req">*</span></label><input class="inp" id="fn" value="${esc(ar)}"></div><div class="field"><label>${t('الاسم بالإنجليزية')}</label><input class="inp" dir="ltr" id="fe" value="${esc(en)}"></div>`;
 
@@ -10903,10 +11319,31 @@ function dangerReset(titleKey, textKey, word, withDemo) {
   };
 }
 
+// ------- حالة الإشعارات: من فعّلها على أجهزته، مع إشعار تجريبي لأي مستخدم -------
+async function openPushStatus() {
+  const m = openModal({ title: t('حالة الإشعارات'), wide: true, body: `<div class="muted">${t('جارٍ التحميل...')}</div>` });
+  let users = {};
+  try { const r = await cloudCall('pushstatus'); if (!r.ok) throw new Error(r.error || ''); users = r.users || {}; }
+  catch { $('.modal-b', m.el).innerHTML = `<div class="err-msg">${t('تعذر جلب حالة الإشعارات. تأكد أن خدمة جوجل محدّثة للإصدار 24.')}</div>`; return; }
+  const list = DB.users.filter(u => u.active !== false).sort((a, b) => (users[b.id] || 0) - (users[a.id] || 0) || a.name.localeCompare(b.name, 'ar'));
+  $('.modal-b', m.el).innerHTML = `<p class="muted" style="margin-top:0">${t('الإشعارات لا تصل إلا لمن فعّلها على جهازه من زر «تفعيل الإشعارات» داخل النظام. من يظهر أمامه 0 لم يفعّلها على أي جهاز بعد.')}</p>
+    <table class="tbl"><thead><tr><th>${t('المستخدم')}</th><th>${t('الأجهزة المفعّلة')}</th><th></th></tr></thead><tbody>${list.map(u => `<tr><td>${esc(u.name)}</td><td>${users[u.id] ? `<span class="pill p-green">${users[u.id]}</span>` : `<span class="pill p-red">0</span>`}</td><td>${users[u.id] ? `<button class="btn sm" data-tp="${u.id}">${t('إرسال إشعار تجريبي')}</button>` : ''}</td></tr>`).join('')}</tbody></table>`;
+  $$('[data-tp]', m.el).forEach(b => b.onclick = () => sendTestPush(b.dataset.tp, b));
+}
+async function sendTestPush(userId, btn) {
+  if (btn) btn.disabled = true;
+  try {
+    const r = await cloudCall('testpush', { body: JSON.stringify({ user: userId }) });
+    if (!r.ok) throw new Error(r.error || '');
+    toast(r.devices ? t('أُرسل إشعار تجريبي إلى {n} جهاز', { n: r.devices }) : t('لا يوجد جهاز مفعّل عليه الإشعارات لهذا المستخدم'), r.devices ? 'ok' : 'err');
+  } catch { toast(t('تعذر إرسال الإشعار التجريبي. تأكد أن خدمة جوجل محدّثة للإصدار 24.'), 'err'); }
+  if (btn) btn.disabled = false;
+}
+
 // ------- الفرق -------
 // الإدارة تنشئ الفرق وتحدد مسؤولها وأعضاءها، ومسؤول الفريق يضيف الموظفين الجدد لفريقه ويحدد ما يراه كل عضو
 // إنشاء الفرق وحذفها وتغيير مسؤوليها للإدارة فقط، ومسؤول الفريق يدير أعضاء فريقه وصلاحياتهم
-const canManageTeams = () => ME?.role === 'owner';
+const canManageTeams = () => isAdmin();
 function viewTeams(root) {
   const all = canManageTeams() ? teamsAll() : teamsAll().filter(tm => tm.leaderId === ME.id);
   const taken = new Set(teamsAll().flatMap(teamUserIds));
@@ -10921,14 +11358,16 @@ function viewTeams(root) {
       <div class="row-card"><div class="grow"><h3 style="margin:0">${esc(tm.name)}</h3><div class="muted">${t('مسؤول الفريق')}: <b>${esc(lead?.name || '—')}</b> · ${t('عملاؤه: {n}', { n: leaderCount })}</div></div>
       ${canManageTeams() ? `<button class="btn sm" data-tedit="${tm.id}">${t('تعديل')}</button> <button class="btn sm danger" data-tdel="${tm.id}">${t('حذف الفريق')}</button>` : ''}</div>
       <div class="muted mt">${canManageTeams() ? `<label class="switch"><input type="checkbox" data-lsales="${tm.id}" ${tm.leaderSales !== false ? 'checked' : ''}> <span>${t('المسؤول يرى مبيعات أعضاء الفريق')}: ${t(tm.leaderSales !== false ? 'نعم' : 'لا')}</span></label>` : `${t('المسؤول يرى مبيعات أعضاء الفريق')}: ${t(tm.leaderSales !== false ? 'نعم' : 'لا')}`} · ${t('كل عضو يرى مبيعاته هو فقط')}</div>
-      ${(tm.members || []).length ? `<div class="tbl-wrap mt"><table class="tbl"><thead><tr><th>${t('العضو')}</th><th>${t('يرى كل عملاء المسؤول')}</th><th>${t('يسجّل العملاء الجدد باسم المسؤول')}</th><th>${t('عملاء المسؤول المعيّنون له')}</th><th></th></tr></thead><tbody>${tm.members.map(m => {
+      <div class="muted mt">${canManageTeams() ? `<label class="switch"><input type="checkbox" data-lcalls="${tm.id}" ${tm.leaderCalls !== false ? 'checked' : ''}> <span>${t('المسؤول يرى تواصل أعضاء الفريق ومن يتواصل مع عملاء الفريق')}: ${t(tm.leaderCalls !== false ? 'نعم' : 'لا')}</span></label>` : `${t('المسؤول يرى تواصل أعضاء الفريق ومن يتواصل مع عملاء الفريق')}: ${t(tm.leaderCalls !== false ? 'نعم' : 'لا')}`} · ${t('تواصل أي شخص من خارج الفريق لا يظهر لأعضائه')}</div>
+      ${(tm.members || []).length ? `<div class="tbl-wrap mt"><table class="tbl"><thead><tr><th>${t('العضو')}</th><th>${t('يرى كل عملاء المسؤول')}</th><th>${t('يرى تواصل زملائه على العملاء المشتركين')}</th><th>${t('يسجّل العملاء الجدد باسم المسؤول')}</th><th>${t('عملاء المسؤول المعيّنون له')}</th><th></th></tr></thead><tbody>${tm.members.map(m => {
         const u = userById(m.userId);
         const sharedN = DB.customers.filter(c => own(c) && sharedWith(c, m.userId)).length;
         return `<tr><td class="card-title" data-label=""><b>${esc(u?.name || '—')}</b> <span class="muted">${esc(u ? roleName(u) : '')}</span></td>
         <td data-label="${t('يرى كل عملاء المسؤول')}"><label class="switch"><input type="checkbox" data-perm="seeLeader" data-m="${tm.id}|${m.userId}" ${m.seeLeader ? 'checked' : ''}> <span>${t(m.seeLeader ? 'نعم' : 'لا')}</span></label></td>
+        <td data-label="${t('يرى تواصل زملائه على العملاء المشتركين')}"><label class="switch"><input type="checkbox" data-perm="seeShared" data-m="${tm.id}|${m.userId}" ${m.seeShared !== false ? 'checked' : ''}> <span>${t(m.seeShared !== false ? 'نعم' : 'لا')}</span></label></td>
         <td data-label="${t('يسجّل العملاء الجدد باسم المسؤول')}"><label class="switch"><input type="checkbox" data-perm="addForLeader" data-m="${tm.id}|${m.userId}" ${m.addForLeader ? 'checked' : ''}> <span>${t(m.addForLeader ? 'نعم' : 'لا')}</span></label></td>
         <td data-label="${t('عملاء المسؤول المعيّنون له')}">${sharedN} <button class="btn sm" data-pick="${tm.id}|${m.userId}">${t('اختيار عملاء له')}</button></td>
-        <td class="card-wide" data-label=""><button class="btn sm danger" data-rm="${tm.id}|${m.userId}">${t('إزالة من الفريق')}</button></td></tr>`;
+        <td class="card-wide" data-label="">${can('roles.manage') ? `<button class="btn sm" data-uperm="${m.userId}">${t('صلاحياته في النظام')}</button> ` : ''}<button class="btn sm danger" data-rm="${tm.id}|${m.userId}">${t('إزالة من الفريق')}</button></td></tr>`;
       }).join('')}</tbody></table></div>` : `<div class="empty mt">${t('لا يوجد أعضاء في الفريق بعد')}</div>`}
       <div class="filters mt"><select class="inp" data-addsel="${tm.id}" aria-label="${t('إضافة عضو')}">${opts(free.map(u => [u.id, `${u.name} · ${roleName(u)}`]), '', t('اختر موظفًا لإضافته'))}</select><button class="btn sm primary" data-add="${tm.id}">+ ${t('إضافة للفريق')}</button>
       ${canTeam() ? `<a class="btn sm" href="#/team">${t('إنشاء حساب لموظف جديد')}</a>` : ''}</div>
@@ -10955,11 +11394,21 @@ function viewTeams(root) {
     toast(t('تم حفظ الصلاحية'), 'ok');
     redraw();
   });
+  $$('[data-lcalls]', root).forEach(cb => cb.onchange = () => {
+    const tm = teamOf(cb.dataset.lcalls);
+    if (!tm) return;
+    tm.leaderCalls = cb.checked;
+    audit('config', 'team', tm.id, 'تعديل رؤية التواصل في {n}', { n: tm.name }, [{ field: 'المسؤول يرى تواصل أعضاء الفريق', from: cb.checked ? 'لا' : 'نعم', to: cb.checked ? 'نعم' : 'لا' }]);
+    toast(t('تم حفظ الصلاحية'), 'ok');
+    redraw();
+  });
+  $$('[data-uperm]', root).forEach(b => b.onclick = () => openPermissions(b.dataset.uperm, redraw));
+  const PERM_LBL = { seeLeader: 'يرى كل عملاء المسؤول', addForLeader: 'يسجّل العملاء الجدد باسم المسؤول', seeShared: 'يرى تواصل زملائه على العملاء المشتركين' };
   $$('[data-perm]', root).forEach(cb => cb.onchange = () => {
     const { tm, m } = memberOf(cb.dataset.m);
     if (!m) return;
     m[cb.dataset.perm] = cb.checked;
-    audit('config', 'team', tm.id, 'تعديل صلاحيات {u} في {n}', { u: userName(m.userId), n: tm.name }, [{ field: cb.dataset.perm === 'seeLeader' ? 'يرى كل عملاء المسؤول' : 'يسجّل العملاء الجدد باسم المسؤول', from: cb.checked ? 'لا' : 'نعم', to: cb.checked ? 'نعم' : 'لا' }]);
+    audit('config', 'team', tm.id, 'تعديل صلاحيات {u} في {n}', { u: userName(m.userId), n: tm.name }, [{ field: PERM_LBL[cb.dataset.perm], from: cb.checked ? 'لا' : 'نعم', to: cb.checked ? 'نعم' : 'لا' }]);
     toast(t('تم حفظ الصلاحية'), 'ok');
     redraw();
   });
@@ -10974,10 +11423,22 @@ function viewTeams(root) {
   $$('[data-add]', root).forEach(b => b.onclick = () => {
     const tm = teamOf(b.dataset.add), sel = $(`[data-addsel="${tm.id}"]`, root);
     if (!sel.value) { toast(t('اختر موظفًا لإضافته'), 'err'); return; }
-    tm.members = [...(tm.members || []), { userId: sel.value, seeLeader: false, addForLeader: false }];
-    audit('config', 'team', tm.id, 'إضافة {u} إلى {n}', { u: userName(sel.value), n: tm.name });
-    toast(t('أُضيف {u} إلى الفريق. حدّد صلاحياته من الجدول.', { u: userName(sel.value) }), 'ok');
-    redraw();
+    // عند الإضافة يختار المسؤول ما يراه العضو الجديد، ويمكن تعديله لاحقًا من الجدول
+    const uid_ = sel.value;
+    const am = openModal({
+      title: t('إضافة {u} إلى {n}', { u: esc(userName(uid_)), n: esc(tm.name) }),
+      body: Object.entries(PERM_LBL).map(([k, l]) => `<label class="chk"><input type="checkbox" data-np="${k}" ${k === 'seeShared' ? 'checked' : ''}> ${t(l)}</label>`).join(''),
+      footer: `<button class="btn primary" id="amOk">${t('إضافة للفريق')}</button>`,
+    });
+    $('#amOk', am.el).onclick = () => {
+      const mem = { userId: uid_ };
+      $$('[data-np]', am.el).forEach(x => { mem[x.dataset.np] = x.checked; });
+      tm.members = [...(tm.members || []), mem];
+      audit('config', 'team', tm.id, 'إضافة {u} إلى {n}', { u: userName(uid_), n: tm.name }, Object.keys(PERM_LBL).map(k => ({ field: PERM_LBL[k], from: '', to: mem[k] ? 'نعم' : 'لا' })));
+      am.close();
+      toast(t('أُضيف {u} إلى الفريق', { u: userName(uid_) }), 'ok');
+      redraw();
+    };
   });
   // اختيار عدد محدد من عملاء المسؤول لعضو: يُعيَّنون له للمتابعة المشتركة ويصله إشعار
   $$('[data-pick]', root).forEach(b => b.onclick = () => {
@@ -11073,7 +11534,7 @@ function convName(c) {
   const hit = linked || (c.phones || []).map(p => crmPhoneIndex.get(normPhone(p.p).slice(-9))).find(Boolean) || (c.channel === 'wa' ? crmPhoneIndex.get(String(c.user_id || '').replace(/\D/g, '').slice(-9)) : null);
   return hit && customerVisible(hit) ? hit.name : '';
 }
-const canManageSocial = () => !!ME && (ME.role === 'owner' || isSalesManager() || can('users.manage'));
+const canManageSocial = () => !!ME && (isAdmin() || isSalesManager() || can('users.manage'));
 const canSocial = () => !!ME && (canManageSocial() || socialMembers().includes(ME.id));
 const socialReady = () => !!socialCfg().url && !!localStorage.getItem(CLOUD_KEY_STORE);
 
@@ -12246,7 +12707,7 @@ const pct = (a, b) => b ? `${Math.round(a / b * 100)}%` : '—';
 const fmtWait = m => m == null ? '—' : m < 60 ? t('{n} دقيقة', { n: Math.round(m) }) : m < 1440 ? t('{n} ساعة', { n: (m / 60).toFixed(1) }) : t('{n} يوم', { n: (m / 1440).toFixed(1) });
 const SD_POSITIVE = ['lead', 'qualified', 'converted'];
 // مبيعات عملاء الإعلانات (من اشترى وبكام ورجال البيع): تُخفى عمن تحددهم الإدارة في إعدادات السوشيال
-const canSeeSocialSales = () => !!ME && (ME.role === 'owner' || !(socialCfg().salesHidden || []).includes(ME.id));
+const canSeeSocialSales = () => !!ME && (isAdmin() || !(socialCfg().salesHidden || []).includes(ME.id));
 
 // صرف الإعلان بالجنيه: الحساب الإعلاني ممكن يكون بالدولار، فبيتحوّل بسعر الدولار في الإعدادات
 const sdRate = cur => cur === 'USD' ? (DB.settings.usdRate || 1) : 1;
@@ -13198,7 +13659,7 @@ function bindReportButtons(root, p, get) {
 // 4) كل تعديل يُحفظ في سجل المهمة ولا يُمسح، والمهمة تخرج تقريرًا PDF أو صورة أو رسالة واتساب، وفي الصفحة تحليل للمهام
 const EFFORT_STATUS = { planned: 'مخططة', done: 'تمت', cancelled: 'أُلغيت' };
 const efforts = () => (DB.efforts = DB.efforts || []);
-const canPlanEfforts = () => !!ME && (ME.role === 'owner' || can('customers.assign') || isTeamLeader());
+const canPlanEfforts = () => !!ME && (isAdmin() || can('customers.assign') || isTeamLeader());
 const canSeeEfforts = () => !!ME && (canPlanEfforts() || efforts().some(e => (e.assignees || []).includes(ME.id)));
 const effortVisible = e => e.createdBy === ME.id || (e.assignees || []).includes(ME.id) || (canPlanEfforts() && (e.assignees || []).every(id => inMyScope(id)));
 const effortWorker = e => (e.assignees || []).includes(ME.id) || canPlanEfforts();
@@ -13828,7 +14289,7 @@ function surveyReportHtml(s) {
 
 const aiCfg = () => DB.settings.ai || {};
 const aiEnabled = () => !!ME && aiCfg().enabled !== false && (aiCfg().who !== 'team' || canSocial() || canManageSocial());
-const canManageAI = () => !!ME && (ME.role === 'owner' || isSalesManager());
+const canManageAI = () => !!ME && (isAdmin() || isSalesManager());
 
 // ------- الاتصال بالموديل: Cloudflare الآن، وسيرفر الشركة لاحقًا -------
 async function aiAsk(messages, { maxTokens = 900, temperature = 0.4 } = {}) {
@@ -13958,7 +14419,7 @@ const SKILLS = {
 // الحماية الأساسية أن Dropy لا تصله أصلًا أي أرقام خارج هذا النطاق، فلا يملك ما يكشفه مهما تحايل السائل.
 function aiSalesScope() {
   if (!ME) return { kind: 'self', ids: [] };
-  if (ME.role === 'owner' || isSalesManager()) return { kind: 'all', ids: null };
+  if (isAdmin() || isSalesManager()) return { kind: 'all', ids: null };
   const tm = teamOfUser(ME.id);
   if (tm && tm.leaderId === ME.id && tm.leaderSales !== false) return { kind: 'team', ids: teamUserIds(tm) };
   // الحسابات والتسويق والمشاهدة (من الإدارة ولا يحملون عملاء) خارج الفرق
@@ -15147,6 +15608,7 @@ const NAV = [
   { path: 'today', label: 'لوحة اليوم', ic: '☀', view: viewToday },
   { path: 'calendar', label: 'التقويم', ic: '🗓', view: viewCalendar },
   { path: 'notifications', label: 'التنبيهات', ic: '🔔', view: viewNotifications },
+  { path: 'late', label: 'المتابعات المتأخرة', ic: '⏰', view: viewLate, show: () => canRedistribute() },
   { group: 'العملاء' },
   { path: 'pipeline', label: 'مسار العملاء', ic: '🧭', view: viewPipeline },
   { path: 'egypt', label: 'عملاء مصر', ic: '📋', view: r => viewCustomers(r, 'egypt') },
@@ -15228,20 +15690,24 @@ function renderShell(path) {
   <div class="side-back" id="sideBack"></div>
   <div class="shell"><aside class="side" id="side"><div class="logo-plate">${framed ? '<span class="wordmark wm-plate">Delta<b>)</b>Water</span>' : '<img src="data:image/png;base64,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" alt="Delta Water - magnetic water treatment">'}</div>
     <nav>${items.map(n => n.group ? `<div class="nav-group">${t(n.group)}</div>` : `<a class="nav-link ${n.path === path ? 'on' : ''}" href="#/${n.path}"><span class="ic" aria-hidden="true">${n.ic}</span>${t(n.label)}${badges[n.path] ? `<span class="cnt">${badges[n.path]}</span>` : ''}</a>`).join('')}</nav>
-    <div class="side-user">${pushSupported() && Notification.permission !== 'granted' ? `<button id="pushOn" style="width:100%;margin-bottom:8px;padding:8px">🔔 ${t('تفعيل إشعارات التحويل على هذا الجهاز')}</button>` : ''}${cloudMode ? `<button id="getApp" style="width:100%;margin-bottom:10px;padding:8px">📱 ${t('تطبيق كاشف المتصلين (أندرويد)')}</button>` : ''}<b>${esc(ME.name)}</b><span>${esc(roleName(ME))}</span><div class="row"><button id="lang" aria-label="${LANG === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}">${LANG === 'ar' ? 'English' : 'العربية'}</button><button id="chg">${t('كلمة المرور')}</button><button id="out">${t('خروج')}</button></div></div></aside>
-    <main class="main">${cloudMode ? `<div class="demo-banner">${t('نسخة تجريبية للبيانات الوهمية فقط، ويمكن فتحها من أي جهاز.')}</div>` : !serverOn ? `<div class="demo-banner">${t('النظام مفتوح دون start.bat، فالبيانات محفوظة في هذا المتصفح فقط.')}</div>` : DB.settings.demo ? `<div class="demo-banner">${t('نسخة تجريبية ببيانات وهمية، والبيانات محفوظة في ملف على هذا الجهاز.')}</div>` : ''}<div id="backSlot"></div><div id="view"></div></main></div>`;
+    <div class="side-user">${pushSupported() && Notification.permission !== 'granted' ? `<button id="pushOn" style="width:100%;margin-bottom:8px;padding:8px">🔔 ${t('تفعيل إشعارات التحويل على هذا الجهاز')}</button>` : ''}${pushSupported() && Notification.permission === 'granted' ? `<button id="pushTest" style="width:100%;margin-bottom:8px;padding:8px">🔔 ${t('إشعار تجريبي على هذا الجهاز')}</button>` : ''}${cloudMode ? `<button id="getApp" style="width:100%;margin-bottom:10px;padding:8px">📱 ${t('تطبيق كاشف المتصلين (أندرويد)')}</button>` : ''}<b>${esc(ME.name)}</b><span>${esc(roleName(ME))}</span><div class="row"><button id="lang" aria-label="${LANG === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}">${LANG === 'ar' ? 'English' : 'العربية'}</button><button id="chg">${t('كلمة المرور')}</button><button id="out">${t('خروج')}</button></div></div></aside>
+    <main class="main">${cloudMode ? `<div class="demo-banner">${t('نسخة تجريبية للبيانات الوهمية فقط، ويمكن فتحها من أي جهاز.')}</div>` : !serverOn ? `<div class="demo-banner">${t('النظام مفتوح دون start.bat، فالبيانات محفوظة في هذا المتصفح فقط.')}</div>` : DB.settings.demo ? `<div class="demo-banner">${t('نسخة تجريبية ببيانات وهمية، والبيانات محفوظة في ملف على هذا الجهاز.')}</div>` : ''}${pushAskHtml()}<div id="backSlot"></div><div id="view"></div></main></div>`;
   bindLang();
   // إعادة التحميل تمسح عوامل تصفية المستخدم السابق من الذاكرة
   $('#out').onclick = signOut;
   $('#chg').onclick = openChangePassword;
   const getApp = $('#getApp');
   if (getApp) getApp.onclick = () => downloadCallerApp(getApp);
+  const pushAsk = $('#pushAsk');
+  if (pushAsk) pushAsk.onclick = () => $('#pushOn')?.click();
+  $('#pushLater')?.addEventListener('click', () => { try { localStorage.setItem(PUSH_LATER, today()); } catch {} $('.push-ask')?.remove(); });
+  $('#pushTest')?.addEventListener('click', e => sendTestPush(ME.id, e.currentTarget));
   const pushOn = $('#pushOn');
   if (pushOn) pushOn.onclick = async () => {
     pushOn.disabled = true;
     const r = await enablePush(true).catch(() => 'error');
     toast(t(r === 'granted' ? 'تم تفعيل الإشعارات. ستصلك التحويلات على هذا الجهاز حتى والنظام مغلق' : r === 'denied' ? 'الإشعارات ممنوعة في المتصفح. اسمح بها من إعدادات الموقع ثم حاول مرة أخرى' : r === 'unsupported' ? 'هذا المتصفح لا يدعم الإشعارات. استخدم Chrome' : 'تعذر تفعيل الإشعارات. تأكد من الإنترنت وحاول مرة أخرى'), r === 'granted' ? 'ok' : 'err');
-    if (r === 'granted') pushOn.remove(); else pushOn.disabled = false;
+    if (r === 'granted') { pushOn.remove(); $('.push-ask')?.remove(); } else pushOn.disabled = false;
   };
   // على الموبايل: القائمة تنزلق فوق الصفحة وتُغلق بلمس الخلفية أو باختيار صفحة
   const side = $('#side'), back = $('#sideBack');
@@ -15301,6 +15767,41 @@ function route() {
   if (window.mountAssistant) mountAssistant();
   if (!pushRefreshed && pushSupported() && Notification.permission === 'granted') { pushRefreshed = true; enablePush(false).catch(() => {}); }
 }
+
+// ------- طلب تفعيل الإشعارات: يظهر أعلى الصفحة لكل من لم يفعّلها على جهازه، حتى تصله التحويلات والتذكيرات فورًا -------
+const PUSH_LATER = 'dw_push_later';
+function pushAskHtml() {
+  if (!ME || !cloudMode) return '';
+  const later = (() => { try { return localStorage.getItem(PUSH_LATER) === today(); } catch { return false; } })();
+  if (pushSupported()) {
+    if (Notification.permission === 'granted') return '';
+    if (Notification.permission === 'denied') return `<div class="notice-bar push-ask">🔕 ${t('الإشعارات ممنوعة على هذا الجهاز، فلن تصلك التحويلات ولا تذكيرات المتابعة. اسمح بها من إعدادات الموقع في المتصفح (رمز القفل بجوار العنوان) ثم أعد فتح النظام.')}</div>`;
+    return later ? '' : `<div class="notice-bar push-ask">🔔 ${t('فعّل الإشعارات على هذا الجهاز لتصلك التحويلات وتذكيرات المتابعة في لحظتها حتى والنظام مغلق.')} <button class="btn sm primary" id="pushAsk">${t('تفعيل الإشعارات')}</button> <button class="btn sm" id="pushLater">${t('لاحقًا')}</button></div>`;
+  }
+  // آيفون: الإشعارات تعمل فقط بعد إضافة النظام إلى الشاشة الرئيسية
+  if (/iPhone|iPad/.test(navigator.userAgent) && !later) return `<div class="notice-bar push-ask">📱 ${t('على آيفون: لتصلك الإشعارات أضف النظام إلى الشاشة الرئيسية (زر المشاركة ← إضافة إلى الشاشة الرئيسية) ثم افتحه من الأيقونة وفعّل الإشعارات.')} <button class="btn sm" id="pushLater">${t('لاحقًا')}</button></div>`;
+  return '';
+}
+// تذكير المتابعة في الساعة المحددة والنظام مفتوح (والإشعار على الموبايل يرسله مؤقت خدمة جوجل حتى والنظام مغلق)
+const FU_REM_KEY = () => `dw_fu_rem_${ME?.id || ''}`;
+function followupClock() {
+  if (!ME || !DB) return;
+  const now = new Date(), td = today(), hm = `${pad(now.getHours())}:${pad(now.getMinutes())}`, mins = s => +s.slice(0, 2) * 60 + +s.slice(3, 5);
+  let done = [];
+  try { done = JSON.parse(localStorage.getItem(FU_REM_KEY()) || '[]'); } catch {}
+  const due = visibleCustomers().filter(c => c.market === 'egypt' && c.followupDate === td && /^\d\d:\d\d$/.test(c.followupTime || '') && c.followupTime <= hm && mins(hm) - mins(c.followupTime) <= 120
+    && (c.followupTimeBy ? c.followupTimeBy === ME.id : followedBy(c, ME.id)) && !done.includes(`${c.id}|${td}|${c.followupTime}`));
+  if (!due.length) return;
+  chime();
+  due.forEach(c => {
+    done.push(`${c.id}|${td}|${c.followupTime}`);
+    const msg = t('حان موعد متابعة العميل {name} (الساعة {h})', { name: c.name, h: fmtClock(c.followupTime) });
+    toast(msg, 'info');
+    if (document.visibilityState !== 'visible' && pushSupported() && Notification.permission === 'granted') navigator.serviceWorker.ready.then(r => r.showNotification(t('تذكير متابعة · Delta CRM'), { body: msg, tag: `rem_${c.id}_${td}`, data: { url: `./#/customer/${c.id}` }, icon: 'icon-192.png' })).catch(() => {});
+  });
+  try { localStorage.setItem(FU_REM_KEY(), JSON.stringify(done.slice(-300))); } catch {}
+}
+setInterval(() => { try { followupClock(); } catch (err) { console.error(err); } }, 30000);
 
 // ------- تنبيه التحويل أعلى الشاشة، بصوت، في أي صفحة -------
 let pushRefreshed = false;
