@@ -1932,6 +1932,8 @@ Object.assign(EN, {
   'صلاحياته في النظام': 'System permissions',
   'إضافة {u} إلى {n}': 'Add {u} to {n}',
   'أُضيف {u} إلى الفريق': '{u} was added to the team',
+  'لا تملك استبعاد العملاء المحددين': 'You cannot remove the selected customers',
+  'سيُستبعد {a} من {b} فقط، والباقي ليس لك استبعاده': 'Only {a} of {b} will be removed. You cannot remove the rest',
 });
 
 </script>
@@ -3224,8 +3226,12 @@ function setCustomerTeam(c, teamId) {
 // كل شخص يرى تواصله هو. داخل الفريق: يرى العضو تواصل زميله على العميل المشترك بينهما فقط (ما لم يمنعه المسؤول)،
 // ويرى المسؤول تواصل كل أعضاء فريقه، وتواصل أي شخص آخر مع عملاء فريقه، إلا إذا أُغلق ذلك عنه (leaderCalls: false، فريق د. جمعة).
 // تواصل أي شخص من خارج الفريق لا يظهر لعضو الفريق إطلاقًا. الإدارة ومن خارج الفرق يرون كل شيء كما كانوا
+// تواصل حسابات الإدارة (الدور: الإدارة) مع العملاء لا يظهر إلا للإدارة نفسها، ولا يظهر لأي رجل بيع أو مسؤول فريق أو صاحب صلاحيات كاملة
+const isMgmtUser = id => userById(id)?.role === 'owner';
 function contactSeen(c, userId, u = ME) {
-  if (!u || !userId || userId === u.id || isAdmin(u)) return true;
+  if (!u || !userId || userId === u.id) return true;
+  if (isMgmtUser(userId)) return u.role === 'owner';
+  if (isAdmin(u)) return true;
   const tm = teamOfUser(u.id);
   if (!tm) return true;
   const ids = teamUserIds(tm), fol = c ? followersOf(c) : [];
@@ -5689,9 +5695,11 @@ function viewCustomers(root, market) {
 }
 
 // ------- تحديد عدد من العملاء مرة واحدة: تحويلهم لرجل بيع، أو استبعادهم، أو حذفهم نهائيًا (للإدارة) -------
+// استبعاد العميل متاح لكل رجال البيع على عملائهم والعملاء المشتركين معهم، ولمسؤول الفريق على عملاء فريقه
+const canRemoveCustomer = c => !!c && !c.archived && (can('customers.archive') || (can('customers.hold') && (c.ownerId === ME.id || sharedWith(c, ME.id) || (ledTeam()?.leaderId === ME.id && customerVisible(c)))));
 const bulkActions = () => [
   (isAdmin() || can('customers.assign') || ledTeam()) && transferTargets().length ? 'move' : '',
-  can('customers.archive') ? 'remove' : '',
+  can('customers.archive') || can('customers.hold') ? 'remove' : '',
   isAdmin() ? 'purge' : '',
 ].filter(Boolean);
 function bulkBarHtml(n, total) {
@@ -5717,7 +5725,12 @@ function bindBulkBar(el, sel, list, redraw) {
     if (ok.length < sel.size) toast(t('سيُحوَّل {a} من {b} فقط، والباقي ليس لك تحويله', { a: ok.length, b: sel.size }), 'info');
     openTransfer(ok.map(c => c.id), done);
   });
-  on('#bRemove', () => openRemoveCustomer(picked(), done));
+  on('#bRemove', () => {
+    const ok = picked().filter(canRemoveCustomer);
+    if (!ok.length) { toast(t('لا تملك استبعاد العملاء المحددين'), 'err'); return; }
+    if (ok.length < sel.size) toast(t('سيُستبعد {a} من {b} فقط، والباقي ليس لك استبعاده', { a: ok.length, b: sel.size }), 'info');
+    openRemoveCustomer(ok, done);
+  });
   on('#bPurge', () => purgeCustomers(picked(), done));
 }
 
@@ -6391,7 +6404,7 @@ function openCustomer(id, tab = 'journey') {
     if (showSupport) tabs.push(['support', t('الدعم الفني ({n})', { n: tickets.length })]);
     tabs.push(['log', t('سجل التعديلات ({n})', { n: history.length })]);
     dr.innerHTML = `<div class="drawer-h"><div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1"><h2>${esc(c.name)}</h2><div class="meta">${esc(c.code)} · ${esc(custLocation(c))} · ${esc(userName(c.ownerId))}</div>${c.archived ? `<div class="mt"><span class="pill p-red">${t('عميل مستبعد')}${c.removed ? `: ${esc(tv(c.removed.reason))}` : ''}</span>${c.removed?.note ? ` <span class="meta">${esc(c.removed.note)} · ${esc(userName(c.removed.by))} · ${fmtDate(c.removed.at.slice(0, 10))}</span>` : ''}</div>` : ''}${mapUrl(c.mapLink) ? `<a class="map-chip" href="${esc(mapUrl(c.mapLink))}" target="_blank" rel="noopener noreferrer">📍 ${t('موقع المزرعة')}</a>` : ''}</div><button class="modal-x" style="color:#fff" id="dx" aria-label="${t('إغلاق')}">×</button></div>
-      <div class="chips mt">${can('followups.add') && can('customers.view_phones') ? `<button class="btn sm call" id="dcall">📞 ${t('اتصال وتسجيل متابعة')}</button>` : ''}${can('followups.add') ? `<button class="btn sm" id="dfu">🎙 ${t('متابعة صوتية')}</button>` : ''}${can('stages.move') ? `<button class="btn sm" id="dst">➜ ${t('تغيير المرحلة')}</button>` : ''}${can('orders.create') ? `<button class="btn sm" id="dord">+ ${t('طلب')}</button>` : ''}${showSupport && can('support.create') ? `<button class="btn sm" id="dtk">🛠 ${t('طلب دعم')}</button>` : ''}${canTransferCustomer(c) && transferTargets().length ? `<button class="btn sm" id="dsh">↪ ${t('تحويل لزميل')}</button>` : ''}${typeof aiEnabled === 'function' && aiEnabled() ? `<button class="btn sm ai-btn" id="dai">✨ ${t('جهزني للمكالمة')}</button>` : ''}<button class="btn sm" id="ddoc">📄 ${t('ملف العميل وورد')}</button>${can('customers.edit') ? `<button class="btn sm" id="ded">${t('تعديل')}</button>` : ''}${can('customers.archive') && !c.archived ? `<button class="btn sm danger" id="darc">${t('استبعاد العميل')}</button>` : ''}</div></div>
+      <div class="chips mt">${can('followups.add') && can('customers.view_phones') ? `<button class="btn sm call" id="dcall">📞 ${t('اتصال وتسجيل متابعة')}</button>` : ''}${can('followups.add') ? `<button class="btn sm" id="dfu">🎙 ${t('متابعة صوتية')}</button>` : ''}${can('stages.move') ? `<button class="btn sm" id="dst">➜ ${t('تغيير المرحلة')}</button>` : ''}${can('orders.create') ? `<button class="btn sm" id="dord">+ ${t('طلب')}</button>` : ''}${showSupport && can('support.create') ? `<button class="btn sm" id="dtk">🛠 ${t('طلب دعم')}</button>` : ''}${canTransferCustomer(c) && transferTargets().length ? `<button class="btn sm" id="dsh">↪ ${t('تحويل لزميل')}</button>` : ''}${typeof aiEnabled === 'function' && aiEnabled() ? `<button class="btn sm ai-btn" id="dai">✨ ${t('جهزني للمكالمة')}</button>` : ''}<button class="btn sm" id="ddoc">📄 ${t('ملف العميل وورد')}</button>${can('customers.edit') ? `<button class="btn sm" id="ded">${t('تعديل')}</button>` : ''}${canRemoveCustomer(c) ? `<button class="btn sm danger" id="darc">${t('استبعاد العميل')}</button>` : ''}</div></div>
       <div class="drawer-b">
       ${season.length ? `<div class="demo-banner"><b>${t('موسم الشهر:')}</b> ${season.map(s => `${t(s.kind === 'plant' ? 'زراعة' : 'حصاد')} ${esc(tv(s.crop))}${s.start ? ` (${t('بداية الموسم')})` : ''}`).join(' · ')}</div>` : ''}
       <div class="card" style="padding:12px">${journeyHtml(c)}</div>
