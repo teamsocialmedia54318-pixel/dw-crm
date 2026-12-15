@@ -1912,7 +1912,7 @@ Object.assign(EN, {
   'لا يمكن التراجع من هذه الشاشة، وتبقى نسخة في النسخ الاحتياطية على Drive.': 'This cannot be undone here. A copy stays in the Drive backups.',
   'حُذف {n} عميل نهائيًا': '{n} customers deleted permanently',
   'حالة الإشعارات': 'Notification status',
-  'صلاحيات الإدارة كاملة (كل الإعدادات والمستخدمين والصلاحيات والفرق) مع بقائه في فريقه': 'Full management access (all settings, users, permissions and teams) while staying in the team',
+  'التحكم الكامل في الإعدادات والمستخدمين والصلاحيات والفرق، دون رؤية عملاء غيره أو مبيعاتهم أو تواصلهم': 'Full control of settings, users, permissions and teams, without seeing other people customers, sales or contact',
   'ربط المتابعة بمكالمة فعلية': 'Require a real call for follow-ups',
   'لعملاء مصر فقط. العميل الذي حان موعد متابعته (أو عليه قسط مستحق أو متأخر) لا يحدد له رجل البيع موعدًا جديدًا إلا بعد مكالمة اليوم من هاتفه: رد فيها العميل، أو رنّت المدة المحددة دون رد. ودون أي اتصال لا تُفتح المتابعة. الزيارات الميدانية وعملاء الخارج والإدارة لا يتأثرون.': 'Egypt customers only. When a follow-up (or an installment) is due, the rep can set a new date only after a call today from their phone: the customer answered, or it rang for the set time without an answer. With no call at all, the follow-up does not open. Field visits, international customers and management are not affected.',
   'التشغيل': 'On',
@@ -1932,6 +1932,10 @@ Object.assign(EN, {
   'صلاحياته في النظام': 'System permissions',
   'إضافة {u} إلى {n}': 'Add {u} to {n}',
   'أُضيف {u} إلى الفريق': '{u} was added to the team',
+  'تواصل أي شخص من خارج الفريق لا يظهر لأعضائه إلا لمن يسمح له المسؤول': 'Contact by anyone outside the team is hidden from members unless the leader allows it',
+  'يرى مبيعات المسؤول': 'Sees the leader sales',
+  'يرى تواصل المسؤول مع عملاء المسؤول': 'Sees the leader contact with the leader customers',
+  'يرى تواصل من يشاركه العميل من خارج الفريق': 'Sees contact by people outside the team who share the customer',
   'لا تملك استبعاد العملاء المحددين': 'You cannot remove the selected customers',
   'سيُستبعد {a} من {b} فقط، والباقي ليس لك استبعاده': 'Only {a} of {b} will be removed. You cannot remove the rest',
 });
@@ -3056,19 +3060,25 @@ const extraRoles = () => [
   { id: 'marketing', name: 'مدير التسويق', perms: ['customers.view_all', 'customers.view_phones', 'customers.create', 'customers.edit', 'customers.import', 'customers.assign', 'customers.share', 'followups.add', 'stages.move', 'orders.view_all', 'aftersales.view', 'support.view', 'calendar.team', 'analytics.own', 'analytics.team', 'analytics.export_own', 'analytics.export_team', 'export.all', 'distributors.manage'], system: false },
 ];
 const roleById = id => DB.roles.find(r => r.id === id);
+// صلاحيات التحكم في النظام (الإعدادات والمستخدمون والصلاحيات والنسخ الاحتياطي) لصاحب «التحكم الكامل في الإعدادات»،
+// دون أن يرى عملاء أو مبيعات أو تواصل غيره: يبقى في رؤية البيانات رجل بيع في فريقه
+const CONFIG_PERMS = ['catalog.manage', 'stages.manage', 'fields.manage', 'crops.manage', 'settings.general', 'users.create', 'users.manage', 'roles.manage', 'data.backup'];
 function userCan(u, p) {
   if (!u) return false;
-  if (u.role === 'owner' || u.fullAccess) return true;
+  if (u.role === 'owner') return true;
+  if (u.fullAccess && CONFIG_PERMS.includes(p)) return true;
   if (u.overrides && p in u.overrides) return !!u.overrides[p];
   return !!roleById(u.role)?.perms.includes(p);
 }
 const can = p => userCan(ME, p);
-// صلاحيات الإدارة الكاملة: حساب الإدارة، أو مستخدم فتحت له الإدارة كل شيء (م. منة الجوهري) مع بقائه في فريقه ومتابعة عملائه
-const isAdmin = (u = ME) => !!u && (u.role === 'owner' || !!u.fullAccess);
+// الإدارة (رؤية كل البيانات): حساب الإدارة فقط
+const isAdmin = (u = ME) => !!u && u.role === 'owner';
+// التحكم في الإعدادات والمستخدمين والصلاحيات والفرق: الإدارة، أو مستخدم فُتح له التحكم (م. منة الجوهري) دون رؤية بيانات غيره
+const isConfigAdmin = (u = ME) => !!u && (u.role === 'owner' || !!u.fullAccess);
 // مدير المبيعات: بدوره القديم، أو رجل بيع احتفظ بصلاحيات مدير المبيعات (د. محمد عيسى)
 const isSalesManager = (u = ME) => !!u && (u.role === 'manager' || !!u.salesManager);
 // لا يمنح المستخدم صلاحية لا يملكها، وصلاحيات الحسابات تمنحها الإدارة وحدها
-const canGrant = p => OWNER_GRANTS.includes(p) ? isAdmin() : can(p);
+const canGrant = p => OWNER_GRANTS.includes(p) ? isConfigAdmin() : can(p);
 const effectivePerms = u => ALL_PERMS.filter(p => userCan(u, p));
 const canTeam = () => can('users.manage') || can('users.create') || can('roles.manage');
 
@@ -3240,8 +3250,9 @@ function contactSeen(c, userId, u = ME) {
     return ids.includes(userId) && fol.includes(u.id) && fol.includes(userId);
   }
   const mem = (tm.members || []).find(x => x.userId === u.id) || {};
-  if (!ids.includes(userId)) return false;
-  if (mem.seeLeader && userId === tm.leaderId && c?.ownerId === tm.leaderId) return true;
+  // من خارج الفريق: لا يظهر إلا لعضو سمح له المسؤول برؤية تواصل من يشاركه العميل، وعلى العميل المشترك بينهما فقط
+  if (!ids.includes(userId)) return !!mem.seeOutside && fol.includes(u.id) && fol.includes(userId);
+  if (mem.seeLeader && mem.seeLeaderCalls !== false && userId === tm.leaderId && c?.ownerId === tm.leaderId) return true;
   return mem.seeShared !== false && fol.includes(u.id) && fol.includes(userId);
 }
 const teamSees = c => {
@@ -3549,7 +3560,7 @@ const partnerCustomers = d => { const ids = new Set(); return [...territoryCusto
 // تراهم الإدارة والحسابات والتسويق كلهم. ولا يراهم رجال البيع نهائيًا، إلا من حددت له الإدارة دولًا بعينها (agentCountries)
 // فيرى وكلاء هذه الدول ومن أضافه بنفسه. ومن يحيل عملاء السوشيال إلى الوكلاء (agentReferrer) يختار من قائمة الإحالة فقط
 const AGENT_ALL_ROLES = ['owner', 'manager', 'accounts', 'marketing', 'viewer'];
-const agentAccess = (u = ME) => !u ? 'none' : Array.isArray(u.agentCountries) ? 'some' : AGENT_ALL_ROLES.includes(u.role) || u.fullAccess ? 'all' : 'none';
+const agentAccess = (u = ME) => !u ? 'none' : Array.isArray(u.agentCountries) ? 'some' : AGENT_ALL_ROLES.includes(u.role) ? 'all' : 'none';
 function agentVisible(d, u = ME) {
   if (!isAgent(d)) return true;
   const a = agentAccess(u);
@@ -3817,12 +3828,21 @@ function orderSeen(o, u = ME) {
   if (!u || isAdmin(u)) return !!u;
   const tm = teamOfUser(u.id);
   if (!tm) return true;
-  if (tm.leaderId !== u.id || tm.leaderSales === false) return creditedTo(o, u.id);
+  // العضو يرى مبيعاته، ومبيعات المسؤول إن سمح له المسؤول بذلك
+  if (tm.leaderId !== u.id) { const m = (tm.members || []).find(x => x.userId === u.id); return creditedTo(o, u.id) || (!!m?.seeLeaderSales && creditedTo(o, tm.leaderId)); }
+  if (tm.leaderSales === false) return creditedTo(o, u.id);
   const ids = teamUserIds(tm);
   return orderReps(o).some(id => ids.includes(id)) || ids.includes(custById(o.customerId)?.ownerId);
 }
 // إخفاء بيانات الشراء (الدفع والمقدم وتاريخ السداد) عن مسؤول الفريق الذي لا يرى مبيعات فريقه، لعملاء غيره
-const salesHiddenFor = c => { const tm = ME && ledTeam(); return !!tm && tm.leaderSales === false && c.ownerId !== ME.id; };
+const salesHiddenFor = c => {
+  if (!ME) return false;
+  const tm = ledTeam();
+  if (tm) return tm.leaderSales === false && c.ownerId !== ME.id;
+  // العضو الذي يرى عملاء المسؤول لا يرى بيانات شرائهم إلا إذا سمح له المسؤول، والعميل المشترك معه يراه كاملًا
+  const mt = myTeam();
+  return !!mt && c.ownerId === mt.leaderId && c.ownerId !== ME.id && !sharedWith(c, ME.id) && !myMembership()?.seeLeaderSales;
+};
 const visibleOrders = () => {
   const ids = new Set(visibleCustomers().map(c => c.id));
   return DB.orders.filter(o => orderSeen(o) && (can('orders.view_all') ? ids.has(o.customerId) : (creditedTo(o, ME.id) || ids.has(o.customerId))));
@@ -4365,10 +4385,20 @@ function migrateDB(db) {
   const v18 = migrateV18(db, startVer);
   const v19 = migrateV19(db);
   const v20 = migrateV20(db);
-  return v20 || v2 || v3 || v4 || v5 || v6 || v7 || v8 || v9 || v10 || v11 || v12 || v13 || v14 || v15 || v16 || v17 || v18 || v19;
+  const v21 = migrateV21(db);
+  return v21 || v20 || v2 || v3 || v4 || v5 || v6 || v7 || v8 || v9 || v10 || v11 || v12 || v13 || v14 || v15 || v16 || v17 || v18 || v19;
 }
 // الإصدار 20 (2026-12-15): بطلب الإدارة تُفتح لحساب م. منة الجوهري كل الصلاحيات (الإعدادات والمستخدمون والصلاحيات والفرق)،
 // وفريق د. محمود جمعة لا يرى مسؤوله تواصل أعضائه، والمتابعة المربوطة بالمكالمة تُستثنى منها حسابات م. شريف
+// الإصدار 21 (2026-12-15): م. منة الجوهري تتحكم في الإعدادات، وترى في البيانات عملاءها وعملاء المسؤول دون مبيعاته أو تواصله،
+// وعلى العميل المشترك ترى تواصل من يشاركها فيه ولو من الفريق الآخر
+function migrateV21(db) {
+  if ((db.version || 1) >= 21) return false;
+  db.version = 21;
+  const ids = (db.users || []).filter(u => u.fullAccess && u.role !== 'owner').map(u => u.id);
+  (db.teams || []).forEach(tm => (tm.members || []).forEach(m => { if (ids.includes(m.userId)) Object.assign(m, { seeShared: true, seeOutside: true, seeLeader: true, seeLeaderCalls: false, seeLeaderSales: false }); }));
+  return true;
+}
 function migrateV20(db) {
   if ((db.version || 1) >= 20) return false;
   db.version = 20;
@@ -10574,7 +10604,7 @@ function viewTeam(root) {
   const st = teamState;
   const seeUsers = can('users.manage') || can('users.create');
   if (!seeUsers && st.tab === 'users') st.tab = 'roles';
-  root.innerHTML = `<div class="page-head"><h1>${t('المستخدمون والصلاحيات')}</h1><span class="spacer"></span>${st.tab === 'users' && isAdmin() && cloudMode ? `<button class="btn" id="pushSt">🔔 ${t('حالة الإشعارات')}</button>` : ''}${st.tab === 'users' && can('users.create') ? `<button class="btn primary" id="add">+ ${t('مستخدم جديد')}</button>` : ''}${st.tab === 'roles' && can('roles.manage') ? `<button class="btn primary" id="addR">+ ${t('دور جديد')}</button>` : ''}<div class="hint">${t('لكل شخص اسم مستخدم وكلمة مرور خاصة به، ويختار كلمة مروره بنفسه عند أول دخول. تسجيل المستخدمين الجدد تفتحه إدارة الشركة لمن تحدده')}</div></div>
+  root.innerHTML = `<div class="page-head"><h1>${t('المستخدمون والصلاحيات')}</h1><span class="spacer"></span>${st.tab === 'users' && isConfigAdmin() && cloudMode ? `<button class="btn" id="pushSt">🔔 ${t('حالة الإشعارات')}</button>` : ''}${st.tab === 'users' && can('users.create') ? `<button class="btn primary" id="add">+ ${t('مستخدم جديد')}</button>` : ''}${st.tab === 'roles' && can('roles.manage') ? `<button class="btn primary" id="addR">+ ${t('دور جديد')}</button>` : ''}<div class="hint">${t('لكل شخص اسم مستخدم وكلمة مرور خاصة به، ويختار كلمة مروره بنفسه عند أول دخول. تسجيل المستخدمين الجدد تفتحه إدارة الشركة لمن تحدده')}</div></div>
   <div class="tabs">${seeUsers ? `<button class="tab ${st.tab === 'users' ? 'on' : ''}" data-t="users">${t('المستخدمون')}</button>` : ''}<button class="tab ${st.tab === 'roles' ? 'on' : ''}" data-t="roles">${t('الأدوار')}</button></div><div id="tb"></div>`;
   $$('.tab', root).forEach(b => b.onclick = () => { st.tab = b.dataset.t; viewTeam(root); });
   const tb = $('#tb', root);
@@ -10597,7 +10627,7 @@ function viewTeam(root) {
   tb.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('الاسم')}</th><th>${t('اسم المستخدم')}</th><th>${t('البريد الإلكتروني')}</th><th>${t('الدور')}</th><th>${t('الصلاحيات')}</th><th>${t('العملاء')}</th><th>${t('آخر ظهور')}</th><th>${t('الحالة')}</th><th></th></tr></thead><tbody>${DB.users.map(u => {
     const last = DB.sessions.find(s => s.userId === u.id);
     const custom = Object.keys(u.overrides || {}).length;
-    const editable = can('users.manage') && (u.role !== 'owner' || isAdmin());
+    const editable = can('users.manage') && (u.role !== 'owner' || isConfigAdmin());
     return `<tr><td><b>${esc(u.name)}</b>${u.phone ? `<div class="muted num">${esc(u.phone)}</div>` : ''}</td><td class="ltr">${esc(u.username)}${u.mustChangePw ? ` <span class="pill p-orange">${t('لم يختر كلمة مروره بعد')}</span>` : ''}</td><td class="ltr">${esc(u.email)}</td><td>${esc(roleName(u))}</td><td>${effectivePerms(u).length} / ${ALL_PERMS.length} ${custom ? `<span class="pill p-orange">${t('مخصصة')}</span>` : ''}</td><td>${liveCustomers().filter(c => c.ownerId === u.id).length}</td><td>${last ? fmtDT(last.lastSeen) : '—'}</td><td>${u.active ? `<span class="pill p-green">${t('نشط')}</span>` : `<span class="pill p-red">${t('موقوف')}</span>`}</td><td>${editable ? `<button class="btn sm" data-ed="${u.id}">${t('تعديل')}</button> ` : ''}${can('roles.manage') && u.role !== 'owner' && u.id !== ME.id ? `<button class="btn sm" data-pm="${u.id}">${t('الصلاحيات')}</button> ` : ''}${can('users.manage') && u.id !== ME.id && u.role !== 'owner' ? `<button class="btn sm ${u.active ? 'danger' : ''}" data-tg="${u.id}">${t(u.active ? 'إيقاف' : 'تفعيل')}</button>` : ''}</td></tr>`;
   }).join('')}</tbody></table></div>`;
   $$('[data-ed]', tb).forEach(b => b.onclick = () => openUserForm(b.dataset.ed, refresh));
@@ -10706,7 +10736,7 @@ function openUserForm(id, onDone) {
     <div class="grid2"><div class="field"><label>${t('اسم المستخدم')} <span class="req">*</span></label><input class="inp" dir="ltr" id="un" autocomplete="off" value="${esc(u?.username || '')}"></div><div class="field"><label>${t('البريد الإلكتروني (لاستلام ملف المتابعة)')} <span class="req">*</span></label><input class="inp" dir="ltr" type="email" id="em" value="${esc(u?.email || '')}"></div></div>
     <div class="grid2"><div class="field"><label>${t('الدور')}</label><select class="inp" id="ro" ${roleOpen ? '' : 'disabled'}>${opts(roles.map(r => [r.id, label(r)]), u?.role || 'rep')}</select></div><div class="field"><label>${t(u && !self ? 'كلمة مرور مؤقتة جديدة' : u ? 'كلمة المرور' : 'كلمة مرور مؤقتة')} ${u ? `<small>(${t('فارغ = دون تغيير')})</small>` : '<span class="req">*</span>'}</label><input class="inp" dir="ltr" type="password" id="pw" autocomplete="new-password">${self ? '' : `<small>${t('يُطلب من صاحب الحساب اختيار كلمة مرور خاصة به عند أول دخول')}</small>`}</div></div>
     <label class="chk"><input type="checkbox" id="md" ${u?.mailDaily === false ? '' : 'checked'}> ${t('يستلم بريدًا يوميًا بعملائه المطلوب متابعتهم والمتأخرات')}</label>
-    ${isAdmin() && !lockedRole ? `<label class="chk"><input type="checkbox" id="fa" ${u?.fullAccess ? 'checked' : ''}> ${t('صلاحيات الإدارة كاملة (كل الإعدادات والمستخدمين والصلاحيات والفرق) مع بقائه في فريقه')}</label>` : ''}`,
+    ${isConfigAdmin() && !lockedRole ? `<label class="chk"><input type="checkbox" id="fa" ${u?.fullAccess ? 'checked' : ''}> ${t('التحكم الكامل في الإعدادات والمستخدمين والصلاحيات والفرق، دون رؤية عملاء غيره أو مبيعاتهم أو تواصلهم')}</label>` : ''}`,
     footer: `<button class="btn primary" id="sv">${t(u ? 'حفظ' : can('roles.manage') ? 'حفظ وتحديد الصلاحيات' : 'حفظ')}</button>`,
   });
   $('#sv', m.el).onclick = async () => {
@@ -10787,7 +10817,7 @@ function viewRegions(root) {
   const nw = $('#rgNew', root); if (nw) nw.onclick = () => openRegionNew(null, () => viewRegions(root));
   draw();
 }
-const canEditRegions = () => isAdmin() || can('settings.general');
+const canEditRegions = () => isConfigAdmin() || can('settings.general');
 const REGION_SRC = { google: ['محدد من خرائط جوجل', 'p-green'], farms: ['من مواقع مزارع العملاء', 'p-blue'], approx: ['موقع تقريبي', 'p-orange'], none: ['بلا موقع', 'p-gray'] };
 // مواقع الأكواد: يلصق المدير رابط خرائط جوجل (أو الإحداثيات) لكل كود، فتظهر فقاعة الكود ونقاط عملائه في مكانها الصحيح
 function openRegionPins(done) {
@@ -11356,7 +11386,17 @@ async function sendTestPush(userId, btn) {
 // ------- الفرق -------
 // الإدارة تنشئ الفرق وتحدد مسؤولها وأعضاءها، ومسؤول الفريق يضيف الموظفين الجدد لفريقه ويحدد ما يراه كل عضو
 // إنشاء الفرق وحذفها وتغيير مسؤوليها للإدارة فقط، ومسؤول الفريق يدير أعضاء فريقه وصلاحياتهم
-const canManageTeams = () => isAdmin();
+const canManageTeams = () => isConfigAdmin();
+// ما يحدده مسؤول الفريق لكل عضو: [المفتاح، الوصف، مفعّل افتراضيًا]
+const MEMBER_PERMS = [
+  ['seeLeader', 'يرى كل عملاء المسؤول', false],
+  ['seeLeaderSales', 'يرى مبيعات المسؤول', false],
+  ['seeLeaderCalls', 'يرى تواصل المسؤول مع عملاء المسؤول', true],
+  ['seeShared', 'يرى تواصل زملائه على العملاء المشتركين', true],
+  ['seeOutside', 'يرى تواصل من يشاركه العميل من خارج الفريق', false],
+  ['addForLeader', 'يسجّل العملاء الجدد باسم المسؤول', false],
+];
+const memberPermOn = (m, k) => MEMBER_PERMS.find(p => p[0] === k)?.[2] ? m[k] !== false : !!m[k];
 function viewTeams(root) {
   const all = canManageTeams() ? teamsAll() : teamsAll().filter(tm => tm.leaderId === ME.id);
   const taken = new Set(teamsAll().flatMap(teamUserIds));
@@ -11371,14 +11411,12 @@ function viewTeams(root) {
       <div class="row-card"><div class="grow"><h3 style="margin:0">${esc(tm.name)}</h3><div class="muted">${t('مسؤول الفريق')}: <b>${esc(lead?.name || '—')}</b> · ${t('عملاؤه: {n}', { n: leaderCount })}</div></div>
       ${canManageTeams() ? `<button class="btn sm" data-tedit="${tm.id}">${t('تعديل')}</button> <button class="btn sm danger" data-tdel="${tm.id}">${t('حذف الفريق')}</button>` : ''}</div>
       <div class="muted mt">${canManageTeams() ? `<label class="switch"><input type="checkbox" data-lsales="${tm.id}" ${tm.leaderSales !== false ? 'checked' : ''}> <span>${t('المسؤول يرى مبيعات أعضاء الفريق')}: ${t(tm.leaderSales !== false ? 'نعم' : 'لا')}</span></label>` : `${t('المسؤول يرى مبيعات أعضاء الفريق')}: ${t(tm.leaderSales !== false ? 'نعم' : 'لا')}`} · ${t('كل عضو يرى مبيعاته هو فقط')}</div>
-      <div class="muted mt">${canManageTeams() ? `<label class="switch"><input type="checkbox" data-lcalls="${tm.id}" ${tm.leaderCalls !== false ? 'checked' : ''}> <span>${t('المسؤول يرى تواصل أعضاء الفريق ومن يتواصل مع عملاء الفريق')}: ${t(tm.leaderCalls !== false ? 'نعم' : 'لا')}</span></label>` : `${t('المسؤول يرى تواصل أعضاء الفريق ومن يتواصل مع عملاء الفريق')}: ${t(tm.leaderCalls !== false ? 'نعم' : 'لا')}`} · ${t('تواصل أي شخص من خارج الفريق لا يظهر لأعضائه')}</div>
-      ${(tm.members || []).length ? `<div class="tbl-wrap mt"><table class="tbl"><thead><tr><th>${t('العضو')}</th><th>${t('يرى كل عملاء المسؤول')}</th><th>${t('يرى تواصل زملائه على العملاء المشتركين')}</th><th>${t('يسجّل العملاء الجدد باسم المسؤول')}</th><th>${t('عملاء المسؤول المعيّنون له')}</th><th></th></tr></thead><tbody>${tm.members.map(m => {
+      <div class="muted mt">${canManageTeams() ? `<label class="switch"><input type="checkbox" data-lcalls="${tm.id}" ${tm.leaderCalls !== false ? 'checked' : ''}> <span>${t('المسؤول يرى تواصل أعضاء الفريق ومن يتواصل مع عملاء الفريق')}: ${t(tm.leaderCalls !== false ? 'نعم' : 'لا')}</span></label>` : `${t('المسؤول يرى تواصل أعضاء الفريق ومن يتواصل مع عملاء الفريق')}: ${t(tm.leaderCalls !== false ? 'نعم' : 'لا')}`} · ${t('تواصل أي شخص من خارج الفريق لا يظهر لأعضائه إلا لمن يسمح له المسؤول')}</div>
+      ${(tm.members || []).length ? `<div class="tbl-wrap mt"><table class="tbl"><thead><tr><th>${t('العضو')}</th>${MEMBER_PERMS.map(p => `<th>${t(p[1])}</th>`).join('')}<th>${t('عملاء المسؤول المعيّنون له')}</th><th></th></tr></thead><tbody>${tm.members.map(m => {
         const u = userById(m.userId);
         const sharedN = DB.customers.filter(c => own(c) && sharedWith(c, m.userId)).length;
         return `<tr><td class="card-title" data-label=""><b>${esc(u?.name || '—')}</b> <span class="muted">${esc(u ? roleName(u) : '')}</span></td>
-        <td data-label="${t('يرى كل عملاء المسؤول')}"><label class="switch"><input type="checkbox" data-perm="seeLeader" data-m="${tm.id}|${m.userId}" ${m.seeLeader ? 'checked' : ''}> <span>${t(m.seeLeader ? 'نعم' : 'لا')}</span></label></td>
-        <td data-label="${t('يرى تواصل زملائه على العملاء المشتركين')}"><label class="switch"><input type="checkbox" data-perm="seeShared" data-m="${tm.id}|${m.userId}" ${m.seeShared !== false ? 'checked' : ''}> <span>${t(m.seeShared !== false ? 'نعم' : 'لا')}</span></label></td>
-        <td data-label="${t('يسجّل العملاء الجدد باسم المسؤول')}"><label class="switch"><input type="checkbox" data-perm="addForLeader" data-m="${tm.id}|${m.userId}" ${m.addForLeader ? 'checked' : ''}> <span>${t(m.addForLeader ? 'نعم' : 'لا')}</span></label></td>
+        ${MEMBER_PERMS.map(([k, l]) => { const on = memberPermOn(m, k); return `<td data-label="${t(l)}"><label class="switch"><input type="checkbox" data-perm="${k}" data-m="${tm.id}|${m.userId}" ${on ? 'checked' : ''}> <span>${t(on ? 'نعم' : 'لا')}</span></label></td>`; }).join('')}
         <td data-label="${t('عملاء المسؤول المعيّنون له')}">${sharedN} <button class="btn sm" data-pick="${tm.id}|${m.userId}">${t('اختيار عملاء له')}</button></td>
         <td class="card-wide" data-label="">${can('roles.manage') ? `<button class="btn sm" data-uperm="${m.userId}">${t('صلاحياته في النظام')}</button> ` : ''}<button class="btn sm danger" data-rm="${tm.id}|${m.userId}">${t('إزالة من الفريق')}</button></td></tr>`;
       }).join('')}</tbody></table></div>` : `<div class="empty mt">${t('لا يوجد أعضاء في الفريق بعد')}</div>`}
@@ -11416,7 +11454,7 @@ function viewTeams(root) {
     redraw();
   });
   $$('[data-uperm]', root).forEach(b => b.onclick = () => openPermissions(b.dataset.uperm, redraw));
-  const PERM_LBL = { seeLeader: 'يرى كل عملاء المسؤول', addForLeader: 'يسجّل العملاء الجدد باسم المسؤول', seeShared: 'يرى تواصل زملائه على العملاء المشتركين' };
+  const PERM_LBL = Object.fromEntries(MEMBER_PERMS.map(p => [p[0], p[1]]));
   $$('[data-perm]', root).forEach(cb => cb.onchange = () => {
     const { tm, m } = memberOf(cb.dataset.m);
     if (!m) return;
@@ -11440,7 +11478,7 @@ function viewTeams(root) {
     const uid_ = sel.value;
     const am = openModal({
       title: t('إضافة {u} إلى {n}', { u: esc(userName(uid_)), n: esc(tm.name) }),
-      body: Object.entries(PERM_LBL).map(([k, l]) => `<label class="chk"><input type="checkbox" data-np="${k}" ${k === 'seeShared' ? 'checked' : ''}> ${t(l)}</label>`).join(''),
+      body: Object.entries(PERM_LBL).map(([k, l]) => `<label class="chk"><input type="checkbox" data-np="${k}" ${memberPermOn({}, k) ? 'checked' : ''}> ${t(l)}</label>`).join(''),
       footer: `<button class="btn primary" id="amOk">${t('إضافة للفريق')}</button>`,
     });
     $('#amOk', am.el).onclick = () => {
