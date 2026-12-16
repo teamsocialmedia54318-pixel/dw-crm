@@ -2075,6 +2075,15 @@ Object.assign(EN, {
   'أداء الفريق والمكالمات': 'Team performance and calls',
   'لا يوجد موظفون': 'No employees',
 });
+
+Object.assign(EN, {
+  'ما يظهر لكل شخص في رسائل السوشيال ولوحة الإعلانات': 'What each person sees in social messages and the ads dashboard',
+  'المبيعات والعائد': 'Sales and ROAS',
+  'عملاء كل رجل بيع': 'Customers per sales rep',
+  '«المبيعات والعائد»: من اشترى من عملاء الإعلانات وقيمة المبيعات والعائد على الصرف وتكلفة المشتري. «عملاء كل رجل بيع»: جدول رجال البيع ومن حُوِّل إلى كل واحد منهم. «واتساب»: محادثات واتساب في الرسائل واللوحة. ويُطبق ذلك أيضًا على تقارير الإكسيل والوورد. الإدارة ترى كل شيء دائمًا.': 'Sales and ROAS: who bought from ad customers, sales value, return on ad spend and cost per buyer. Customers per sales rep: the sales reps table and who was transferred to each. WhatsApp: WhatsApp chats in messages and the dashboard. This also applies to Excel and Word reports. Management always sees everything.',
+  'محادثات واتساب غير متاحة لك': 'WhatsApp chats are not available to you',
+  'ماسنجر وإنستجرام': 'Messenger and Instagram',
+});
 </script>
 <script>
 // قارئ وكاتب xlsx من غير مكتبات خارجية، عشان النظام يشتغل بدون إنترنت
@@ -11967,7 +11976,7 @@ async function socialCapiTick() {
   }
 }
 setInterval(() => { if (ME && canSocial()) socialCapiTick(); }, 60000);
-const socialNewCount = () => [...socialState.convs.values()].filter(c => c.status === 'new' && (!c.assignee || c.assignee === ME?.id)).length;
+const socialNewCount = () => [...socialState.convs.values()].filter(c => socialWaOk(c) && c.status === 'new' && (!c.assignee || c.assignee === ME?.id)).length;
 function updateSocialBadge() {
   const a = document.querySelector('.nav-link[href="#/social"]');
   if (!a) return;
@@ -12022,14 +12031,14 @@ function drawSocialStats() {
   if (!box) return;
   const st = socialState.stats;
   const byCountry = {};
-  (st?.phones || []).forEach(p => { const k = p.country || ''; byCountry[k] = (byCountry[k] || 0) + 1; });
+  (st?.phones || []).filter(socialWaOk).forEach(p => { const k = p.country || ''; byCountry[k] = (byCountry[k] || 0) + 1; });
   const rows = Object.entries(byCountry).sort((a, b) => b[1] - a[1]);
   const custToday = socialCustomersToday();
   const fromAds = custToday.filter(c => c.social.adTitle || c.social.adId).length;
   // سطر واحد صغير بدل المربعات الكبيرة، والتفاصيل (الدول والإعلانات) بتتفتح لما تحتاجها
   box.innerHTML = `<div class="soc-strip"><span>${t('جديدة لم تُفتح')}: <b>${socialNewCount()}</b></span><span class="sep"></span>
       <span>${t('بدأت اليوم')}: <b>${st ? st.newConvs : '—'}</b></span><span class="sep"></span>
-      <span>${t('أرقام اليوم')}: <b>${st ? st.phones.length : '—'}</b></span><span class="sep"></span>
+      <span>${t('أرقام اليوم')}: <b>${st ? st.phones.filter(socialWaOk).length : '—'}</b></span><span class="sep"></span>
       <span>${t('سُجلوا عملاء اليوم')}: <b>${custToday.length}</b> <span class="muted">(${t('منهم {n} من إعلانات', { n: fromAds })})</span></span>
       <details id="socStatsMore" ${socialState.statsOpen ? 'open' : ''}><summary>${t('تفاصيل اليوم: الدول والإعلانات')}</summary>
         <div class="mt"><b>${t('أرقام اليوم حسب الدولة')}:</b> <span class="chips">${rows.length ? rows.map(([k, n]) => `<span class="pill ${k ? 'p-blue' : 'p-gray'}">${esc(k ? countryLabel(k) : t('دولة غير محددة'))}: <b>${n}</b></span>`).join('') : `<span class="muted">${t('لا توجد أرقام اليوم حتى الآن')}</span>`}</span></div>
@@ -12100,6 +12109,8 @@ async function refreshSocial(full) {
 const socialPhoneHit = (c, q) => { const dq = toLatinDigits(q).replace(/\D/g, ''); return dq.length >= 5 && (c.phones || []).map(p => String(p.p).replace(/\D/g, '')).concat(c.channel === 'wa' ? [String(c.user_id || '')] : []).some(d => d.includes(dq) || (dq.length >= 9 && d.slice(-9) === dq.slice(-9)) || (dq.startsWith('0') && d.endsWith(dq.slice(1)))); };
 const socialMatches = (c, ignoreChannel) => {
   const st = socialState, q = normHeader(toLatinDigits(st.q)).trim();
+  // محادثات واتساب لا تظهر لمن أغلقتها عنه الإدارة
+  if (!socialWaOk(c)) return false;
   if (st.channel && !ignoreChannel && c.channel !== st.channel) return false;
   if (st.stage && (st.stage === 'none' ? !!c.stage : c.stage !== st.stage)) return false;
   if (st.tab === 'active' && !['new', 'open'].includes(c.status)) return false;
@@ -12157,10 +12168,12 @@ function drawSocialChTabs() {
   if (!box) return;
   const all = [...socialState.convs.values()].filter(c => socialMatches(c, true));
   const sc = socialState.counts && socialState.counts.key === socialFilterParams().toString() ? socialState.counts.data : null;
-  const fromServer = (ch, k) => ch ? +(sc[ch]?.[k] || 0) : Object.values(sc).reduce((s, x) => s + (+x[k] || 0), 0);
+  const waOn = canSeeWhatsapp();
+  if (!waOn && socialState.channel === 'wa') socialState.channel = '';
+  const fromServer = (ch, k) => ch ? +(sc[ch]?.[k] || 0) : Object.entries(sc).filter(([c]) => waOn || c !== 'wa').reduce((s, [, x]) => s + (+x[k] || 0), 0);
   const n = ch => sc ? fromServer(ch, 'n') : all.filter(c => !ch || c.channel === ch).length;
   const unread = ch => sc ? fromServer(ch, 'unread') : all.filter(c => (!ch || c.channel === ch) && c.status === 'new').length;
-  box.innerHTML = [['', t('كل الرسائل')], ['wa', t('واتساب')], ['fb', t('ماسنجر')], ['ig', t('إنستجرام')]].map(([k, l]) => `<button class="soc-chtab ${socialState.channel === k ? 'on' : ''}" data-ch="${k}">${k ? channelBadge(k) : '💬'} ${l} <span class="n">${n(k)}</span>${unread(k) ? `<span class="cnt-dot" title="${esc(t('جديدة'))}">${unread(k)}</span>` : ''}</button>`).join('');
+  box.innerHTML = [['', t('كل الرسائل')], ...(waOn ? [['wa', t('واتساب')]] : []), ['fb', t('ماسنجر')], ['ig', t('إنستجرام')]].map(([k, l]) => `<button class="soc-chtab ${socialState.channel === k ? 'on' : ''}" data-ch="${k}">${k ? channelBadge(k) : '💬'} ${l} <span class="n">${n(k)}</span>${unread(k) ? `<span class="cnt-dot" title="${esc(t('جديدة'))}">${unread(k)}</span>` : ''}</button>`).join('');
   $$('[data-ch]', box).forEach(b => b.onclick = () => { socialState.channel = b.dataset.ch; socialState.show = 300; drawSocialList(); });
 }
 const channelBadge = ch => `<span class="soc-ch soc-${ch}" title="${esc(t(SOCIAL_CHANNELS[ch]))}">${ch === 'ig' ? 'IG' : ch === 'wa' ? '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3a.5.5 0 0 0 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 2.9 2.9 0 0 0-.9 2.2 5 5 0 0 0 1.1 2.7 11.5 11.5 0 0 0 4.4 3.9c1.6.7 2.3.8 3.1.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>' : 'f'}</span>`;
@@ -12299,6 +12312,7 @@ async function openSocialThread(id) {
   box.innerHTML = `<div class="muted" style="padding:16px">${t('جارٍ تحميل المحادثة...')}</div>`;
   try {
     const out = await socialApi(`conv/${encodeURIComponent(id)}`);
+    if (!socialWaOk(out.conv)) { socialState.sel = ''; box.innerHTML = `<div class="empty" style="margin:12px">${t('محادثات واتساب غير متاحة لك')}</div>`; return; }
     socialState.convs.set(id, out.conv);
     socialState.thread = out;
     drawSocialThread();
@@ -12856,6 +12870,8 @@ function metaCheckHtml(checks) {
 // ------- إعدادات الربط والفريق (للإدارة) -------
 // مستلمو تقرير الإعلانات اليومي: اللي اتحدد في الإعدادات، وإلا الإدارة (صاحب الشركة والمديرين) اللي عندهم إيميل
 const validEmail = e => /^\S+@\S+\.\S+$/.test(String(e || '')) && !/@example\.com$/i.test(String(e));
+// ما يظهر لكل شخص: [المفتاح في الإعدادات، الوصف]
+const SOCIAL_VIS = [['salesHidden', 'المبيعات والعائد'], ['repsHidden', 'عملاء كل رجل بيع'], ['waHidden', 'واتساب']];
 const adsReportTo = () => Array.isArray(socialCfg().adsReportTo) ? socialCfg().adsReportTo : DB.users.filter(u => u.active !== false && (u.role === 'owner' || isSalesManager(u)) && validEmail(u.email)).map(u => u.id);
 function openSocialSettings() {
   const cfg = socialCfg();
@@ -12867,7 +12883,10 @@ function openSocialSettings() {
     body: `<div class="field"><label>${t('رابط المستقبِل على Cloudflare')}</label><input class="inp" dir="ltr" id="ssUrl" value="${esc(cfg.url || '')}" placeholder="https://delta-social.example.workers.dev"><small class="muted">${t('يُنشأ مرة واحدة باتباع ملف الإعداد. الاتصال محمي بكود الاتصال نفسه الموجود على أجهزة الفريق.')}</small></div>
       <div class="field"><label>${t('فريق السوشيال (يرى الرسائل ويرد عليها ويحوّلها، ويصله إشعار عند وصول رقم)')}</label><div class="chips" id="ssMem">${users.map(u => `<button type="button" class="chip ${members.has(u.id) ? 'on' : ''}" data-u="${u.id}">${esc(u.name)}</button>`).join('')}</div></div>
       <div class="field"><label>${t('مراجعو حملات المتابعة (يعتمدون الرسائل قبل إرسالها)')}</label><div class="chips" id="ssRev">${users.map(u => `<button type="button" class="chip ${campaignReviewers().includes(u.id) ? 'on' : ''}" data-u="${u.id}">${esc(u.name)}</button>`).join('')}</div></div>
-      <div class="field"><label>🔒 ${t('إخفاء مبيعات عملاء الإعلانات عن')}</label><div class="chips" id="ssHide">${users.filter(u => u.role !== 'owner').map(u => `<button type="button" class="chip ${(cfg.salesHidden || []).includes(u.id) ? 'on' : ''}" data-u="${u.id}">${esc(u.name)}</button>`).join('')}</div><small class="muted">${t('من تختاره هنا لا يرى في لوحة أداء الإعلانات ولا في التقارير من اشترى من عملاء الإعلانات ولا قيمة المبيعات ولا العائد، ولا هل باع رجال البيع لهم أم لا.')}</small></div>
+      <div class="field"><label>🔒 ${t('ما يظهر لكل شخص في رسائل السوشيال ولوحة الإعلانات')}</label>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('الشخص')}</th>${SOCIAL_VIS.map(([, l]) => `<th>${t(l)}</th>`).join('')}</tr></thead><tbody>
+        ${users.filter(u => u.role !== 'owner').map(u => `<tr><td class="card-title" data-label=""><b>${esc(u.name)}</b></td>${SOCIAL_VIS.map(([k, l]) => { const on = !(cfg[k] || []).includes(u.id); return `<td data-label="${t(l)}"><label class="switch"><input type="checkbox" data-sv="${k}" data-u="${u.id}" ${on ? 'checked' : ''}> <span>${t(on ? 'يظهر' : 'لا يظهر')}</span></label></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
+        <small class="muted">${t('«المبيعات والعائد»: من اشترى من عملاء الإعلانات وقيمة المبيعات والعائد على الصرف وتكلفة المشتري. «عملاء كل رجل بيع»: جدول رجال البيع ومن حُوِّل إلى كل واحد منهم. «واتساب»: محادثات واتساب في الرسائل واللوحة. ويُطبق ذلك أيضًا على تقارير الإكسيل والوورد. الإدارة ترى كل شيء دائمًا.')}</small></div>
       <label class="chk"><input type="checkbox" id="ssCapi" ${cfg.capi ? 'checked' : ''}> ${t('إبلاغ ميتا تلقائيًا بعملاء الرسائل: عند تسجيلهم (عميل محتمل) وعند شرائهم بقيمة الشراء، فتجلب الإعلانات عملاء يشبهونهم')}</label>
       <small class="muted">${t('يعمل بعد إضافة DATASET_ID و PAGE_ID و IG_ID في Cloudflare (ملف الإعداد). يُرسَل الرقم والبريد الإلكتروني مشفّرين.')}</small>
       <div class="field mt"><label>📊 ${t('يُرسَل تقرير الإعلانات اليومي بالبريد الإلكتروني (يوميًا الساعة 10 مساءً) إلى')}</label><div class="chips" id="ssAds">${users.filter(u => validEmail(u.email)).map(u => `<button type="button" class="chip ${adsReportTo().includes(u.id) ? 'on' : ''}" data-u="${u.id}">${esc(u.name)}</button>`).join('') || `<span class="muted">${t('لا يوجد مستخدمون لديهم بريد إلكتروني. أضف البريد من إدارة المستخدمين')}</span>`}</div>
@@ -12884,7 +12903,8 @@ function openSocialSettings() {
       <div id="ssMetaOut"></div>`,
     footer: `<button class="btn primary" id="ssSave">${t('حفظ')}</button>`,
   });
-  $$('#ssMem .chip, #ssRev .chip, #ssAds .chip, #ssHide .chip', m.el).forEach(b => b.onclick = () => b.classList.toggle('on'));
+  $$('#ssMem .chip, #ssRev .chip, #ssAds .chip', m.el).forEach(b => b.onclick = () => b.classList.toggle('on'));
+  $$('[data-sv]', m.el).forEach(cb => cb.onchange = () => { cb.nextElementSibling.textContent = t(cb.checked ? 'يظهر' : 'لا يظهر'); });
   $('#ssAdsNow', m.el).onclick = async () => {
     const msg = $('#ssAdsMsg', m.el), btn = $('#ssAdsNow', m.el);
     const to = $$('#ssAds .chip.on', m.el).map(b => b.dataset.u);
@@ -12964,9 +12984,11 @@ function openSocialSettings() {
     if (url && !/^https:\/\/[\w.-]+(\/[\w./-]*)?$/.test(url)) { toast(t('الرابط يجب أن يبدأ بـ https://'), 'err'); return; }
     const templates = $('#ssTpl', m.el).value.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const i = l.indexOf('|'); return i > 0 ? { name: l.slice(0, i).trim().slice(0, 60), text: l.slice(i + 1).trim().slice(0, 1000) } : { name: l.slice(0, 30), text: l.slice(0, 1000) }; });
     const before = JSON.stringify(socialCfg());
-    DB.settings.social = { url, members: $$('#ssMem .chip.on', m.el).map(b => b.dataset.u), templates, capi: $('#ssCapi', m.el).checked, reviewers: $$('#ssRev .chip.on', m.el).map(b => b.dataset.u), adsReportTo: $$('#ssAds .chip.on', m.el).map(b => b.dataset.u), salesHidden: $$('#ssHide .chip.on', m.el).map(b => b.dataset.u) };
+    DB.settings.social = { url, members: $$('#ssMem .chip.on', m.el).map(b => b.dataset.u), templates, capi: $('#ssCapi', m.el).checked, reviewers: $$('#ssRev .chip.on', m.el).map(b => b.dataset.u), adsReportTo: $$('#ssAds .chip.on', m.el).map(b => b.dataset.u), ...Object.fromEntries(SOCIAL_VIS.map(([k]) => [k, $$(`[data-sv="${k}"]`, m.el).filter(cb => !cb.checked).map(cb => cb.dataset.u)])) };
     socialState.capiOff = false;
-    if (JSON.stringify(DB.settings.social) !== before) audit('settings', 'settings', null, 'تعديل إعدادات رسائل السوشيال', null, [{ field: 'فريق السوشيال', from: '', to: DB.settings.social.members.map(userName).join('، ') }]);
+    const old = JSON.parse(before || '{}'), hid = (cfg, k) => (cfg[k] || []).map(userName).join('، ') || '—';
+    const visCh = SOCIAL_VIS.filter(([k]) => hid(old, k) !== hid(DB.settings.social, k)).map(([k, l]) => ({ field: `لا يظهر: ${l}`, from: hid(old, k), to: hid(DB.settings.social, k) }));
+    if (JSON.stringify(DB.settings.social) !== before) audit('settings', 'settings', null, 'تعديل إعدادات رسائل السوشيال', null, [{ field: 'فريق السوشيال', from: '', to: DB.settings.social.members.map(userName).join('، ') }, ...visCh]);
     else saveDB();
     socialState.at = 0; socialState.convs.clear(); socialState.loaded = false;
     m.close();
@@ -13042,7 +13064,19 @@ const pct = (a, b) => b ? `${Math.round(a / b * 100)}%` : '—';
 const fmtWait = m => m == null ? '—' : m < 60 ? t('{n} دقيقة', { n: Math.round(m) }) : m < 1440 ? t('{n} ساعة', { n: (m / 60).toFixed(1) }) : t('{n} يوم', { n: (m / 1440).toFixed(1) });
 const SD_POSITIVE = ['lead', 'qualified', 'converted'];
 // مبيعات عملاء الإعلانات (من اشترى وبكام ورجال البيع): تُخفى عمن تحددهم الإدارة في إعدادات السوشيال
-const canSeeSocialSales = () => !!ME && (isAdmin() || !(socialCfg().salesHidden || []).includes(ME.id));
+// وما يظهر لكل شخص (تحددها الإدارة في إعدادات السوشيال): salesHidden المبيعات والعائد، repsHidden عملاء كل رجل بيع، waHidden محادثات واتساب
+const socialHiddenFor = key => !!ME && !isAdmin() && (socialCfg()[key] || []).includes(ME.id);
+const canSeeSocialSales = () => !!ME && !socialHiddenFor('salesHidden');
+const canSeeSocialReps = () => !!ME && !socialHiddenFor('repsHidden');
+const canSeeWhatsapp = () => !!ME && !socialHiddenFor('waHidden');
+const socialWaOk = c => !c || c.channel !== 'wa' || canSeeWhatsapp();
+// أعمدة رجال البيع في التقارير لمن لا يرى عملاء كل رجل بيع
+const SD_REP_HEADS = () => ['رجل البيع', 'رجال البيع'].map(x => t(x));
+function sdStripCols(rows, heads) {
+  if (!rows?.length || !Array.isArray(rows[0])) return rows;
+  const drop = rows[0].map((h, i) => heads.includes(h) ? i : -1).filter(i => i >= 0);
+  return drop.length ? rows.map(r => r.filter((_, i) => !drop.includes(i))) : rows;
+}
 
 // صرف الإعلان بالجنيه: الحساب الإعلاني ممكن يكون بالدولار، فبيتحوّل بسعر الدولار في الإعدادات
 const sdRate = cur => cur === 'USD' ? (DB.settings.usdRate || 1) : 1;
@@ -13052,7 +13086,7 @@ const sdMoney = v => v == null ? '—' : money(v);
 // تجميع كل حاجة: المحادثات + عملاء الـ CRM + المبيعات + صرف ميتا
 function socialDashCompute(data, period, adsData) {
   const d = socialDash;
-  const allConvs = data.convs || [];
+  const allConvs = (data.convs || []).filter(socialWaOk);
   const convs = allConvs.filter(cv => (!d.channel || cv.channel === d.channel));
   const byConv = new Map(DB.customers.filter(c => c.social?.convId).map(c => [c.social.convId, c]));
   const custOf = cv => byConv.get(cv.id) || (cv.customer_id && custById(cv.customer_id)) || null;
@@ -13096,7 +13130,7 @@ function socialDashCompute(data, period, adsData) {
   const seen = new Set(journey.map(r => r.cust?.id).filter(Boolean));
   DB.customers.filter(c => !c.archived && c.social && !c.social.convId && (c.social.adId || c.social.adTitle) && !seen.has(c.id)).forEach(c => {
     const at = new Date(c.createdAt).getTime();
-    if (!(at >= period.from && at < period.to) || (d.channel && c.social.channel !== d.channel)) return;
+    if (!(at >= period.from && at < period.to) || (d.channel && c.social.channel !== d.channel) || !socialWaOk({ channel: c.social.channel })) return;
     const a = adOf(adKey(c.social.adId, c.social.adTitle), c.social.adId, c.social.adTitle);
     const b = bought(c), v = b ? revenue(c) : 0;
     const row = { kind: 'manual', id: '', name: c.name, channel: c.social.channel || '', at, ad: a.key, adTitle: a.title, phone: c.phone1 || '', country: c.country || 'مصر', stage: '', cust: c, rep: c.ownerId, bought: b, value: v };
@@ -13166,12 +13200,14 @@ function socialDashInsights(s) {
 
 function viewSocialDash(root) {
   const d = socialDash, period = socialDashPeriod();
+  if (d.channel === 'wa' && !canSeeWhatsapp()) d.channel = '';
+  if (!canSeeSocialReps()) d.jRep = '';
   root.innerHTML = `<div class="sd">
     <div class="sd-head"><div><h1>${t('لوحة أداء الإعلانات والسوشيال')}</h1><div class="muted">${t('من الإعلان إلى المحادثة إلى العميل الجاد إلى رجل البيع إلى البيع. كل رقم يعرض أسماء العملاء، وكل اسم يفتح المحادثة.')}</div></div><span class="spacer"></span>
       <button class="btn" id="sdBack">💬 ${t('الرسائل')}</button><button class="btn" id="sdRe" title="${t('تحديث من ميتا')}">⟳</button><button class="btn" id="sdXls">⬇ ${t('إكسيل')}</button><button class="btn primary" id="sdDoc">📄 ${t('تقرير وورد')}</button></div>
     <div class="sd-bar"><div class="tabs" id="sdRange">${SOCIAL_RANGES.map(([k, l]) => `<button class="tab ${d.range === k ? 'on' : ''}" data-r="${k}">${t(l)}</button>`).join('')}</div>
       <span id="sdCustom" ${d.range === 'custom' ? '' : 'hidden'}><input class="inp" type="date" id="sdFrom" value="${d.from}" aria-label="${t('من')}"> <input class="inp" type="date" id="sdTo" value="${d.to}" aria-label="${t('إلى')}"></span>
-      <select class="inp" id="sdCh" aria-label="${t('القناة')}">${opts([['', t('كل القنوات')], ['fb', t('ماسنجر')], ['ig', t('إنستجرام')], ['wa', t('واتساب')]], d.channel)}</select>
+      <select class="inp" id="sdCh" aria-label="${t('القناة')}">${opts([['', t('كل القنوات')], ['fb', t('ماسنجر')], ['ig', t('إنستجرام')], ...(canSeeWhatsapp() ? [['wa', t('واتساب')]] : [])], d.channel)}</select>
       <select class="inp" id="sdCamp" aria-label="${t('الحملة')}"><option value="">${t('كل الحملات')}</option></select></div>
     <div id="sdBody"><div class="card muted">${t('جارٍ تحميل البيانات...')}</div></div></div>`;
   $('#sdBack', root).onclick = () => { socialState.view = 'inbox'; viewSocial(root); };
@@ -13212,7 +13248,7 @@ function drawSocialDash(box, s, period, redraw) {
   const kpi = (icon, label, value, sub, list, cls = '') => `<button class="sd-kpi ${cls}" ${list ? `data-list="${list}"` : 'disabled'}><span class="sd-ic">${icon}</span><span class="sd-kl">${label}</span><span class="sd-kv">${value}</span><span class="sd-ks">${sub || ''}</span></button>`;
   const costSub = (v, l) => s.hasSpend ? `${l}: ${sdMoney(v)} ${t('ج.م')}` : '';
   const funnel = [[t('محادثات'), T.convs, 'all'], [t('أرسلوا أرقامهم'), T.phones, 'phones'], [t('مسجل'), T.lead + T.qualified + T.converted, 'lead+'], [t('مؤهل'), T.qualified + T.converted, 'qualified+'], [t(SD_TRANSFER_LABEL), T.transferred, 'transferred'], ...(s.showSales ? [[t('اشتروا'), T.buyers, 'buyers']] : [])];
-  const SS = s.showSales;
+  const SS = s.showSales, SR = canSeeSocialReps();
   const maxF = Math.max(1, funnel[0][1]);
   const insights = socialDashInsights(s);
   const dayRows = Object.entries(s.days).map(([k, v]) => ({ label: k.slice(8) + '/' + k.slice(5, 7), value: v.convs, tip: `${fmtDate(k)}: ${t('{a} محادثة، {b} أرقام، {q} مؤهل، {tr} حُوِّلوا إلى رجال البيع', { a: v.convs, b: v.phones, q: v.qualified, tr: v.transferred })}${s.hasSpend ? ` · ${t('صرف')} ${money(v.spend)}` : ''}` }));
@@ -13245,34 +13281,34 @@ function drawSocialDash(box, s, period, redraw) {
     <div class="card"><div class="sd-ttl">${t('مراحل العملاء (المُرسَلة إلى الإعلانات)')} <span class="muted">· ${t('اضغط على أي مرحلة لعرض أسماء العملاء')}</span></div>
       <div class="stage-row mt">${Object.entries(SOCIAL_STAGES).map(([k, l]) => `<button class="stage-box ${STAGE_PILL[k]}" data-list="stage|${k}"><div class="v">${s.stages[k] || 0}</div><div class="l">${t(l)}${STAGE_META[k] ? ' ⓜ' : ''}</div></button>`).join('')}<button class="stage-box p-gray" data-list="stage|none"><div class="v">${s.noStage}</div><div class="l">${t('دون مرحلة')}</div></button></div></div>
     <div class="card"><div class="sd-ttl">${t('أداء كل إعلان')} <span class="muted">· ${t('{n} إعلان', { n: s.ads.length })} · ${t('اضغط على العنوان للترتيب، وعلى أي رقم لعرض العملاء')}</span></div>
-      <div class="tbl-wrap sd-tbl"><table class="tbl"><thead><tr><th>${t('الإعلان')}</th>${s.hasSpend ? `${th('spend', t('الصرف'))}${th('impressions', t('مرات الظهور'))}${th('ctr', t('نسبة الضغط'))}` : ''}${th('convs', t('محادثات'))}${th('phones', t('أرقام'))}${th('lead', t('مسجل'))}${th('qual', t('مؤهل'))}${s.hasSpend ? th('metaMsgs', t('محادثات حسب ميتا')) : ''}${th('transferred', t('حُوِّلوا إلى رجال البيع'))}${SS ? `${th('buyers', t('اشتروا'))}${th('value', t('المبيعات'))}` : ''}${s.hasSpend ? `${th('cpConv', t('تكلفة المحادثة'))}${th('cpQual', t('تكلفة المؤهل'))}${th('cpTrans', t('تكلفة العميل الجاد'))}${SS ? th('roas', t('العائد')) : ''}` : ''}<th>${t('رجال البيع')}</th></tr></thead>
+      <div class="tbl-wrap sd-tbl"><table class="tbl"><thead><tr><th>${t('الإعلان')}</th>${s.hasSpend ? `${th('spend', t('الصرف'))}${th('impressions', t('مرات الظهور'))}${th('ctr', t('نسبة الضغط'))}` : ''}${th('convs', t('محادثات'))}${th('phones', t('أرقام'))}${th('lead', t('مسجل'))}${th('qual', t('مؤهل'))}${s.hasSpend ? th('metaMsgs', t('محادثات حسب ميتا')) : ''}${th('transferred', t('حُوِّلوا إلى رجال البيع'))}${SS ? `${th('buyers', t('اشتروا'))}${th('value', t('المبيعات'))}` : ''}${s.hasSpend ? `${th('cpConv', t('تكلفة المحادثة'))}${th('cpQual', t('تكلفة المؤهل'))}${th('cpTrans', t('تكلفة العميل الجاد'))}${SS ? th('roas', t('العائد')) : ''}` : ''}${SR ? `<th>${t('رجال البيع')}</th>` : ''}</tr></thead>
       <tbody>${sorted.length ? sorted.map(a => { return `<tr><td class="wrap sd-ad">${a.thumb ? `<img src="${esc(a.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<div><b>${esc(a.title)}</b> ${statusPill(a.status)}<div class="muted">${esc([a.campaign, a.adset].filter(Boolean).join(' › '))}${a.created ? ` · ${t('أُنشئ')} ${fmtDate(a.created.slice(0, 10))}` : ''}</div><div class="muted">🌍 ${esc(countryTop(a.countries))}</div></div></td>
         ${s.hasSpend ? `<td><b>${money(a.spend)}</b></td><td>${money(a.impressions)}</td><td>${a.ctr ? `${a.ctr.toFixed(2)}%` : '—'}</td>` : ''}
         ${cell(a, a.convs, 'all')}${cell(a, a.phones, 'phones')}${cell(a, a.stages.lead || 0, 'stage-lead')}${cell(a, a.qual, 'qualified+', true)}${s.hasSpend ? `<td class="muted">${a.metaMsgs || 0}</td>` : ''}${cell(a, a.transferred, 'transferred', true)}${SS ? `${cell(a, a.buyers, 'buyers', true)}<td>${money(a.value)}</td>` : ''}
         ${s.hasSpend ? `<td>${sdMoney(a.cpConv)}</td><td>${sdMoney(a.cpQual)}</td><td>${sdMoney(a.cpTrans)}</td>${SS ? `<td>${a.roas != null ? `<b class="${a.roas >= 1 ? 'pos' : 'neg'}">${a.roas.toFixed(1)}x</b>` : '—'}</td>` : ''}` : ''}
-        <td class="wrap">${Object.entries(a.reps).map(([id, n]) => `<span class="pill p-blue">${esc(userName(id))} ${n}</span>`).join(' ') || '<span class="muted">—</span>'}</td></tr>`; }).join('')
+        ${SR ? `<td class="wrap">${Object.entries(a.reps).map(([id, n]) => `<span class="pill p-blue">${esc(userName(id))} ${n}</span>`).join(' ') || '<span class="muted">—</span>'}</td>` : ''}</tr>`; }).join('')
         : `<tr><td colspan="16" class="muted">${t('لا توجد محادثات في هذه الفترة')}</td></tr>`}</tbody></table></div></div>
     <div class="sd-grid2">
-      <div class="card"><div class="sd-ttl">${t('رجال البيع: العملاء الجادّون المحوَّلون إليهم')}</div>
+      ${SR ? `<div class="card"><div class="sd-ttl">${t('رجال البيع: العملاء الجادّون المحوَّلون إليهم')}</div>
         <div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('رجل البيع')}</th><th>${t('حُوِّلوا إليه')}</th>${SS ? `<th>${t('اشتروا')}</th><th>${t('نسبة الإغلاق')}</th><th>${t('المبيعات')}</th>` : ''}<th>${t('أكثر الإعلانات')}</th></tr></thead>
-        <tbody>${s.reps.length ? s.reps.map(r => `<tr><td><b>${esc(userName(r.id))}</b></td><td><button class="sd-n b" data-list="rep|${esc(r.id)}">${r.transferred}</button></td>${SS ? `<td>${r.buyers}</td><td>${pct(r.buyers, r.transferred)}</td><td>${money(r.value)}</td>` : ''}<td class="wrap muted">${esc(Object.entries(r.ads).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `${k} (${n})`).join('، '))}</td></tr>`).join('') : `<tr><td colspan="6" class="muted">${t('لم يُحوَّل أي عميل إلى رجال البيع في هذه الفترة')}</td></tr>`}</tbody></table></div></div>
+        <tbody>${s.reps.length ? s.reps.map(r => `<tr><td><b>${esc(userName(r.id))}</b></td><td><button class="sd-n b" data-list="rep|${esc(r.id)}">${r.transferred}</button></td>${SS ? `<td>${r.buyers}</td><td>${pct(r.buyers, r.transferred)}</td><td>${money(r.value)}</td>` : ''}<td class="wrap muted">${esc(Object.entries(r.ads).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `${k} (${n})`).join('، '))}</td></tr>`).join('') : `<tr><td colspan="6" class="muted">${t('لم يُحوَّل أي عميل إلى رجال البيع في هذه الفترة')}</td></tr>`}</tbody></table></div></div>` : ''}
       <div class="card"><div class="sd-ttl">${t('الحملات')}</div>
         <div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('الحملة')}</th>${s.hasSpend ? `<th>${t('الصرف')}</th>` : ''}<th>${t('محادثات')}</th><th>${t('مؤهل')}</th><th>${t('حُوِّلوا إلى رجال البيع')}</th>${SS ? `<th>${t('اشتروا')}</th><th>${t('المبيعات')}</th>` : ''}${s.hasSpend ? `<th>${t('تكلفة المؤهل')}</th>` : ''}</tr></thead>
         <tbody>${s.camps.map(c => `<tr><td class="wrap"><b>${esc(c.name)}</b> <span class="muted">(${c.ads})</span></td>${s.hasSpend ? `<td>${money(c.spend)}</td>` : ''}<td>${c.convs}</td><td>${c.qual}</td><td>${c.transferred}</td>${SS ? `<td>${c.buyers}</td><td>${money(c.value)}</td>` : ''}${s.hasSpend ? `<td>${sdMoney(sdCost(c.spend, c.qual))}</td>` : ''}</tr>`).join('')}</tbody></table></div></div>
     </div>
     <div class="sd-grid2">
       <div class="card"><div class="sd-ttl">${t('المحادثات يومًا بيوم')}</div>${dayRows.length > 1 ? barChart(dayRows, v => String(v)) : `<div class="muted mt">${t('اختر فترة أطول لعرض الرسم')}</div>`}</div>
-      <div class="card"><div class="sd-ttl">${s.hasSpend ? t('الصرف يومًا بيوم (ج.م)') : t('القنوات')}</div>${s.hasSpend ? (spendRows.length > 1 ? barChart(spendRows) : `<div class="muted mt">${t('اختر فترة أطول لعرض الرسم')}</div>`) : (T.convs ? stackBar([[t('ماسنجر'), s.channels.fb || 0], [t('إنستجرام'), s.channels.ig || 0], [t('واتساب'), s.channels.wa || 0]], String) : `<div class="empty">${t('لا توجد بيانات في هذه الفترة')}</div>`)}</div>
+      <div class="card"><div class="sd-ttl">${s.hasSpend ? t('الصرف يومًا بيوم (ج.م)') : t('القنوات')}</div>${s.hasSpend ? (spendRows.length > 1 ? barChart(spendRows) : `<div class="muted mt">${t('اختر فترة أطول لعرض الرسم')}</div>`) : (T.convs ? stackBar([[t('ماسنجر'), s.channels.fb || 0], [t('إنستجرام'), s.channels.ig || 0], ...(canSeeWhatsapp() ? [[t('واتساب'), s.channels.wa || 0]] : [])], String) : `<div class="empty">${t('لا توجد بيانات في هذه الفترة')}</div>`)}</div>
     </div>
     <div class="sd-grid2">
       <div class="card"><div class="sd-ttl">${t('العملاء حسب الدولة')}</div>${hbars(Object.entries(s.countries).sort((a, b) => b[1] - a[1]).slice(0, 15).map(([k, n]) => [k ? countryLabel(k) : t('دولة غير محددة'), n, String(n)]), { fmt: String, h1: t('الدولة'), h2: t('العملاء') })}</div>
-      <div class="card"><div class="sd-ttl">${t('القنوات')}</div>${T.convs ? stackBar([[t('ماسنجر'), s.channels.fb || 0], [t('إنستجرام'), s.channels.ig || 0], [t('واتساب'), s.channels.wa || 0]], String) : `<div class="empty">${t('لا توجد بيانات في هذه الفترة')}</div>`}</div>
+      <div class="card"><div class="sd-ttl">${t('القنوات')}</div>${T.convs ? stackBar([[t('ماسنجر'), s.channels.fb || 0], [t('إنستجرام'), s.channels.ig || 0], ...(canSeeWhatsapp() ? [[t('واتساب'), s.channels.wa || 0]] : [])], String) : `<div class="empty">${t('لا توجد بيانات في هذه الفترة')}</div>`}</div>
     </div>
     <div class="card" id="sdJourney"><div class="sd-ttl">${t('تتبّع مسار العملاء')} <span class="muted">· ${t('{n} عميل', { n: journey.length })} · ${t('اضغط على الاسم لفتح المحادثة')}</span></div>
       <div class="filters mt"><input class="inp" type="search" id="jq" placeholder="${t('بحث بالاسم أو رقم التليفون')}" value="${esc(d.jq)}">
         <select class="inp" id="jStage">${opts([['', t('كل المراحل')], ['none', t('دون مرحلة')], ...Object.entries(SOCIAL_STAGES).map(([k, v]) => [k, t(v)]), ['transferred', t(SD_TRANSFER_LABEL)], ...(SS ? [['buyers', t('اشتروا')]] : [])], d.jStage)}</select>
         <select class="inp" id="jAd"><option value="">${t('كل الإعلانات')}</option>${s.ads.filter(a => a.rows.length).map(a => `<option value="${esc(a.key)}" ${a.key === d.jAd ? 'selected' : ''}>${esc(a.title.slice(0, 60))}</option>`).join('')}</select>
-        <select class="inp" id="jRep"><option value="">${t('كل رجال البيع')}</option>${s.reps.map(r => `<option value="${esc(r.id)}" ${r.id === d.jRep ? 'selected' : ''}>${esc(userName(r.id))}</option>`).join('')}</select>
+        ${SR ? `<select class="inp" id="jRep"><option value="">${t('كل رجال البيع')}</option>${s.reps.map(r => `<option value="${esc(r.id)}" ${r.id === d.jRep ? 'selected' : ''}>${esc(userName(r.id))}</option>`).join('')}</select>` : ''}
         <button class="btn" id="jXls">⬇ ${t('إكسيل بالأسماء')}</button><button class="btn" id="jIds">⬇ ${t('تقرير IDs العملاء')}</button></div>
       ${sdTable(journey.slice(0, d.jShown), SS)}
       ${journey.length > d.jShown ? `<button class="btn mt" id="jMore">${t('عرض المزيد ({n} متبقٍ)', { n: journey.length - d.jShown })}</button>` : ''}</div>`;
@@ -13284,7 +13320,7 @@ function drawSocialDash(box, s, period, redraw) {
   $('#jq', box).onchange = e => { d.jq = e.target.value; jr(); };
   $('#jStage', box).onchange = e => { d.jStage = e.target.value; jr(); };
   $('#jAd', box).onchange = e => { d.jAd = e.target.value; jr(); };
-  $('#jRep', box).onchange = e => { d.jRep = e.target.value; jr(); };
+  const jrs = $('#jRep', box); if (jrs) jrs.onchange = e => { d.jRep = e.target.value; jr(); };
   const more = $('#jMore', box); if (more) more.onclick = () => { d.jShown += 100; redraw(); setTimeout(() => $('#jMore')?.scrollIntoView({ block: 'center' }), 0); };
   $('#jXls', box).onclick = () => exportSdList(journey, t('مسار العملاء'));
   $('#jIds', box).onclick = () => exportSdIds(journey);
@@ -13297,12 +13333,12 @@ function sdMatch(r, q) {
   if (dq.length >= 5) return [r.phone, r.cust?.phone1, r.cust?.phone2, ...((r.cv?.phones) || []).map(p => p.p)].some(p => { const dp = sdDigits(p); return dp && (dp.includes(dq) || dp.slice(-9) === dq.slice(-9)); });
   return normHeader(`${r.name} ${r.adTitle} ${r.cust?.name || ''}`).includes(normHeader(q));
 }
-function sdTable(rows, sales = canSeeSocialSales()) {
+function sdTable(rows, sales = canSeeSocialSales(), reps = canSeeSocialReps()) {
   if (!rows.length) return `<div class="empty">${t('لا يوجد عملاء هنا')}</div>`;
-  return `<div class="tbl-wrap"><table class="tbl sd-j"><thead><tr><th>${t('العميل')}</th><th>${t('القناة')}</th><th>ID</th><th>${t('الإعلان')}</th><th>${t('أول رسالة')}</th><th>${t('الرقم')}</th><th>${t('الدولة')}</th><th>${t('المرحلة')}</th><th>${t('رجل البيع')}</th>${sales ? `<th>${t('اشترى')}</th>` : ''}</tr></thead>
+  return `<div class="tbl-wrap"><table class="tbl sd-j"><thead><tr><th>${t('العميل')}</th><th>${t('القناة')}</th><th>ID</th><th>${t('الإعلان')}</th><th>${t('أول رسالة')}</th><th>${t('الرقم')}</th><th>${t('الدولة')}</th><th>${t('المرحلة')}</th>${reps ? `<th>${t('رجل البيع')}</th>` : ''}${sales ? `<th>${t('اشترى')}</th>` : ''}</tr></thead>
     <tbody>${rows.map(r => `<tr><td><button class="sd-name" ${r.id ? `data-chat="${esc(r.id)}"` : `data-cust="${esc(r.cust?.id || '')}"`}>${r.cv ? socialAvatar(r.cv) : ''}<b>${esc(r.name)}</b></button>${r.cust ? `<div class="muted" style="font-size:12px">${t('عميل')} ${esc(r.cust.code || '')}${r.kind === 'manual' ? ` · ${t('مسجل يدويًا')}` : ''}</div>` : ''}</td>
       <td>${r.channel ? t(SOCIAL_CHANNELS[r.channel] || r.channel) : '—'}</td><td class="num" dir="ltr">${r.cv?.user_id ? `<span class="sd-id">${esc(r.cv.user_id)}</span> ${copyIdBtn(r.cv.user_id)}${metaProfileLink(r.cv.channel, r.cv.user_id, r.cv.username)}` : '<span class="muted">—</span>'}</td><td class="wrap" style="max-width:240px">${esc(r.adTitle)}</td><td>${r.at ? fmtDT(new Date(r.at).toISOString()) : ''}</td><td dir="ltr" class="num">${esc(r.phone || '')}</td><td>${esc(r.country ? countryLabel(r.country) : '')}</td>
-      <td>${r.stage || r.starred || r.spam ? `${r.stage ? stagePillHtml({ stage: r.stage }) : ''}${r.starred ? ' <span class="soc-star">★</span>' : ''}${r.spam ? ` <span class="pill p-red">${t('سبام')}</span>` : ''}` : '<span class="muted">—</span>'}</td><td>${r.cust ? `<span class="pill p-blue">${esc(userName(r.rep))}</span>` : '<span class="muted">—</span>'}</td>${sales ? `<td>${r.bought ? `<span class="pill p-green">✓ ${money(r.value)}</span>` : '<span class="muted">—</span>'}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
+      <td>${r.stage || r.starred || r.spam ? `${r.stage ? stagePillHtml({ stage: r.stage }) : ''}${r.starred ? ' <span class="soc-star">★</span>' : ''}${r.spam ? ` <span class="pill p-red">${t('سبام')}</span>` : ''}` : '<span class="muted">—</span>'}</td>${reps ? `<td>${r.cust ? `<span class="pill p-blue">${esc(userName(r.rep))}</span>` : '<span class="muted">—</span>'}</td>` : ''}${sales ? `<td>${r.bought ? `<span class="pill p-green">✓ ${money(r.value)}</span>` : '<span class="muted">—</span>'}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
 }
 function bindSdTable(root, close) {
   $$('[data-chat]', root).forEach(b => b.onclick = () => { close && close(); socialState.view = 'inbox'; location.hash = `#/social/${encodeURIComponent(b.dataset.chat)}`; });
@@ -13341,18 +13377,20 @@ function exportSdIds(rows) {
   downloadBlob(buildXlsx([{ name: title, title, rows: [[t('العميل'), t('القناة'), 'ID', t('اسم المستخدم'), t('رابط العميل على ميتا')], ...list.map(r => [r.name, t(SOCIAL_CHANNELS[r.cv.channel] || r.cv.channel), r.cv.user_id, r.cv.username ? `@${r.cv.username}` : '', metaProfileUrl(r.cv.channel, r.cv.user_id, r.cv.username)])] }]), `${safeFileName(title)} ${today()}.xlsx`);
   audit('export', 'social', null, 'تصدير تقرير IDs العملاء ({n})', { n: list.length });
 }function exportSdList(rows, title) {
-  downloadBlob(buildXlsx([{ name: title.slice(0, 30), title, rows: sdListRows(rows) }]), `${safeFileName(title)} ${today()}.xlsx`);
+  downloadBlob(buildXlsx([{ name: title.slice(0, 30), title, rows: sdExportX(sdListRows(rows)) }]), `${safeFileName(title)} ${today()}.xlsx`);
   audit('export', 'social', null, 'تصدير قائمة عملاء من لوحة الإعلانات: {t}', { t: title });
 }
 
 // إخفاء أعمدة المبيعات من التقارير لمن لا يرى مبيعات السوشيال
-const SD_SALES_HEADS = () => ['اشتروا', 'المبيعات (ج.م)', 'المبيعات', 'تكلفة المشتري', 'تكلفة العميل المشتري', 'العائد', 'العائد على الصرف', 'نسبة الإغلاق', 'اشترى', 'قيمة الشراء'].map(x => t(x));
+const SD_SALES_HEADS = () => ['اشتروا', 'المبيعات (ج.م)', 'المبيعات', 'تكلفة المشتري', 'تكلفة العميل المشتري', 'العائد', 'العائد على الصرف', 'نسبة الإغلاق', 'اشترى', 'قيمة الشراء', 'قيمة الشراء (ج.م)'].map(x => t(x));
 function sdStripSales(rows) {
   if (!rows?.length || !Array.isArray(rows[0])) return rows;
   const bad = SD_SALES_HEADS(), drop = rows[0].map((h, i) => bad.includes(h) ? i : -1).filter(i => i >= 0);
   return drop.length ? rows.map(r => r.filter((_, i) => !drop.includes(i))) : rows;
 }
 const sdStripKpis = list => list.filter(([k]) => !SD_SALES_HEADS().includes(k));
+// ما يُحذف من أي جدول في التقارير حسب ما يظهر للشخص
+const sdExportX = rows => { let r = canSeeSocialSales() ? rows : sdStripSales(rows); if (!canSeeSocialReps()) r = sdStripCols(r, SD_REP_HEADS()); return r; };
 // ------- إكسيل منسق: لوحة ملخص + الإعلانات + الحملات + رجال البيع + مسار العملاء بالأسماء + الأيام + الدول -------
 function exportSocialDash(s, period) {
   const T = s.tot, H = s.hasSpend;
@@ -13372,7 +13410,7 @@ function exportSocialDash(s, period) {
   const countries = [[t('الدولة'), t('العملاء'), t('النسبة')], ...Object.entries(s.countries).sort((a, b) => b[1] - a[1]).map(([k, n]) => [k ? countryLabel(k) : t('دولة غير محددة'), n, T.convs ? n / Math.max(1, s.journey.length) : 0])];
   const insights = [[t('النوع'), t('التحليل والتوصية')], ...socialDashInsights(s).map(([k, x]) => [{ good: t('فرصة'), bad: t('مشكلة'), warn: t('تنبيه'), info: t('معلومة') }[k], x])];
   const title = `${t('تقرير أداء الإعلانات والسوشيال')} · ${period.label}`;
-  const X = s.showSales ? (r => r) : sdStripSales;
+  const X = sdExportX;
   downloadBlob(buildXlsx([
     { name: t('لوحة الملخص'), dash: { title, subtitle: `${t('من')} ${fmtDT(new Date(socialDashPeriod().from).toISOString()).slice(0, 10)} ${t('إلى')} ${fmtDate(localDay(new Date(socialDashPeriod().to - 1).toISOString()))} · ${t('أُنشئ')} ${fmtDT(new Date().toISOString())}`, kpis: s.showSales ? kpis : sdStripKpis(kpis), tables: [
       { title: t('مسار العملاء (القمع)'), rows: s.showSales ? funnel : funnel.filter(r => r[0] !== t('اشتروا')), pct: [2], bars: [1] },
@@ -13381,7 +13419,7 @@ function exportSocialDash(s, period) {
     ] } },
     { name: t('الإعلانات'), title, rows: X([adHead, ...adRows, totalRow]), bars: bars(adHead, [t('الصرف (ج.م)'), t('محادثات'), t('مؤهل'), t(SD_TRANSFER_LABEL), t('اشتروا'), t('المبيعات (ج.م)')]), total: true },
     { name: t('الحملات'), title, rows: X(camp), bars: [2, 3] },
-    ...(s.showSales ? [{ name: t('رجال البيع'), title, rows: reps, pct: [3], bars: [1, 4] }] : []),
+    ...(s.showSales && canSeeSocialReps() ? [{ name: t('رجال البيع'), title, rows: reps, pct: [3], bars: [1, 4] }] : []),
     { name: t('مسار العملاء بالأسماء'), title, rows: X(sdListRows(s.journey)) },
     { name: t('الأيام'), title, rows: days, bars: [1, H ? 5 : 1] },
     { name: t('الدول'), title, rows: countries, pct: [2], bars: [1] },
@@ -13419,6 +13457,8 @@ async function socialDashDocx(s, period) {
     ...(x.table ? { table: (() => { const r = sdStripSales([x.table.head, ...x.table.rows]); return { ...x.table, head: r[0], rows: r.slice(1) }; })() } : {}),
     ...(x.chart ? { chart: { ...x.chart, rows: x.chart.rows.filter(r => r[0] !== t('اشتروا')) } } : {}),
     ...(x.heading === t('الملخص التنفيذي') ? { text: [t('وصلت {a} محادثة جديدة، أرسل {b} منهم أرقامهم ({p})، وتأهّل {q}، وحُوِّل {c} عميل جاد إلى رجال البيع. متوسط أول رد من الفريق: {w}.', { a: T.convs, b: T.phones, p: pct(T.phones, T.convs), q: T.qualified + T.converted, c: T.transferred, w: fmtWait(s.median) })] } : {}) }));
+  if (!canSeeSocialReps()) spec.sections = spec.sections.filter(x => x.heading !== t('رجال البيع')).map(x => x.table ? { ...x, table: (() => { const r = sdStripCols([x.table.head, ...x.table.rows], SD_REP_HEADS()); return { ...x.table, head: r[0], rows: r.slice(1) }; })() } : x);
+  if (!canSeeWhatsapp()) spec.subtitle = `${t('ماسنجر وإنستجرام')} · ${period.label}`;
   const blob = await buildReportDocx(spec);
   downloadBlob(blob, `${safeFileName(t('تقرير أداء الإعلانات'))} ${today()}.docx`);
   audit('export', 'social', null, 'تقرير وورد لأداء الإعلانات');
