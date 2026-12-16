@@ -2049,6 +2049,20 @@ Object.assign(EN, {
   'كود رئيسي جديد': 'New main code',
 });
 
+Object.assign(EN, {
+  'يظهر': 'Visible',
+  'على العملاء المشتركين فقط': 'Only on shared customers',
+  'لا يظهر': 'Hidden',
+  'صلاحيات رؤية التواصل': 'Contact visibility',
+  'اختر الشخص، ثم حدد تواصل من يظهر له مع العملاء (المكالمات والمتابعات وسجل التعديلات). الاختيار يتقدم على إعدادات الفريق، ولا يفتح عملاء أو مبيعات غير مسموح له برؤيتها. تواصل حسابات الإدارة لا يظهر إلا للإدارة.': 'Choose a person, then set whose customer contact they can see (calls, follow-ups and edit history). This overrides team settings and does not open customers or sales they cannot see. Management contact is visible to management only.',
+  'الشخص': 'Person',
+  'بدون فريق': 'No team',
+  'للكل': 'For everyone',
+  'حسب إعدادات الفريق': 'Per team settings',
+  'تواصل': 'Contact of',
+  'يظهر لـ {u}': 'Visible to {u}',
+  'حسب إعدادات الفريق حاليًا': 'Current team setting',
+});
 </script>
 <script>
 // قارئ وكاتب xlsx من غير مكتبات خارجية، عشان النظام يشتغل بدون إنترنت
@@ -3347,10 +3361,22 @@ function setCustomerTeam(c, teamId) {
 // تواصل أي شخص من خارج الفريق لا يظهر لعضو الفريق إطلاقًا. الإدارة ومن خارج الفرق يرون كل شيء كما كانوا
 // تواصل حسابات الإدارة (الدور: الإدارة) مع العملاء لا يظهر إلا للإدارة نفسها، ولا يظهر لأي رجل بيع أو مسؤول فريق أو صاحب صلاحيات كاملة
 const isMgmtUser = id => userById(id)?.role === 'owner';
+// صلاحيات رؤية التواصل لكل شخص (DB.settings.contactRules[من يرى][من تواصل]): تحددها الإدارة لكل شخص بالاسم وتتقدم على إعدادات الفريق
+// all: يظهر على كل العملاء الذين يراهم، shared: على العميل المشترك بينهما فقط، none: لا يظهر نهائيًا، وبدون اختيار: حسب إعدادات الفريق
+const CONTACT_RULES = { all: 'يظهر', shared: 'على العملاء المشتركين فقط', none: 'لا يظهر' };
+const contactRule = (viewerId, otherId) => { const r = DB.settings?.contactRules?.[viewerId]?.[otherId]; return CONTACT_RULES[r] ? r : ''; };
 function contactSeen(c, userId, u = ME) {
   if (!u || !userId || userId === u.id) return true;
   if (isMgmtUser(userId)) return u.role === 'owner';
   if (isAdmin(u)) return true;
+  const rule = contactRule(u.id, userId);
+  if (rule === 'all') return true;
+  if (rule === 'none') return false;
+  if (rule === 'shared') { const fol = c ? followersOf(c) : []; return fol.includes(u.id) && fol.includes(userId); }
+  return contactSeenByTeam(c, userId, u);
+}
+// القاعدة الافتراضية حسب إعدادات الفريق
+function contactSeenByTeam(c, userId, u) {
   const tm = teamOfUser(u.id);
   if (!tm) return true;
   const ids = teamUserIds(tm), fol = c ? followersOf(c) : [];
@@ -11593,7 +11619,8 @@ function viewTeams(root) {
       <div class="filters mt"><select class="inp" data-addsel="${tm.id}" aria-label="${t('إضافة عضو')}">${opts(free.map(u => [u.id, `${u.name} · ${roleName(u)}`]), '', t('اختر موظفًا لإضافته'))}</select><button class="btn sm primary" data-add="${tm.id}">+ ${t('إضافة للفريق')}</button>
       ${canTeam() ? `<a class="btn sm" href="#/team">${t('إنشاء حساب لموظف جديد')}</a>` : ''}</div>
     </div>`;
-  }).join('') : `<div class="card empty">${t(canManageTeams() ? 'لا توجد فرق بعد. اضغط "فريق جديد" لإنشاء أول فريق.' : 'أنت لست مسؤول فريق.')}</div>`}`;
+  }).join('') : `<div class="card empty">${t(canManageTeams() ? 'لا توجد فرق بعد. اضغط "فريق جديد" لإنشاء أول فريق.' : 'أنت لست مسؤول فريق.')}</div>`}
+  ${canManageTeams() ? '<div class="card" id="crBox"></div>' : ''}`;
   const redraw = () => viewTeams(root);
   const teamOf = id => teamsAll().find(tm => tm.id === id);
   const memberOf = key => { const [tid, uidv] = key.split('|'); const tm = teamOf(tid); return { tm, m: tm?.members.find(x => x.userId === uidv) }; };
@@ -11666,6 +11693,45 @@ function viewTeams(root) {
     const { tm, m } = memberOf(b.dataset.pick);
     openLeaderPick(tm, m.userId, redraw);
   });
+  const crBox = $('#crBox', root); if (crBox) drawContactRules(crBox);
+}
+// ------- صلاحيات رؤية التواصل لكل شخص: من يرى تواصل من مع العملاء -------
+const crState = { viewer: '' };
+function drawContactRules(box) {
+  const people = DB.users.filter(u => u.active && u.role !== 'owner').sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+  if (!people.some(u => u.id === crState.viewer)) crState.viewer = people[0]?.id || '';
+  const v = userById(crState.viewer);
+  const teamOfName = id => teamName(teamOfUser(id)?.id) || t('بدون فريق');
+  // ما تقرره إعدادات الفريق الآن لهذا الشخص: على عميله غير المشترك وعلى العميل المشترك بينهما
+  const byTeam = o => {
+    if (!v) return '';
+    const solo = contactSeenByTeam({ ownerId: v.id, assistantIds: [] }, o.id, v), both = contactSeenByTeam({ ownerId: v.id, assistantIds: [o.id] }, o.id, v);
+    return t(solo ? 'يظهر' : both ? 'على العملاء المشتركين فقط' : 'لا يظهر');
+  };
+  const rules = (DB.settings.contactRules || {})[crState.viewer] || {};
+  box.innerHTML = `<div class="row-card" style="flex-wrap:wrap;align-items:flex-start"><div class="grow"><h3 style="margin:0">👁 ${t('صلاحيات رؤية التواصل')}</h3>
+      <div class="sub">${t('اختر الشخص، ثم حدد تواصل من يظهر له مع العملاء (المكالمات والمتابعات وسجل التعديلات). الاختيار يتقدم على إعدادات الفريق، ولا يفتح عملاء أو مبيعات غير مسموح له برؤيتها. تواصل حسابات الإدارة لا يظهر إلا للإدارة.')}</div></div>
+      <select class="inp" id="crV" style="width:auto" aria-label="${t('الشخص')}">${people.map(u => `<option value="${u.id}" ${u.id === crState.viewer ? 'selected' : ''}>${esc(u.name)} · ${esc(teamOfName(u.id))}</option>`).join('')}</select></div>
+    ${v ? `<div class="chips mt"><span class="muted">${t('للكل')}:</span>${Object.entries(CONTACT_RULES).map(([k, l]) => `<button type="button" class="btn sm" data-crall="${k}">${t(l)}</button>`).join('')}<button type="button" class="btn sm" data-crall="">${t('حسب إعدادات الفريق')}</button></div>
+    <div class="tbl-wrap mt"><table class="tbl"><thead><tr><th>${t('تواصل')}</th><th>${t('الفريق')}</th><th>${t('يظهر لـ {u}', { u: esc(v.name) })}</th><th>${t('حسب إعدادات الفريق حاليًا')}</th></tr></thead><tbody>
+    ${people.filter(o => o.id !== v.id).map(o => `<tr><td class="card-title" data-label=""><b>${esc(o.name)}</b> <span class="muted">${esc(roleName(o))}</span></td><td data-label="${t('الفريق')}">${esc(teamOfName(o.id))}</td>
+      <td data-label="${t('يظهر لـ {u}', { u: esc(v.name) })}"><select class="inp sm" data-cr="${o.id}" style="min-width:200px"><option value="">${t('حسب إعدادات الفريق')}</option>${Object.entries(CONTACT_RULES).map(([k, l]) => `<option value="${k}" ${rules[o.id] === k ? 'selected' : ''}>${t(l)}</option>`).join('')}</select></td>
+      <td data-label="${t('حسب إعدادات الفريق حاليًا')}" class="muted">${byTeam(o)}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
+  $('#crV', box).onchange = e => { crState.viewer = e.target.value; drawContactRules(box); };
+  const save = (changes) => {
+    if (!changes.length) return;
+    const all = { ...(DB.settings.contactRules || {}) }, mine = { ...(all[v.id] || {}) };
+    changes.forEach(([id, val]) => { if (val) mine[id] = val; else delete mine[id]; });
+    if (Object.keys(mine).length) all[v.id] = mine; else delete all[v.id];
+    DB.settings.contactRules = all;
+    const lbl = x => x ? CONTACT_RULES[x] : 'حسب إعدادات الفريق';
+    audit('config', 'settings', null, 'تعديل رؤية التواصل لـ {u}', { u: v.name }, changes.map(([id, val, from]) => ({ field: `تواصل ${userName(id)}`, from: lbl(from), to: lbl(val) })));
+    saveDB();
+    toast(t('تم حفظ الصلاحية'), 'ok');
+    drawContactRules(box);
+  };
+  $$('[data-cr]', box).forEach(s => s.onchange = () => save([[s.dataset.cr, s.value, rules[s.dataset.cr] || '']]));
+  $$('[data-crall]', box).forEach(b => b.onclick = () => save(people.filter(o => o.id !== v.id && (rules[o.id] || '') !== b.dataset.crall).map(o => [o.id, b.dataset.crall, rules[o.id] || ''])));
 }
 function openTeamForm(tm, onDone) {
   const taken = new Set(teamsAll().filter(x => x !== tm).flatMap(teamUserIds));
