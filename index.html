@@ -11916,7 +11916,7 @@ function socialPhoneAlerts(changed) {
   try { seen = JSON.parse(localStorage.getItem(SOCIAL_SEEN_KEY()) || '{}'); } catch {}
   const first = !Object.keys(seen).length;
   const fresh = [];
-  changed.forEach(c => {
+  changed.filter(socialWaOk).forEach(c => {
     const n = (c.phones || []).length;
     if (n > (seen[c.id] || 0)) { if (!first) fresh.push(c); seen[c.id] = n; }
   });
