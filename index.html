@@ -2063,6 +2063,18 @@ Object.assign(EN, {
   'يظهر لـ {u}': 'Visible to {u}',
   'حسب إعدادات الفريق حاليًا': 'Current team setting',
 });
+
+Object.assign(EN, {
+  'ظهور الصفحات': 'Page visibility',
+  'ظهور الصفحات للأشخاص': 'Page visibility per person',
+  'تسجيل مستخدمين جدد فقط': 'Register new users only',
+  'إدارة المستخدمين والصلاحيات كاملة': 'Full user and permission management',
+  'إدارة المستخدمين والصلاحيات': 'User and permission management',
+  'حسب الدور': 'By role',
+  'حدد لكل شخص هل تظهر له صفحة «المستخدمون والصلاحيات» وصفحة «أداء الفريق والمكالمات». «حسب الدور» يترك الصفحة كما يحددها دوره، والنتيجة الحالية مكتوبة بين القوسين. الصفحة المغلقة تختفي من القائمة ولا تُفتح من رابطها. حسابات الإدارة ومن له التحكم الكامل في الإعدادات تظهر لهم دائمًا.': 'Choose for each person whether the Users and permissions page and the Team performance and calls page are shown. By role keeps what the role gives, shown in brackets. A closed page disappears from the menu and cannot be opened from its link. Management and full settings accounts always see them.',
+  'أداء الفريق والمكالمات': 'Team performance and calls',
+  'لا يوجد موظفون': 'No employees',
+});
 </script>
 <script>
 // قارئ وكاتب xlsx من غير مكتبات خارجية، عشان النظام يشتغل بدون إنترنت
@@ -3190,6 +3202,9 @@ function userCan(u, p) {
   if (!u) return false;
   if (u.role === 'owner') return true;
   if (u.fullAccess && CONFIG_PERMS.includes(p)) return true;
+  // ظهور صفحة «المستخدمون والصلاحيات» كما حددتها الإدارة من الإعدادات (u.pages.users) يتقدم على الدور
+  const pu = u.pages?.users;
+  if (pu && OWNER_GRANTS.includes(p)) return pu === 'full' || (pu === 'create' && p === 'users.create');
   if (u.overrides && p in u.overrides) return !!u.overrides[p];
   return !!roleById(u.role)?.perms.includes(p);
 }
@@ -7494,7 +7509,9 @@ function openLateAssign(list, onDone) {
 const perfState = { period: 'today' };
 const PERF_PERIODS = [['today', 'اليوم'], ['yesterday', 'أمس'], ['7d', 'آخر 7 أيام'], ['month', 'هذا الشهر']];
 // الصفحة للإدارة (الشركة كلها) ولمسؤولي الفرق (فريق كل منهم فقط عبر inMyScope)، ولا تظهر لغيرهم
-const canSeeTeamPerf = () => !!ME && (isAdmin() || isSalesManager() || isTeamLeader() || (!teamOfUser(ME.id) && can('analytics.team') && !can('customers.hold')));
+// ظهور الصفحة: الإدارة دائمًا، ثم ما حددته الإدارة لكل شخص من الإعدادات (u.pages.perf)، وإلا حسب الدور
+const perfByRole = (u = ME) => !!u && (isSalesManager(u) || isTeamLeader(u.id) || (!teamOfUser(u.id) && userCan(u, 'analytics.team') && !userCan(u, 'customers.hold')));
+const canSeeTeamPerf = (u = ME) => !!u && (isAdmin(u) || (u.pages?.perf ? u.pages.perf === 'on' : perfByRole(u)));
 function perfRange(p) {
   const d0 = new Date(); d0.setHours(0, 0, 0, 0);
   const day = 86400000, s = d0.getTime();
@@ -7507,7 +7524,9 @@ function perfUsers() {
   // مسؤول الفريق الذي لا يرى تواصل أعضاء فريقه (فريق د. جمعة) يرى أداءه هو فقط
   if (!canSeeTeamPerf() || ledTeam()?.leaderCalls === false && !isAdmin() && !isSalesManager()) return [ME];
   const callers = new Set(CALLS.items.map(x => x.userId));
-  return DB.users.filter(u => u.active && inMyScope(u.id) && (userCan(u, 'customers.hold') || callers.has(u.id)));
+  // من فُتحت له الصفحة من الإعدادات وليس مسؤولًا: يرى نفسه ومن تظهر له صلاحية «يظهر» في رؤية التواصل فقط
+  const limited = !isAdmin() && !perfByRole(ME);
+  return DB.users.filter(u => u.active && inMyScope(u.id) && (userCan(u, 'customers.hold') || callers.has(u.id)) && (!limited || u.id === ME.id || contactRule(ME.id, u.id) === 'all'));
 }
 // كل الصفوف لكل موظف في الفترة
 function perfRows(from, to) {
@@ -11103,9 +11122,38 @@ const SETTINGS_TABS = [
   ['mail', 'البريد اليومي', 'settings.general'],
   ['general', 'الإعدادات العامة', 'settings.general'],
   ['calls', 'المتابعة والمكالمات', 'settings.general'],
+  ['pages', 'ظهور الصفحات', 'config.admin'],
   ['data', 'النسخ الاحتياطي', 'data.backup'],
 ];
-const settingsTabs = () => SETTINGS_TABS.filter(x => can(x[2]) || (x[0] === 'data' && can('data.reset')));
+const settingsTabs = () => SETTINGS_TABS.filter(x => x[2] === 'config.admin' ? isConfigAdmin() : can(x[2]) || (x[0] === 'data' && can('data.reset')));
+// ------- ظهور الصفحات لكل شخص: «المستخدمون والصلاحيات» و«أداء الفريق والمكالمات» (u.pages) -------
+const PAGE_USERS_OPTS = { none: 'لا يظهر', create: 'تسجيل مستخدمين جدد فقط', full: 'إدارة المستخدمين والصلاحيات كاملة' };
+const PAGE_PERF_OPTS = { on: 'يظهر', off: 'لا يظهر' };
+function drawPages(sb, redraw) {
+  const people = DB.users.filter(u => u.active && u.role !== 'owner' && !u.fullAccess).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+  // ما يعطيه الدور الآن بدون اختيار خاص
+  const asRole = u => ({ ...u, pages: {} });
+  const usersByRole = u => { const x = asRole(u); return userCan(x, 'users.manage') || userCan(x, 'roles.manage') ? 'إدارة المستخدمين والصلاحيات' : userCan(x, 'users.create') ? 'تسجيل مستخدمين جدد فقط' : 'لا يظهر'; };
+  const sel = (u, key, optsMap, byRole) => `<select class="inp sm" data-pg="${key}|${u.id}" style="min-width:210px"><option value="">${t('حسب الدور')} (${t(byRole)})</option>${Object.entries(optsMap).map(([k, l]) => `<option value="${k}" ${u.pages?.[key] === k ? 'selected' : ''}>${t(l)}</option>`).join('')}</select>`;
+  sb.innerHTML = `<div class="card"><h3 style="margin-top:0">${t('ظهور الصفحات للأشخاص')}</h3>
+    <p class="muted">${t('حدد لكل شخص هل تظهر له صفحة «المستخدمون والصلاحيات» وصفحة «أداء الفريق والمكالمات». «حسب الدور» يترك الصفحة كما يحددها دوره، والنتيجة الحالية مكتوبة بين القوسين. الصفحة المغلقة تختفي من القائمة ولا تُفتح من رابطها. حسابات الإدارة ومن له التحكم الكامل في الإعدادات تظهر لهم دائمًا.')}</p>
+    ${people.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('الشخص')}</th><th>${t('الفريق')}</th><th>${t('المستخدمون والصلاحيات')}</th><th>${t('أداء الفريق والمكالمات')}</th></tr></thead><tbody>
+    ${people.map(u => `<tr><td class="card-title" data-label=""><b>${esc(u.name)}</b> <span class="muted">${esc(roleName(u))}</span></td><td data-label="${t('الفريق')}">${esc(teamName(teamOfUser(u.id)?.id) || t('بدون فريق'))}</td>
+      <td data-label="${t('المستخدمون والصلاحيات')}">${sel(u, 'users', PAGE_USERS_OPTS, usersByRole(u))}</td>
+      <td data-label="${t('أداء الفريق والمكالمات')}">${sel(u, 'perf', PAGE_PERF_OPTS, perfByRole(asRole(u)) ? 'يظهر' : 'لا يظهر')}</td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${t('لا يوجد موظفون')}</div>`}</div>`;
+  $$('[data-pg]', sb).forEach(s => s.onchange = () => {
+    const [key, id] = s.dataset.pg.split('|'), u = userById(id);
+    if (!u) return;
+    const optsMap = key === 'users' ? PAGE_USERS_OPTS : PAGE_PERF_OPTS, lbl = v => v ? optsMap[v] : 'حسب الدور', from = u.pages?.[key] || '';
+    const pages = { ...(u.pages || {}) };
+    if (s.value) pages[key] = s.value; else delete pages[key];
+    u.pages = pages;
+    audit('config', 'user', u.id, 'تعديل ظهور الصفحات لـ {u}', { u: u.name }, [{ field: key === 'users' ? 'المستخدمون والصلاحيات' : 'أداء الفريق والمكالمات', from: lbl(from), to: lbl(s.value) }]);
+    saveDB();
+    toast(t('تم حفظ الصلاحية'), 'ok');
+    redraw();
+  });
+}
 let settingsTab = '';
 function viewSettings(root, sub) {
   const tabs = settingsTabs();
@@ -11116,7 +11164,7 @@ function viewSettings(root, sub) {
   $$('.tab', root).forEach(b => b.onclick = () => { settingsTab = b.dataset.t; history.replaceState(null, '', '#/settings'); viewSettings(root); });
   const sb = $('#sb', root);
   const redraw = () => viewSettings(root);
-  ({ catalog: drawCatalog, stages: drawStages, fields: drawFields, lists: drawLists, aftersales: drawPlan, mail: drawMail, general: drawGeneral, calls: drawCallGate, data: drawData }[settingsTab] || (() => {}))(sb, redraw);
+  ({ catalog: drawCatalog, stages: drawStages, fields: drawFields, lists: drawLists, aftersales: drawPlan, mail: drawMail, general: drawGeneral, calls: drawCallGate, pages: drawPages, data: drawData }[settingsTab] || (() => {}))(sb, redraw);
 }
 const nameFields = (ar = '', en = '') => `<div class="field"><label>${t('الاسم بالعربية')} <span class="req">*</span></label><input class="inp" id="fn" value="${esc(ar)}"></div><div class="field"><label>${t('الاسم بالإنجليزية')}</label><input class="inp" dir="ltr" id="fe" value="${esc(en)}"></div>`;
 
