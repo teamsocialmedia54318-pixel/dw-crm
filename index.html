@@ -1108,6 +1108,16 @@ button.pill.rc-dd:hover,button.pill.rc-dd:focus-visible{filter:brightness(.95);o
 .ox-box{border:1px dashed var(--line,#cbd5e1);border-radius:10px;padding:8px 10px;margin-top:6px;display:flex;flex-direction:column;gap:6px}
 .ox-row{display:grid;grid-template-columns:150px 140px minmax(0,1fr);gap:8px;align-items:center}
 @media (max-width:640px){.ox-row{grid-template-columns:1fr 1fr}.ox-row input[data-xn]{grid-column:1/-1}}
+/* حدود المنطقة الرئيسية ومناطقها الفرعية، واختيار مكان من الخريطة */
+.rmap-focus span{border-color:#1d4ed8;background:#eff6ff}
+.rmap-focus.on span{background:#1d4ed8;color:#fff}.rmap-focus.on i,.rmap-focus.on em{color:#fff}
+.rmap-sub em{font-style:normal;font-weight:700;color:#1f9d55;margin-inline-start:2px}
+.rm-subs td,.rm-subs th{padding:6px 8px;font-size:13px}.rm-subs tfoot th{background:#f1f5f9}
+.mp-map{direction:ltr;height:62vh;min-height:320px;border-radius:12px;overflow:hidden;border:1px solid var(--line,#e3e8ef);background:#eef3f7}
+.mp-map .empty{padding-top:120px;text-align:center}
+.mp-vert{background:#fff;border:3px solid #1d4ed8;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.tbl tfoot tr.tot th{background:#eef4fa;font-weight:800}
+
 </style>
 </head>
 <body>
@@ -2083,6 +2093,24 @@ Object.assign(EN, {
   '«المبيعات والعائد»: من اشترى من عملاء الإعلانات وقيمة المبيعات والعائد على الصرف وتكلفة المشتري. «عملاء كل رجل بيع»: جدول رجال البيع ومن حُوِّل إلى كل واحد منهم. «واتساب»: محادثات واتساب في الرسائل واللوحة. ويُطبق ذلك أيضًا على تقارير الإكسيل والوورد. الإدارة ترى كل شيء دائمًا.': 'Sales and ROAS: who bought from ad customers, sales value, return on ad spend and cost per buyer. Customers per sales rep: the sales reps table and who was transferred to each. WhatsApp: WhatsApp chats in messages and the dashboard. This also applies to Excel and Word reports. Management always sees everything.',
   'محادثات واتساب غير متاحة لك': 'WhatsApp chats are not available to you',
   'ماسنجر وإنستجرام': 'Messenger and Instagram',
+});
+
+Object.assign(EN, {
+  'إضافة منطقة': 'Add area', 'منطقة رئيسية': 'Main area', 'منطقة فرعية': 'Sub-area', 'الموقع': 'Location', 'قراءة اللينك': 'Read link', 'تحديد من الخريطة': 'Pick on map',
+  'اسم المنطقة الفرعية': 'Sub-area name', 'يُقرأ من الموقع تلقائيًا ويمكن تعديله': 'Read from the location automatically; you can edit it', 'ويمكن إضافتها لاحقًا واحدة واحدة بمواقعها': 'You can also add them later one by one with their locations',
+  'حدد موقع المنطقة بلينك أو من الخريطة': 'Set the area location with a link or on the map', 'اكتب الكود واختر المحافظة واكتب اسم المنطقة': 'Enter the code, choose the governorate and enter the area name',
+  'اختر المنطقة الرئيسية واكتب اسم المنطقة': 'Choose the main area and enter the area name', 'تعذرت قراءة اللينك. حدد المكان من الخريطة بدلًا منه': 'Could not read the link. Pick the place on the map instead',
+  'حدد مكان المنطقة': 'Set the area location', 'ابحث باسم المكان، أو الصق لينك خرائط جوجل أو الإحداثيات': 'Search by place name, or paste a Google Maps link or coordinates', 'بحث': 'Search',
+  'اضغط على أركان المنطقة واحدًا بعد الآخر حول حدودها، ويمكن سحب أي ركن لتعديله. قرّب الخريطة للدقة.': 'Click the corners of the area one after another around its border; drag any corner to adjust. Zoom in for accuracy.',
+  'قرّب الخريطة واضغط على المكان الصحيح بالضبط، ويمكن سحب الدبوس لتعديله.': 'Zoom in and click the exact place; you can drag the pin to adjust it.',
+  'تراجع': 'Undo', 'مسح': 'Clear', 'خريطة': 'Map', 'قمر صناعي': 'Satellite', 'عدد الأركان: {n}': 'Corners: {n}', 'حدد ثلاثة أركان على الأقل': 'Set at least three corners', 'اضغط على المكان على الخريطة أولًا': 'Click the place on the map first',
+  'لم يُعثر على المكان. جرّب اسمًا آخر أو لينك خرائط جوجل': 'Place not found. Try another name or a Google Maps link', 'تعذر تحميل الخريطة. تأكد من الاتصال بالإنترنت ثم أعد المحاولة': 'Could not load the map. Check the connection and try again',
+  'موقع المنطقة {c}': 'Location of {c}', 'حدود المنطقة {c}': 'Border of {c}', 'حُفظت حدود المنطقة': 'Area border saved', 'رسم حدود المنطقة': 'Draw area border', 'تعديل حدود المنطقة': 'Edit area border', 'تعديل موقع المنطقة': 'Edit area location', 'الإجمالي': 'Total',
+  'زميل تواصل مع عميلك': 'A colleague contacted your customer', 'مكالمة واردة من العميل': 'Incoming call from the customer', 'مكالمة صادرة للعميل': 'Outgoing call to the customer', 'تواصل مع عميلك {name}، يرجى التواصل مع العميل': 'contacted your customer {name}; please follow up with the customer',
+  'ما تم مع العميل': 'What was done with the customer', 'تم التواصل مع العميل': 'Contacted the customer', 'تمت زيارة العميل': 'Visited the customer', 'موعد الزيارة أو المكالمة': 'Visit or call date', 'موعد المكالمة': 'Call date', 'موعد المتابعة القادمة': 'Next follow-up date',
+  'اكتب ما تم مع العميل': 'Write what was done with the customer', 'اختر «تم التواصل مع العميل» أو «تمت زيارة العميل» واكتب ما تم قبل الحفظ': 'Choose "Contacted the customer" or "Visited the customer" and write what was done before saving',
+  'إجمالي الشركة': 'Company total', 'اختياري': 'optional', 'تخفيضات رجال البيع': 'Sales rep discounts', 'الأعلى في متوسط نسبة التخفيض': 'Highest average discount', 'طلبات بتخفيض': 'Discounted orders', 'إجمالي التخفيض': 'Total discount', 'متوسط النسبة': 'Average rate', 'أعلى نسبة': 'Highest rate',
+  'تخفيضات {u}': 'Discounts by {u}', 'السعر الرسمي': 'Official price', 'سعر البيع': 'Sale price', 'التخفيض': 'Discount', 'النسبة': 'Rate', 'النسبة %': 'Rate %',
 });
 </script>
 <script>
@@ -3426,7 +3454,9 @@ const teamSees = c => {
 // عضو الفريق لا يرى أي عميل مسؤوله خارج فريقه، حتى لو عُيّن له قبل إنشاء الفرق
 const customerVisible = c => !c.archived && inUserScope(c, ME) && (c.ownerId === ME.id || !myTeam() || inMyScope(c.ownerId) || (crossTeam(c) && custTeamId(c) === myTeam().id)) && (isMineOrAssisted(c) || teamSees(c));
 // من يمكن التحويل إليه: زملاء الفريق، والإدارة ومن خارج الفرق يحوّلون لأي رجل بيع
-const transferTargets = () => DB.users.filter(u => u.active && u.id !== ME.id && userCan(u, 'customers.hold') && inMyScope(u.id));
+// التحويل والإسناد واختيار رجل البيع: كل رجال البيع في الشركة، غير مرتبط بالفريق
+const allSellers = () => DB.users.filter(u => u.active && userCan(u, 'customers.hold'));
+const transferTargets = () => allSellers().filter(u => u.id !== ME.id);
 const canTransferCustomer = c => !!c && customerVisible(c) && (isAdmin() || can('customers.assign') || c.ownerId === ME.id || sharedWith(c, ME.id) || ledTeam()?.leaderId === ME.id);
 
 // ------- إشعارات التحويل: تظهر أعلى النظام بصوت، وتصل للموبايل فورًا حتى والنظام مغلق -------
@@ -3440,7 +3470,8 @@ const NOTICE_KINDS = { follow: 'حوّل إليك العميل {name} للمتا
   inst_soon: 'تذكير: العميل {name} عليه قسط بعد أقل من أسبوع، يرجى المتابعة', inst_today: 'قسط العميل {name} مستحق اليوم', inst_late: 'قسط العميل {name} متأخر عن موعده',
   conv_req: 'طلب تحويل طلبية العميل {name} من نقدي إلى تقسيط', conv_ok: 'حوّل طلبية العميل {name} إلى تقسيط', conv_no: 'رفض تحويل طلبية العميل {name} إلى تقسيط',
   credit_set: 'غيّر الحالة الائتمانية للعميل {name}', ord_return: 'سجّل مرتجع على طلبية العميل {name}',
-  referral: 'أحال العميل {name} إلى الوكيل وحوّله للإدارة', collect: 'حوّل إليك متابعة سداد العميل {name}' };
+  referral: 'أحال العميل {name} إلى الوكيل وحوّله للإدارة', collect: 'حوّل إليك متابعة سداد العميل {name}',
+  contact: 'تواصل مع عميلك {name}، يرجى التواصل مع العميل' };
 // conv: تحويل محادثة من رسائل السوشيال (رقمها واسم صاحبها) بدل عميل مسجل
 function addNotice(to, kind, customerIds, text, conv, extra) {
   if (!to || to === ME?.id) return;
@@ -3903,9 +3934,32 @@ function addFollowup(customerId, { text, outcome, nextDate, nextTime, viaVoice, 
   const changes = [];
   Object.keys(patch).forEach(k => { if (k !== 'followupTimeBy' && String(c[k] ?? '') !== String(patch[k] ?? '')) changes.push({ field: FIELD_LABELS[k], from: String(c[k] ?? ''), to: String(patch[k] ?? '') }); });
   Object.assign(c, patch);
+  notifyColleagueContact(c, outcome);
   audit('followup', 'customer', customerId, viaVoice ? 'متابعة صوتية: {name}' : 'متابعة كتابية: {name}', { name: c.name }, [{ field: 'المتابعة', from: '', to: text || outcome }, ...changes]);
   if (stageId) moveStage(c, stageId);
   else if (outcome === 'تم البيع') advanceTo(c, stageWon(c.domainId));
+}
+// زميل غير مشترك في العميل تواصل معه: يصل لرجل البيع المسؤول إشعار باسم الزميل، مرة واحدة في اليوم لكل زميل وعميل
+function notifyColleagueContact(c, how) {
+  if (!c || !ME || !c.ownerId || involvedIn(c, ME.id)) return;
+  const day = today();
+  if ((DB.notices || []).some(n => n.kind === 'contact' && n.to === c.ownerId && n.from === ME.id && n.customerIds?.[0] === c.id && localDay(n.at) === day)) return;
+  addNotice(c.ownerId, 'contact', [c.id], how ? t(how) : '');
+}
+// مكالمات زملاء غير مشتركين مع عملائي (من تطبيق Delta Connect): رد فيها العميل 10 ثوانٍ على الأقل
+function colleagueCallsOn(mine, since) {
+  if (!CALLS.items.length || !mine.size) return [];
+  const byKey = new Map();
+  liveCustomers().forEach(c => { if (mine.has(c.id)) custPhones(c).map(phoneKey9).filter(k => k.length === 9).forEach(k => byKey.set(k, c)); });
+  const sinceMs = Date.parse(since) || 0, out = [], seen = new Set();
+  CALLS.items.forEach(x => {
+    const c = byKey.get(x.n);
+    if (!c || x.userId === ME.id || x.d < CALL_MIN_SEC || x.at <= sinceMs || involvedIn(c, x.userId)) return;
+    const k = `${x.userId}:${c.id}:${localDay(new Date(x.at).toISOString())}`;
+    if (seen.has(k)) return; seen.add(k);
+    out.push({ at: new Date(x.at).toISOString(), kind: 'contact', customerId: c.id, userId: x.userId, text: t(x.t === 'in' ? 'مكالمة واردة من العميل' : 'مكالمة صادرة للعميل') });
+  });
+  return out;
 }
 // تنبيهات المسؤول: كل متابعة يسجلها غيره على عملائه منذ آخر مرة فتح فيها التنبيهات
 // وتشمل العملاء المشتركين، فيرى من عيّن العميل ومن عُيّن له ما يسجله الآخر
@@ -3918,6 +3972,7 @@ function myNotifications() {
   const seen = (cid, uid_) => { const c = custById(cid); return !c || contactSeen(c, uid_); };
   live.forEach(c => sharesOf(c).forEach(s => { if (s.userId === ME.id && s.by !== ME.id && s.at > since && seen(c.id, s.by)) out.push({ at: s.at, kind: 'share', customerId: c.id, userId: s.by, text: '' }); }));
   DB.followups.forEach(f => { if (mine.has(f.customerId) && f.userId !== ME.id && f.at > since && seen(f.customerId, f.userId)) out.push({ at: f.at, kind: f.phase === 'after' ? 'after' : 'followup', customerId: f.customerId, userId: f.userId, text: f.text }); });
+  out.push(...colleagueCallsOn(new Set(live.filter(c => c.ownerId === ME.id).map(c => c.id)), since));
   DB.afterSales.forEach(a => { if (a.status === 'done' && mine.has(a.customerId) && a.doneBy && a.doneBy !== ME.id && a.doneAt > since && seen(a.customerId, a.doneBy)) out.push({ at: a.doneAt, kind: 'after', customerId: a.customerId, userId: a.doneBy, text: `${a.name}: ${a.feedback}` }); });
   DB.tickets.forEach(tk => (tk.updates || []).forEach(u => { if (mine.has(tk.customerId) && u.userId !== ME.id && u.at > since && seen(tk.customerId, u.userId)) out.push({ at: u.at, kind: 'ticket', customerId: tk.customerId, userId: u.userId, text: `${tk.no}: ${u.text || ''}` }); }));
   DB.audit.forEach(a => { if (a.action === 'update' && a.entity === 'customer' && mine.has(a.entityId) && a.userId !== ME.id && a.at > since && seen(a.entityId, a.userId) && a.changes?.some(ch => ch.field === 'رجل البيع')) out.push({ at: a.at, kind: 'assign', customerId: a.entityId, userId: a.userId, text: '' }); });
@@ -4101,7 +4156,8 @@ function updateTicket(tk, patch, note) {
   audit('ticket', 'ticket', tk.id, 'تحديث طلب الدعم {no}', { no: tk.no }, note ? [...changes, { field: 'ملاحظة', from: '', to: note }] : changes);
 }
 const visibleTickets = () => {
-  if (!can('support.view')) return [];
+  // من أُسند إليه طلب دعم يراه حتى لو لم تكن له صلاحية الدعم الفني
+  if (!can('support.view')) return ME ? DB.tickets.filter(tk => tk.assignedTo === ME.id) : [];
   const ids = new Set(visibleCustomers().map(c => c.id));
   // مسؤول الدعم يرى طلبات فريقه فقط إذا كان ضمن فريق
   const inTeam = tk => !myTeam() || inMyScope(custById(tk.customerId)?.ownerId) || inMyScope(tk.assignedTo);
@@ -5619,6 +5675,8 @@ new MutationObserver(recs => recs.forEach(r => {
 const govOptions = sel => opts(GOVS.map(g => [g, govLabel(g)]), sel, t('جميع المحافظات'));
 const regionLabel = r => `${r.code} - ${govLabel(r.gov)}${r.main === 'المناطق الرئيسية' ? '' : ' / ' + r.main}`;
 const repOptions = (sel, blank) => opts(sellers().map(u => [u.id, u.name]), sel, blank === undefined ? t('جميع رجال البيع') : blank);
+// لاختيار رجل البيع المسؤول أو التحويل: كل رجال البيع في الشركة
+const repPickOptions = (sel, blank) => opts(allSellers().map(u => [u.id, u.name]), sel, blank === undefined ? t('اختر') : blank);
 const phoneLink = p => !p ? '' : can('customers.view_phones') ? `<a class="num" href="tel:${esc(String(p).replace(/\s/g, ''))}"${window.top !== window ? ' target="_blank"' : ''} onclick="event.stopPropagation()">${esc(p)}</a>` : `<span class="num muted">${esc(showPhone(p))}</span>`;
 
 // تلميحات الرسوم
@@ -6319,7 +6377,7 @@ function openWizard(market = 'egypt', preset = {}, opts = {}) {
     const pre = `<div class="steps">${STEPS.map((s, i) => `<div class="step ${i === step ? 'on' : i < step ? 'done' : ''}">${i < step ? '✓ ' : `${i + 1}. `}${t(s)}</div>`).join('')}</div>`;
     const steps = [
       () => `<div class="grid2"><div class="field"><label>${t('اسم العميل')} <span class="req">*</span></label><input class="inp" data-f="name" value="${esc(d.name)}" autofocus></div>
-        ${can('customers.assign') || (d.social && typeof socialMembers === 'function' && socialMembers().includes(ME.id)) ? `<div class="field"><label>${t('رجل البيع المسؤول')}</label><select class="inp" data-f="ownerId">${repOptions(d.ownerId, '')}</select>${d.social ? `<small class="muted">${t('من سيتابع العميل ويبيع له، وقد يختلف عن مسؤول المحادثة')}</small>` : ''}</div>` : regFor.length ? `<div class="field"><label>${t('يُسجَّل باسم')}</label><select class="inp" data-f="ownerId">${ownerOpts([...regFor, ...(userCan(ME, 'customers.hold') ? [ME.id] : [])], d.ownerId)}</select><small class="muted">${t('يُحوَّل العميل إلى الزميل المختار فور الحفظ')}</small></div>` : forLeader ? `<div class="field"><label>${t('يُسجَّل باسم')}</label><select class="inp" data-f="ownerId">${ownerOpts([forLeader, ME.id], d.ownerId)}</select></div>` : '<div></div>'}
+        ${can('customers.assign') || (d.social && typeof socialMembers === 'function' && socialMembers().includes(ME.id)) ? `<div class="field"><label>${t('رجل البيع المسؤول')}</label><select class="inp" data-f="ownerId">${repPickOptions(d.ownerId, '')}</select>${d.social ? `<small class="muted">${t('من سيتابع العميل ويبيع له، وقد يختلف عن مسؤول المحادثة')}</small>` : ''}</div>` : regFor.length ? `<div class="field"><label>${t('يُسجَّل باسم')}</label><select class="inp" data-f="ownerId">${ownerOpts([...regFor, ...(userCan(ME, 'customers.hold') ? [ME.id] : [])], d.ownerId)}</select><small class="muted">${t('يُحوَّل العميل إلى الزميل المختار فور الحفظ')}</small></div>` : forLeader ? `<div class="field"><label>${t('يُسجَّل باسم')}</label><select class="inp" data-f="ownerId">${ownerOpts([forLeader, ME.id], d.ownerId)}</select></div>` : '<div></div>'}
         <div class="field"><label>${t('رقم الهاتف 1')} <span class="req">*</span></label><input class="inp" dir="ltr" data-f="phone1" id="ph1" value="${esc(d.phone1)}"><small id="ph1m"></small></div>
         <div class="field"><label>${t('رقم الهاتف 2')}</label><input class="inp" dir="ltr" data-f="phone2" id="ph2" value="${esc(d.phone2)}"><small id="ph2m"></small></div>
         ${emailInputs(d)}
@@ -7854,7 +7912,7 @@ function openOrderForm(customerId) {
     ${deliveryFields()}
     <div class="grid3"><div class="field"><label>${t('تاريخ التوريد')}</label><input class="inp" type="date" id="odel" value="${addDays(today(), 1)}"></div><div class="field"><label>${t('اسم المستلم للجهاز')}</label><input class="inp" id="orn" value="${esc(preset?.name || '')}"></div><div class="field"><label>${t('رقم تليفون المستلم')}</label><input class="inp" dir="ltr" id="orp" value="${esc(preset?.phone1 || '')}"></div></div>
     <div class="field"><label>${t('عنوان التسليم')}</label><input class="inp" id="ora" value="${esc(preset ? custAddress(preset) : '')}"></div>
-    <div class="grid3"><div class="field"><label>${t('نسبة عمولة الموزع %')}</label><input class="inp" type="number" min="0" max="100" step="any" id="ocom" value="0"></div><div class="field"><label>${t('مشترك مع زميل')}</label><select class="inp" id="oshare">${opts(sellers().filter(u => u.id !== (preset?.ownerId || ME.id)).map(u => [u.id, u.name]), (preset?.assistantIds || [])[0] || '', t('بدون'))}</select></div><div class="field"><label>${t('نسبة الزميل %')}</label><input class="inp" type="number" min="0" max="100" step="any" id="osp" value="0"></div></div>
+    <div class="grid3"><div class="field"><label>${t('نسبة عمولة الموزع %')}</label><input class="inp" type="number" min="0" max="100" step="any" id="ocom" value="0"></div><div class="field"><label>${t('مشترك مع زميل')}</label><select class="inp" id="oshare">${opts(DB.users.filter(u => u.active).filter(u => u.id !== (preset?.ownerId || ME.id)).map(u => [u.id, u.name]), (preset?.assistantIds || [])[0] || '', t('بدون'))}</select></div><div class="field"><label>${t('نسبة الزميل %')}</label><input class="inp" type="number" min="0" max="100" step="any" id="osp" value="0"></div></div>
     <div class="field"><label>${t('ملاحظات')}</label><textarea class="inp" id="onote" rows="2" placeholder="${t('أي ملاحظات للحسابات أو للتوريد')}"></textarea></div>
     <p class="muted">${t('تُحفظ الطلبية مباشرة ويصل إشعار للحسابات والإدارة. ويمكن تعديل جدول الأقساط لاحقًا من نافذة الطلبية، مع حفظ كل التواريخ السابقة.')}</p>`,
     footer: `<button class="btn primary" id="sv">${t('حفظ الطلبية')}</button>`,
@@ -8203,7 +8261,7 @@ function mountPlanEditor(box, getRest, { count = 3, first = addMonths(today(), 1
 function guaranteeField(g) {
   const types = guTypes(g);
   return `<div class="grid2 gu-box"><div class="field"><label>${t('ضمان التقسيط')} <span class="req">*</span> <small class="muted">${t('يمكن اختيار الاثنين معًا')}</small></label><div class="chips" data-gu-types>${Object.entries(GUARANTEE_TYPES).map(([k, v]) => `<button type="button" class="chip ${types.includes(k) ? 'on' : ''}" data-gu="${k}">${t(v)}</button>`).join('')}</div></div>
-    <div class="field" data-gu-bankw ${types.includes('cheque') ? '' : 'hidden'}><label>${t('اسم البنك')} <span class="req">*</span></label><input class="inp" data-gu-bank value="${esc(g?.bank || '')}" placeholder="${t('مثال: البنك الأهلي المصري')}"></div></div>`;
+    <div class="field" data-gu-bankw ${types.includes('cheque') ? '' : 'hidden'}><label>${t('اسم البنك')} <small class="muted">(${t('اختياري')})</small></label><input class="inp" data-gu-bank value="${esc(g?.bank || '')}" placeholder="${t('مثال: البنك الأهلي المصري')}"></div></div>`;
 }
 // يربط اختيار الضمان داخل box، ويحفظ الاختيار في state (حتى لا يضيع عند إعادة رسم الجزء)
 function bindGuarantee(box, state) {
@@ -8223,7 +8281,6 @@ function readGuarantee(state) {
   const types = guTypes(state);
   if (!types.length) return { error: t('اختر ضمان التقسيط: شيك بنكي أو إيصال أمانة أو الاثنين') };
   const bank = String(state.bank || '').trim();
-  if (types.includes('cheque') && !bank) return { error: t('اكتب اسم البنك الصادر منه الشيك') };
   return { value: { type: types[0], types, bank: types.includes('cheque') ? bank.slice(0, 80) : '' } };
 }
 
@@ -8286,10 +8343,16 @@ function orderSheet(o) {
   const fix = list => list.map(([k, v]) => [t(k), clean(v)]);
   return { ...s, customer: fix(s.customer), money: fix(s.money), ship: fix(s.ship), tech: fix(s.tech), notes: clean(s.notes) };
 }
+// التخفيض الممنوح: السعر الرسمي للأجهزة ناقص سعر البيع، ونسبته من السعر الرسمي (بعملة الطلبية)
+function orderDiscount(o) {
+  // السعر الرسمي كما كان يوم الطلبية (المحفوظ في الطلبية)، حتى لا يتغير التخفيض إذا تغيرت قائمة الأسعار بعدها
+  const official = o.items.reduce((s, i) => { const p = DB.products.find(x => x.id === i.productId); return s + (+i.price || (p ? productPrice(p, o.currency) : 0)) * (+i.qty || 0); }, 0);
+  const discount = Math.max(0, official - orderDevicesTotal(o)), pct = official ? Math.round(discount / official * 1000) / 10 : 0;
+  return { official, discount, pct };
+}
 function orderSheetRaw(o) {
   const c = custById(o.customerId) || {}, cur = curLabel(o);
-  const official = o.items.reduce((s, i) => { const p = DB.products.find(x => x.id === i.productId); return s + (p ? productPrice(p, o.currency) : +i.price || 0) * (+i.qty || 0); }, 0);
-  const discount = Math.max(0, official - orderDevicesTotal(o)), pct = official ? Math.round(discount / official * 1000) / 10 : 0;
+  const { official, discount, pct } = orderDiscount(o);
   const dist = DB.distributors.find(d => d.id === o.distributorId);
   const share = o.shareWith ? `${t('مشترك مع')} ${userName(o.shareWith)}${o.sharePct ? ` ${t('بنسبة')} ${o.sharePct}%` : ''}` : '';
   const pay = o.payType === 'cash' ? t('نقدًا')
@@ -9539,13 +9602,18 @@ function viewSupport(root) {
   if (as) as.onchange = () => { st.assigned = as.value; draw(); };
   draw();
 }
+// من يُسند إليه طلب الدعم: كل أعضاء الشركة النشطين (رجال البيع والإدارة والدعم)
+const ticketAssignees = () => DB.users.filter(u => u.active !== false).sort((a, b) => String(a.name).localeCompare(String(b.name), 'ar'));
+// من أُسند إليه الطلب يسجل ما تم فقط، إلا إذا كان هو من أنشأه أو المسؤول عن العميل أو الإدارة
+const ticketCtrl = tk => isAdmin() || isConfigAdmin() || tk.createdBy === ME.id || custById(tk.customerId)?.ownerId === ME.id || (can('support.manage') && tk.assignedTo !== ME.id);
+const TICKET_ACTS = ['تم التواصل مع العميل', 'تمت زيارة العميل'];
 // زيارة ميدانية أو معاينة: يُكتب سبب الزيارة
 const isVisitType = v => /زيارة|معاينة/.test(String(v || ''));
 function openTicketForm(customerId, onDone) {
   const customers = visibleCustomers().filter(c => c.market === 'egypt').sort((a, b) => a.name.localeCompare(b.name, 'ar'));
   const preset = customerId ? custById(customerId) : null;
   if (preset && preset.market !== 'egypt') { toast(t('الدعم الفني متاح لعملاء مصر فقط'), 'err'); return; }
-  const engineers = DB.users.filter(u => u.active && userCan(u, 'support.manage') && inMyScope(u.id));
+  const engineers = ticketAssignees();
   const m = openModal({
     title: t('طلب دعم جديد'),
     body: `<div class="field"><label>${t('العميل')} <span class="req">*</span></label><input class="inp" id="tc" list="tcl" value="${preset ? esc(`${preset.name} | ${preset.code}`) : ''}" placeholder="${t('عملاء مصر فقط')}"><datalist id="tcl">${customers.map(c => `<option value="${esc(`${c.name} | ${c.code}`)}">`).join('')}</datalist></div>
@@ -9573,22 +9641,39 @@ function openTicketForm(customerId, onDone) {
 function openTicket(id, onDone) {
   const tk = DB.tickets.find(x => x.id === id);
   const c = custById(tk.customerId);
-  const manage = can('support.manage') || tk.assignedTo === ME.id;
-  const engineers = DB.users.filter(u => u.active && userCan(u, 'support.manage') && inMyScope(u.id));
+  const manage = can('support.manage') || tk.assignedTo === ME.id || ticketCtrl(tk);
+  // الحالة والإسناد يحددهما مسؤول الدعم أو المسؤول عن العميل أو الإدارة، ومن أُسند إليه الطلب يسجل التواصل أو الزيارة فقط
+  const ctrl = ticketCtrl(tk);
+  const engineers = ticketAssignees();
   const m = openModal({
     title: t('طلب دعم {no}', { no: tk.no }), wide: true,
     body: `<div class="kv"><div><div class="k">${t('العميل')}</div><div class="val">${esc(c?.name)}</div></div><div><div class="k">${t('الهاتف')}</div><div class="val">${phoneLink(c?.phone1)}</div></div><div><div class="k">${t('العنوان')}</div><div class="val">${c ? esc(custAddress(c)) : ''}</div></div><div><div class="k">${t('النوع')}</div><div class="val">${esc(tv(tk.type))} ${priorityPill(tk.priority)}</div></div>${tk.visitReason ? `<div><div class="k">${t('سبب الزيارة')}</div><div class="val">${esc(tk.visitReason)}</div></div>` : ''}<div><div class="k">${t('الحالة')}</div><div class="val">${ticketPill(tk.status)}</div></div><div><div class="k">${t('أنشأه')}</div><div class="val">${esc(userName(tk.createdBy))} · ${fmtDT(tk.createdAt)}</div></div></div>
     <h4 class="mt">${t('وصف المشكلة')}</h4><p style="margin:4px 0">${esc(tk.desc)}</p>
     ${tk.resolution ? `<h4 class="mt">${t('الحل')}</h4><p style="margin:4px 0">${esc(tk.resolution)}</p>` : ''}
-    ${manage ? `<div class="grid3 mt"><div class="field"><label>${t('الحالة')}</label><select class="inp" id="us">${optsT(Object.entries(TICKET_STATUS), tk.status)}</select></div><div class="field"><label>${t('إسناد إلى')}</label><select class="inp" id="ua" ${can('support.manage') ? '' : 'disabled'}>${opts(engineers.map(u => [u.id, u.name]), tk.assignedTo, t('بدون إسناد'))}</select></div><div class="field"><label>${t('موعد الزيارة')}</label><input class="inp" type="date" id="uv" value="${tk.visitDate || ''}"></div></div>
+    ${tk.nextFollow ? `<div class="muted">${t('موعد المتابعة القادمة')}: <b>${dmy(tk.nextFollow)}</b></div>` : ''}
+    ${manage && ctrl ? `<div class="grid3 mt"><div class="field"><label>${t('الحالة')}</label><select class="inp" id="us">${optsT(Object.entries(TICKET_STATUS), tk.status)}</select></div><div class="field"><label>${t('إسناد إلى')}</label><select class="inp" id="ua">${opts(engineers.map(u => [u.id, u.name]), tk.assignedTo, t('بدون إسناد'))}</select></div><div class="field"><label>${t('موعد الزيارة')}</label><input class="inp" type="date" id="uv" value="${tk.visitDate || ''}"></div></div>
     <div class="field"><label>${t('تحديث أو حل')}</label><textarea class="inp" id="un" rows="3"></textarea></div>` : ''}
+    ${manage && !ctrl ? `<div class="grid3 mt"><div class="field"><label>${t('ما تم مع العميل')} <span class="req">*</span></label><select class="inp" id="uk">${opts(TICKET_ACTS.map(a => [a, t(a)]), '', t('اختر'))}</select></div><div class="field"><label id="uvL">${t('موعد الزيارة أو المكالمة')}</label><input class="inp" type="date" id="uv" value="${tk.visitDate || ''}"></div><div class="field"><label>${t('موعد المتابعة القادمة')}</label><input class="inp" type="date" id="uf" min="${today()}" value="${tk.nextFollow || ''}"></div></div>
+    <div class="field"><label>${t('تحديث أو حل')} <span class="req">*</span></label><textarea class="inp" id="un" rows="3" placeholder="${t('اكتب ما تم مع العميل')}"></textarea></div>` : ''}
     ${tk.updates.length ? `<h4>${t('سجل التحديثات')}</h4><ul class="timeline">${tk.updates.map(u => `<li><div class="when">${fmtDT(u.at)} · ${esc(userName(u.userId))} · ${t(TICKET_STATUS[u.status])}</div>${esc(u.text)}</li>`).join('')}</ul>` : ''}`,
-    footer: manage ? `<button class="btn primary" id="sv">${t('حفظ التحديث')}</button><button class="btn" id="ted">✎ ${t('تعديل التفاصيل')}</button>` : '',
+    footer: manage ? `<button class="btn primary" id="sv">${t('حفظ التحديث')}</button>${ctrl ? `<button class="btn" id="ted">✎ ${t('تعديل التفاصيل')}</button>` : ''}` : '',
   });
   const ted = $('#ted', m.el);
   if (ted) ted.onclick = () => { m.close(); openTicketEdit(tk.id, () => openTicket(tk.id, onDone)); };
   const sv = $('#sv', m.el);
-  if (sv) sv.onclick = () => {
+  const uk = $('#uk', m.el);
+  if (uk) uk.onchange = () => { $('#uvL', m.el).textContent = t(/زيارة/.test(uk.value) ? 'موعد الزيارة' : /التواصل/.test(uk.value) ? 'موعد المكالمة' : 'موعد الزيارة أو المكالمة'); };
+  if (sv && !ctrl) sv.onclick = () => {
+    const act = uk.value, note = $('#un', m.el).value.trim();
+    if (!act || !note) { toast(t('اختر «تم التواصل مع العميل» أو «تمت زيارة العميل» واكتب ما تم قبل الحفظ'), 'err'); return; }
+    const patch = { visitDate: $('#uv', m.el).value, nextFollow: $('#uf', m.el).value };
+    if (['new', 'assigned'].includes(tk.status)) patch.status = 'in_progress';
+    updateTicket(tk, patch, `${t(act)}: ${note}`);
+    m.close();
+    toast(t('تم تحديث طلب الدعم'), 'ok');
+    onDone && onDone();
+  };
+  else if (sv) sv.onclick = () => {
     const status = $('#us', m.el).value, note = $('#un', m.el).value.trim();
     if (['resolved', 'closed'].includes(status) && !note && !tk.resolution) { toast(t('يرجى كتابة الحل قبل إغلاق الطلب'), 'err'); return; }
     let assignedTo = $('#ua', m.el).value;
@@ -9621,7 +9706,7 @@ const inDateRange = (d, st) => { const s = String(d || '').slice(0, 10); return 
 // ------- التنبيهات -------
 function viewNotifications(root) {
   const list = myNotifications();
-  const kindLabel = { followup: 'متابعة جديدة', after: 'متابعة ما بعد البيع', ticket: 'تحديث دعم فني', assign: 'عميل أُسند إليك', share: 'عميل عُيّن لك للمتابعة المشتركة' };
+  const kindLabel = { followup: 'متابعة جديدة', after: 'متابعة ما بعد البيع', ticket: 'تحديث دعم فني', assign: 'عميل أُسند إليك', share: 'عميل عُيّن لك للمتابعة المشتركة', contact: 'زميل تواصل مع عميلك' };
   root.innerHTML = `<div class="page-head"><h1>${t('التنبيهات')}</h1><span class="spacer"></span>${list.length ? `<button class="btn" id="seen">✓ ${t('تحديد الكل كمقروء')}</button>` : ''}<div class="hint">${t('كل ما سجله غيرك على عملائك وعلى العملاء المشتركين: متابعات، ما بعد البيع، دعم فني، أو عملاء حُوّلوا أو عُيّنوا لك')}</div></div>
   ${(() => {
     const tr = (DB.notices || []).filter(n => n.to === ME.id).slice(0, 50);
@@ -9747,7 +9832,7 @@ function openTransfer(ids, onDone) {
   const c = custById(ids[0]);
   const m = openModal({
     title: t('تحويل العميل إلى رجل بيع'),
-    body: `<p style="margin-top:0">${esc(ids.length === 1 ? c.name : t('العملاء المحددون: {n}', { n: ids.length }))}</p><div class="field"><label>${t('رجل البيع المسؤول')}</label><select class="inp" id="tr">${repOptions(ids.length === 1 ? c.ownerId : '', t('اختر'))}</select><small>${t('سيظهر العميل في قائمة رجل البيع الجديد وفي تنبيهاته، وتنتقل إليه متابعات ما بعد البيع القادمة')}</small></div>`,
+    body: `<p style="margin-top:0">${esc(ids.length === 1 ? c.name : t('العملاء المحددون: {n}', { n: ids.length }))}</p><div class="field"><label>${t('رجل البيع المسؤول')}</label><select class="inp" id="tr">${repPickOptions(ids.length === 1 ? c.ownerId : '', t('اختر'))}</select><small>${t('سيظهر العميل في قائمة رجل البيع الجديد وفي تنبيهاته، وتنتقل إليه متابعات ما بعد البيع القادمة')}</small></div>`,
     footer: `<button class="btn primary" id="sv">${t('تحويل')}</button>`,
   });
   $('#sv', m.el).onclick = () => {
@@ -10333,6 +10418,15 @@ function computeAnalytics(st) {
     const uc = liveCustomers().filter(c => followedBy(c, u.id) && inTeam(c));
     return { u, list, ucList: uc, lateList: uc.filter(c => c.followupDate && c.followupDate < today()), shared: list.filter(o => orderReps(o).length > 1).length, sales: sum(list), orders: list.length, units: units(list), coll: collected(list), cust: uc.length, fu: DB.followups.filter(f => f.userId === u.id && f.at.slice(0, 10) >= r.from).length, late: uc.filter(c => c.followupDate && c.followupDate < today()).length };
   }).sort((a, b) => b.sales - a.sales);
+  // تخفيضات رجال البيع: كل طلبية بسعر أقل من السعر الرسمي، بقيمتها بالجنيه ونسبتها
+  const discOf = o => { const d = orderDiscount(o); return { ...d, egp: d.discount * fx(o), officialEgp: d.official * fx(o) }; };
+  const discRows = repRows.map(x => {
+    const list = x.list.map(o => ({ o, ...discOf(o) })).filter(d => d.discount > 0).sort((p, q) => q.pct - p.pct);
+    return { u: x.u, orders: x.orders, list, n: list.length, total: list.reduce((s, d) => s + d.egp, 0), avg: list.length ? Math.round(list.reduce((s, d) => s + d.pct, 0) / list.length * 10) / 10 : 0, max: list.length ? list[0].pct : 0 };
+  }).filter(x => x.n).sort((p, q) => q.avg - p.avg || q.total - p.total);
+  // إجمالي الشركة: كل طلبية وكل عميل مرة واحدة حتى لو كان مشتركًا بين أكثر من رجل بيع
+  const repU = [...new Map(repRows.flatMap(x => x.list).map(o => [o.id, o])).values()], repC = new Set(repRows.flatMap(x => x.ucList.map(c => c.id)));
+  const repTotal = { sales: sum(repU), orders: repU.length, units: units(repU), coll: collected(repU), cust: repC.size, fu: repRows.reduce((s, x) => s + x.fu, 0), late: liveCustomers().filter(c => repC.has(c.id) && c.followupDate && c.followupDate < today()).length };
   const sales = sum(inRange), coll = collected(inRange);
   // الأجهزة كما في قائمة الأسعار: العدد والقيمة لكل موديل (X1 إلى X4)، ولكل مقاس، ولكل جهاز (المقاس + الموديل)
   const typeMap = {}, sizeMap = {}, inchMap = {};
@@ -10415,7 +10509,7 @@ function computeAnalytics(st) {
     late: custs.filter(c => c.followupDate && c.followupDate < today()).length,
     cancelled: base.filter(o => o.status === 'cancelled' && o.date >= r.from).length,
     postponed: base.filter(o => o.status === 'postponed' && o.date >= r.from).length,
-    months, repRows,
+    months, repRows, repTotal, discRows,
     byGov: groupSum(inRange, o => { const c = custById(o.customerId); return c ? custLocation(c) : ''; }).slice(0, 10),
     byDevice: Object.entries(devices).sort((a, b) => b[1] - a[1]).slice(0, 8),
     byCrop: groupSum(inRange, o => (custById(o.customerId)?.crops || []).map(tv)).slice(0, 8),
@@ -10458,6 +10552,7 @@ function exportAnalytics(st, a) {
     pairs(t('المناطق الفرعية'), [t('المحافظة'), t('المنطقة'), egp], a.bySubArea.map(x => [govLabel(a.subGov), x[0], Math.round(x[1])])),
     pairs(t('الموزعون'), [t('الموزع'), t('التصنيف'), t('الأجهزة'), egp], a.byDistributor.map(([n, v]) => [n, tv(v.type), v.units, Math.round(v.value)])),
   ];
+  if (a.discRows.length) sheets.push(pairs(t('تخفيضات رجال البيع'), [t('رجل البيع'), t('العميل'), t('التاريخ'), t('الجهاز'), t('السعر الرسمي'), t('سعر البيع'), t('التخفيض'), t('النسبة %')], a.discRows.flatMap(x => x.list.map(d => [x.u.name, custById(d.o.customerId)?.name || '', d.o.date, d.o.items.map(i => deviceText(i.type, i.size)).join(' + '), Math.round(d.official), Math.round(d.official - d.discount), Math.round(d.discount), d.pct]))));
   if (!st.rep) sheets.splice(1, 0, pairs(t('أداء الفريق'), [t('رجل البيع'), egp, t('الطلبات'), t('الأجهزة'), t('المحصّل'), t('عدد العملاء'), t('متابعات'), t('متأخرة')], a.repRows.map(x => [x.u.name, Math.round(x.sales), x.orders, x.units, Math.round(x.coll), x.cust, x.fu, x.late])));
   downloadBlob(buildXlsx(sheets), `${t('تحليل المبيعات')} - ${scope} - ${today()}.xlsx`);
   audit('export', 'analytics', st.rep || null, st.rep ? 'تصدير تحليل مبيعات: {s}' : 'تصدير تحليل مبيعات الفريق', { s: scope });
@@ -10619,7 +10714,8 @@ function viewDashboard(root) {
     <div class="kpi warn"><div class="l">${t('المتبقي للتحصيل')}</div><div class="v">${money(a.sales - a.coll)} <small>${egp}</small></div></div>
   </div>
   <div class="card"><h3>${t('المبيعات الشهرية')}</h3><div class="sub">${t('آخر 12 شهرًا، والعمود الأغمق هو الشهر الحالي')}</div>${barChart(a.months)}</div>
-  ${team && !st.rep ? `<div class="card"><h3>${t('أداء رجال البيع')}</h3><div class="sub">${t(a.r.label)}</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('رجل البيع')}</th><th>${t('المبيعات')}</th><th>${t('الطلبات')}</th><th>${t('الأجهزة')}</th><th>${t('المحصّل')}</th><th>${t('عدد العملاء')}</th><th>${t('متابعات')}</th><th>${t('متأخرة')}</th></tr></thead><tbody>${a.repRows.map(x => `<tr class="click" data-rep="${x.u.id}"><td><b>${esc(x.u.name)}</b></td><td>${money(x.sales)}</td><td>${ddNum('ro' + x.u.id, ` · ${x.u.name}`, x.list.map(o => ({ o, qty: o.items.reduce((s, i) => s + i.qty, 0), v: orderValue(o) })), x.orders)}${x.shared ? ` <span class="pill p-after" title="${t('مبيعات مشتركة مع زميل تُحتسب للاثنين')}">🔗 ${x.shared}</span>` : ''}</td><td>${ddNum('ru' + x.u.id, ` · ${x.u.name}`, x.list.map(o => ({ o, qty: o.items.reduce((s, i) => s + i.qty, 0), v: orderValue(o) })), x.units)}</td><td>${money(x.coll)}</td><td>${ddNum('rc' + x.u.id, ` · ${x.u.name}`, x.ucList, x.cust)}</td><td>${x.fu}</td><td>${x.late ? ddNum('rl' + x.u.id, ` · ${x.u.name}`, x.lateList, `<span class="pill p-red">⚠ ${x.late}</span>`) : '<span class="pill p-green">✓ 0</span>'}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
+  ${team && !st.rep ? `<div class="card"><h3>${t('أداء رجال البيع')}</h3><div class="sub">${t(a.r.label)}</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('رجل البيع')}</th><th>${t('المبيعات')}</th><th>${t('الطلبات')}</th><th>${t('الأجهزة')}</th><th>${t('المحصّل')}</th><th>${t('عدد العملاء')}</th><th>${t('متابعات')}</th><th>${t('متأخرة')}</th></tr></thead><tbody>${a.repRows.map(x => `<tr class="click" data-rep="${x.u.id}"><td><b>${esc(x.u.name)}</b></td><td>${money(x.sales)}</td><td>${ddNum('ro' + x.u.id, ` · ${x.u.name}`, x.list.map(o => ({ o, qty: o.items.reduce((s, i) => s + i.qty, 0), v: orderValue(o) })), x.orders)}${x.shared ? ` <span class="pill p-after" title="${t('مبيعات مشتركة مع زميل تُحتسب للاثنين')}">🔗 ${x.shared}</span>` : ''}</td><td>${ddNum('ru' + x.u.id, ` · ${x.u.name}`, x.list.map(o => ({ o, qty: o.items.reduce((s, i) => s + i.qty, 0), v: orderValue(o) })), x.units)}</td><td>${money(x.coll)}</td><td>${ddNum('rc' + x.u.id, ` · ${x.u.name}`, x.ucList, x.cust)}</td><td>${x.fu}</td><td>${x.late ? ddNum('rl' + x.u.id, ` · ${x.u.name}`, x.lateList, `<span class="pill p-red">⚠ ${x.late}</span>`) : '<span class="pill p-green">✓ 0</span>'}</td></tr>`).join('')}</tbody>${a.repRows.length > 1 ? `<tfoot><tr class="tot"><th>${t('إجمالي الشركة')}</th><th>${money(a.repTotal.sales)}</th><th>${a.repTotal.orders}</th><th>${a.repTotal.units}</th><th>${money(a.repTotal.coll)}</th><th>${a.repTotal.cust}</th><th>${a.repTotal.fu}</th><th>${a.repTotal.late}</th></tr></tfoot>` : ''}</table></div></div>` : ''}
+  ${a.discRows.length ? `<div class="card"><h3>${t('تخفيضات رجال البيع')}</h3><div class="sub">${t(a.r.label)} · ${t('الأعلى في متوسط نسبة التخفيض')}: <b>${esc(a.discRows[0].u.name)}</b> (${a.discRows[0].avg}%)</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('رجل البيع')}</th><th>${t('طلبات بتخفيض')}</th><th>${t('إجمالي التخفيض')} (${egp})</th><th>${t('متوسط النسبة')}</th><th>${t('أعلى نسبة')}</th><th></th></tr></thead><tbody>${a.discRows.map((x, i) => `<tr class="click" data-disc="${i}"><td><b>${esc(x.u.name)}</b></td><td>${x.n} / ${x.orders}</td><td>${money(x.total)}</td><td><span class="pill ${x.avg >= 5 ? 'p-red' : x.avg >= 2 ? 'p-orange' : 'p-green'}">${x.avg}%</span></td><td>${x.max}%</td><td><span class="link-num">${t('العملاء')} ←</span></td></tr>`).join('')}</tbody></table></div></div>` : ''}
   <div class="cols2">
     <div class="card"><h3>${t('المبيعات حسب المنطقة')}</h3><div class="sub">${t('أعلى 10 مناطق')} · ${egp}</div>${hbars(a.byGov, { fmt: moneyShort, h1: t('المنطقة'), dd: 'gov' })}</div>
     <div class="card"><h3>${t('الأجهزة الأكثر مبيعًا')}</h3><div class="sub">${t('عدد الأجهزة')}</div>${hbars(a.byDevice, { h1: t('الجهاز'), h2: t('العدد'), dd: 'device' })}</div>
@@ -10686,6 +10782,15 @@ function viewDashboard(root) {
   const xpDoc = $('#xpDoc', root);
   if (xpDoc) xpDoc.onclick = async () => { xpDoc.disabled = true; try { await analyticsDocx(st, a); } catch (err) { toast(err.message, 'err'); } xpDoc.disabled = false; };
   $$('[data-rep]', root).forEach(tr => tr.onclick = () => { st.rep = tr.dataset.rep; viewDashboard(root); });
+  $$('[data-disc]', root).forEach(tr => tr.onclick = () => discountModal(a.discRows[+tr.dataset.disc], a));
+}
+// العملاء الذين حصلوا على تخفيض من رجل بيع: الجهاز والسعر الرسمي وسعر البيع والتخفيض ونسبته
+function discountModal(x, a) {
+  const egp = t('ج.م');
+  const m = openModal({ title: t('تخفيضات {u}', { u: x.u.name }), wide: true,
+    body: `<div class="muted" style="margin-bottom:8px">${t(a.r.label)} · ${t('طلبات بتخفيض')}: <b>${x.n}</b> ${t('من')} ${x.orders} · ${t('إجمالي التخفيض')}: <b>${money(x.total)} ${egp}</b> · ${t('متوسط النسبة')}: <b>${x.avg}%</b></div>
+      <div class="tbl-wrap" style="max-height:60vh"><table class="tbl"><thead><tr><th>${t('العميل')}</th><th>${t('التاريخ')}</th><th>${t('الجهاز')}</th><th>${t('السعر الرسمي')}</th><th>${t('سعر البيع')}</th><th>${t('التخفيض')}</th><th>${t('النسبة')}</th></tr></thead><tbody>${x.list.map(d => { const c = custById(d.o.customerId); return `<tr><td>${c && customerVisible(c) ? `<button type="button" class="link-num" data-dc="${c.id}">${esc(c.name)}</button>` : esc(c?.name || '—')}</td><td>${fmtDate(d.o.date)}</td><td>${esc(d.o.items.map(i => deviceText(i.type, i.size) + (+i.qty > 1 ? ` × ${i.qty}` : '')).join(' + '))}</td><td>${money(d.official)} ${esc(curLabel(d.o))}</td><td>${money(d.official - d.discount)}</td><td>${money(d.discount)}</td><td><b>${d.pct}%</b></td></tr>`; }).join('')}</tbody></table></div>` });
+  $$('[data-dc]', m.el).forEach(b => b.onclick = () => { m.close(); openCustomer(b.dataset.dc); });
 }
 
 </script>
@@ -11012,7 +11117,7 @@ function openChangePassword() {
 
 // ------- الأكواد -------
 function viewRegions(root) {
-  root.innerHTML = `<div class="page-head"><h1>${t('أكواد المناطق')}</h1><span class="spacer"></span>${canEditRegions() ? `<button class="btn primary" id="rgLink">＋ ${t('منطقة من لينك')}</button><button class="btn" id="rgAuto">📍 ${t('تحديد مواقع المناطق تلقائيًا')}</button><button class="btn" id="rgPins">📍 ${t('مواقع الأكواد الرئيسية')}</button><button class="btn" id="rgNew">+ ${t('كود رئيسي جديد')}</button>` : ''}<div class="hint">${t('الأكواد الرئيسية: {a}، والمناطق الفرعية: {b}، والأرقام المجاورة هي عدد العملاء', { a: REGIONS.length, b: REGIONS.reduce((s, r) => s + r.items.length, 0) })}</div></div>
+  root.innerHTML = `<div class="page-head"><h1>${t('أكواد المناطق')}</h1><span class="spacer"></span>${canEditRegions() ? `<button class="btn primary" id="rgAdd">＋ ${t('إضافة منطقة')}</button><button class="btn" id="rgAuto">📍 ${t('تحديد مواقع المناطق تلقائيًا')}</button><button class="btn" id="rgPins">📍 ${t('مواقع الأكواد الرئيسية')}</button>` : ''}<div class="hint">${t('الأكواد الرئيسية: {a}، والمناطق الفرعية: {b}، والأرقام المجاورة هي عدد العملاء', { a: REGIONS.length, b: REGIONS.reduce((s, r) => s + r.items.length, 0) })}</div></div>
   <div id="rgMap">${regionMapHtml()}</div>
   <div class="filters"><input class="inp search" id="q" placeholder="${t('ابحث بالكود أو المحافظة أو المنطقة')}"><select class="inp" id="g" aria-label="${t('المحافظة')}">${govOptions('')}</select></div><div id="rl"></div>`;
   const counts = {};
@@ -11029,13 +11134,12 @@ function viewRegions(root) {
       const list = visibleCustomers().filter(c => c.govCode === code || c.subCode === code);
       custDrill(reg ? `${govLabel(reg.gov)} · ${reg.main === 'المناطق الرئيسية' ? t('المناطق الرئيسية') : reg.main}` : item.name, list, { sub: `${t('كود المنطقة')} ${code}`, key: 'rc:' + code });
     });
-    $$('[data-cr-ed]', root).forEach(b => b.onclick = e => { e.stopPropagation(); openRegionNew(b.dataset.crEd, () => viewRegions(root)); });
+    $$('[data-cr-ed]', root).forEach(b => b.onclick = e => { e.stopPropagation(); openRegionAdd(b.dataset.crEd, () => viewRegions(root)); });
   };
   $('#q', root).oninput = draw;
   $('#g', root).onchange = draw;
   const pins = $('#rgPins', root); if (pins) pins.onclick = () => openRegionPins(() => viewRegions(root));
-  const nw = $('#rgNew', root); if (nw) nw.onclick = () => openRegionNew(null, () => viewRegions(root));
-  const lk = $('#rgLink', root); if (lk) lk.onclick = () => openSubFromLink(code => { viewRegions(root); setTimeout(() => $('#rgMap', root)?.__rmShow?.(code), 900); });
+  const ad = $('#rgAdd', root); if (ad) ad.onclick = () => openRegionAdd(null, code => { viewRegions(root); if (code) setTimeout(() => $('#rgMap', root)?.__rmShow?.(code), 900); });
   const au = $('#rgAuto', root); if (au) au.onclick = () => openAutoLocate(() => viewRegions(root));
   draw();
   mountRegionMap($('#rgMap', root), () => draw());
@@ -11069,40 +11173,6 @@ function openRegionPins(done) {
     m.close(); toast(t('حُفظت مواقع الأكواد'), 'ok'); done?.();
   };
 }
-// كود جديد بموقعه من جوجل: يظهر في الاستيراد والتصفية والخريطة مثل الأكواد الأصلية
-function openRegionNew(code, done) {
-  const cur = code ? customRegion(code) : null;
-  const nextCode = () => { let n = 46; while (REGIONS.some(r => r.code === `A${n}`)) n++; return `A${n}`; };
-  const m = openModal({ title: t(cur ? 'تعديل كود مخصص' : 'كود جديد'),
-    body: `<div class="grid2"><div class="field"><label>${t('الكود')}</label><input class="inp" dir="ltr" id="rnCode" value="${esc(cur?.code || nextCode())}" ${cur ? 'disabled' : ''}></div>
-      <div class="field"><label>${t('المحافظة')} <span class="req">*</span></label><input class="inp" id="rnGov" list="rnGovs" value="${esc(cur?.gov || '')}"><datalist id="rnGovs">${GOVS.map(g => `<option value="${esc(g)}">`).join('')}</datalist></div>
-      <div class="field"><label>${t('اسم المنطقة')} <span class="req">*</span></label><input class="inp" id="rnMain" value="${esc(cur?.main || '')}"></div>
-      <div class="field"><label>${t('موقعها على خرائط جوجل')} <span class="req">*</span></label><input class="inp" dir="ltr" id="rnMap" value="${cur?.lat ? `${cur.lat}, ${cur.lng}` : ''}" placeholder="${t('رابط خرائط جوجل أو الإحداثيات')}"></div></div>
-      <div class="field"><label>${t('المناطق الفرعية (سطر لكل منطقة)')}</label><textarea class="inp" id="rnSubs" rows="5">${esc((cur?.subs || []).join('\n'))}</textarea></div><span id="rnMsg" class="muted"></span>`,
-    footer: `${cur ? `<button class="btn danger" id="rnDel">${t('حذف الكود')}</button>` : ''}<button class="btn primary" id="rnOk">${t('حفظ')}</button>` });
-  $('#rnOk', m.el).onclick = async () => {
-    const c = (cur?.code || $('#rnCode', m.el).value.trim().toUpperCase()).slice(0, 12), gov = $('#rnGov', m.el).value.trim(), main = $('#rnMain', m.el).value.trim();
-    if (!c || !gov || !main) { toast(t('اكتب الكود والمحافظة واسم المنطقة'), 'err'); return; }
-    if (!cur && REGIONS.some(r => r.code === c)) { toast(t('هذا الكود مستخدم بالفعل'), 'err'); return; }
-    $('#rnMsg', m.el).textContent = t('جارٍ قراءة الموقع...');
-    const q = await resolveMapLink($('#rnMap', m.el).value.trim());
-    if (!q) { $('#rnMsg', m.el).textContent = `✗ ${t('تعذرت قراءة الموقع. استخدم الرابط الكامل من خرائط جوجل أو الإحداثيات')}`; return; }
-    const item = { code: c, gov, main, subs: $('#rnSubs', m.el).value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 200), lat: +q.lat.toFixed(5), lng: +q.lng.toFixed(5) };
-    DB.settings.customRegions = [...(DB.settings.customRegions || []).filter(r => r.code !== c), item];
-    applyCustomRegions(DB.settings.customRegions, DB.settings?.customSubs || []);
-    audit('settings', 'settings', null, cur ? 'تعديل كود منطقة مخصص: {c}' : 'إضافة كود منطقة مخصص: {c}', { c });
-    m.close(); toast(t('حُفظ الكود {c}', { c }), 'ok'); done?.();
-  };
-  const del = $('#rnDel', m.el);
-  if (del) del.onclick = () => {
-    if (DB.customers.some(x => x.govCode === cur.code)) { toast(t('لا يمكن حذف كود عليه عملاء. انقل عملاءه أولًا'), 'err'); return; }
-    DB.settings.customRegions = (DB.settings.customRegions || []).filter(r => r.code !== cur.code);
-    applyCustomRegions(DB.settings.customRegions, DB.settings?.customSubs || []);
-    audit('settings', 'settings', null, 'حذف كود منطقة مخصص: {c}', { c: cur.code });
-    m.close(); done?.();
-  };
-}
-
 // ------- ربط المتابعة بالمكالمة (عملاء مصر): التشغيل، وأقل مدة رنين، ومن يُستثنى -------
 function drawCallGate(sb, redraw) {
   const cfg = callGateCfg();
@@ -13758,6 +13828,8 @@ const regionPointSrc = code => regionPinOf(code) ? 'google' : regionAutoCenters(
 const allRegionCodes = () => REGIONS.map(r => r.code).filter(regionPoint);
 // الرابط المختصر لخرائط جوجل يُحوَّل إلى إحداثيات عن طريق خدمة Cloudflare
 async function resolveMapLink(link) {
+  link = String(link || '').trim(); const u = (link.match(/https?:\/\/[^\s<>"']+/i) || [link])[0];
+  if (!mapCoords(link)) link = u;
   const direct = mapCoords(link);
   if (direct) return direct;
   if (!/^https:\/\/(maps\.app\.goo\.gl|goo\.gl|g\.co)\//i.test(String(link || '').trim()) || typeof socialApi !== 'function' || !socialCfg().url) return null;
@@ -13928,8 +14000,8 @@ async function mountRegionMap(box, onChanged) {
   mapEl.innerHTML = '';
   const map = L.map(mapEl, { scrollWheelZoom: false }).setView([28.3, 30.8], 6);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(map);
-  const mainLayer = L.layerGroup().addTo(map), subLayer = L.layerGroup(), custLayer = L.layerGroup().addTo(map);
-  let custs = rmCusts(), cur = '';
+  const mainLayer = L.layerGroup().addTo(map), subLayer = L.layerGroup(), custLayer = L.layerGroup().addTo(map), focusLayer = L.layerGroup().addTo(map);
+  let custs = rmCusts(), cur = '', focusMain = '';
   const editOk = canEditRegions();
   const draw = () => {
     custs = rmCusts();
@@ -13938,7 +14010,8 @@ async function mountRegionMap(box, onChanged) {
       const p = regionPoint(r.code);
       const n = custs.filter(c => c.govCode === r.code).length;
       if (p) L.marker(p, { icon: L.divIcon({ className: 'rmap-main', html: `<span><b>${r.code}</b>${n ? `<i>${n}</i>` : ''}</span>`, iconSize: null }), title: codeTitle(r.code), zIndexOffset: n ? 600 : 300 }).addTo(mainLayer).on('click', () => showCode(r.code));
-      r.items.forEach(it => {
+      // مناطق المنطقة المفتوحة تُرسم مع حدودها بأرقامها ومبيعاتها، فلا تتكرر هنا
+      if (r.code !== focusMain) r.items.forEach(it => {
         const sp = subPoint(it.code);
         if (!sp) return;
         const k = custs.filter(c => c.subCode === it.code).length;
@@ -13950,7 +14023,8 @@ async function mountRegionMap(box, onChanged) {
   const toggleSub = () => { if (map.getZoom() >= 9) subLayer.addTo(map); else map.removeLayer(subLayer); };
   map.on('zoomend', toggleSub);
   const showAll = () => {
-    cur = ''; custLayer.clearLayers();
+    cur = ''; custLayer.clearLayers(); focusLayer.clearLayers();
+    if (focusMain) { focusMain = ''; draw(); }
     const rows = REGIONS.map(r => [r, custs.filter(c => c.govCode === r.code).length]).sort((a, b) => b[1] - a[1] || a[0].code.localeCompare(b[0].code, 'en', { numeric: true }));
     panel.innerHTML = `<div class="cp-head"><b>${t('المناطق الرئيسية')}</b> <span class="muted">(${custs.length} ${t('عميل')})</span></div>
       <input class="inp sm" id="rmQ" placeholder="${t('ابحث بالكود أو اسم المنطقة')}" style="margin-bottom:6px">
@@ -13964,18 +14038,34 @@ async function mountRegionMap(box, onChanged) {
     const main = !!regionByCode(code), r = main ? regionByCode(code) : subRegionOf(code), p = codePoint(code);
     if (!r) return;
     const s = codeStats(code, custs);
-    if (p) map.setView(p, main ? 10 : 13);
+    // حدود المنطقة الرئيسية بالأزرق: المرسومة يدويًا، وإلا تلقائيًا حول مناطقها الفرعية ومزارع عملائها
+    focusLayer.clearLayers();
+    if (focusMain !== r.code) { focusMain = r.code; draw(); }
+    const shape = regionShape(r.code, custs), drawn = !!regionShapes()[r.code];
+    let fitted = false;
+    if (shape) {
+      const poly = L.polygon(shape, { color: '#1d4ed8', weight: 2.5, fillColor: '#3b82f6', fillOpacity: main ? .16 : .08, dashArray: drawn ? null : '7 5', interactive: false }).addTo(focusLayer);
+      if (main) { map.fitBounds(poly.getBounds(), { padding: [24, 24], maxZoom: 12 }); fitted = true; }
+    }
+    if (p && !fitted) map.setView(p, main ? 10 : 13);
+    // المناطق الفرعية داخل الرئيسية تظهر بأسمائها وعدد عملائها ومبيعاتها مهما كان التقريب
+    r.items.forEach(it => {
+      const sp = subPoint(it.code);
+      if (!sp) return;
+      const st = codeStats(it.code, custs), on = it.code === code;
+      L.marker(sp, { icon: L.divIcon({ className: `rmap-sub rmap-focus${st.list.length ? ' has' : ''}${on ? ' on' : ''}`, html: `<span>${esc(it.name)}${st.list.length ? ` <i>${st.list.length}</i>` : ''}${st.value ? ` <em>${moneyShort(st.value)}</em>` : ''}</span>`, iconSize: null }), title: it.name, zIndexOffset: on ? 1200 : 900 }).addTo(focusLayer).on('click', () => showCode(it.code));
+    });
     custLayer.clearLayers();
     s.list.forEach(c => { const fp = custFarmPoint(c); if (fp) L.circleMarker([fp.lat, fp.lng], { radius: 7, color: '#fff', weight: 2, fillColor: '#1075a3', fillOpacity: .9 }).bindTooltip(c.name).addTo(custLayer).on('click', () => showCust(c.id)); });
-    const subs = main ? r.items.map(i => [i, custs.filter(c => c.subCode === i.code).length]) : [];
+    const subs = main ? r.items.map(i => [i, codeStats(i.code, custs)]).sort((a, b) => b[1].list.length - a[1].list.length || b[1].value - a[1].value) : [];
     const exactSub = !main && subPoint(code);
     panel.innerHTML = `<div class="cp-head"><button type="button" class="btn sm" id="rmBack">→ ${t(main ? 'كل المناطق' : 'المنطقة الرئيسية')}</button></div>
       <div class="cp-title"><span class="code-tag">${esc(code)}</span> <b>${esc(codeTitle(code))}</b></div>
       ${!main && !exactSub ? `<div class="muted" style="font-size:12px">${t('لم يُحدَّد موقع هذه المنطقة بعد، ويظهر مكان منطقتها الرئيسية')}</div>` : ''}
       <div class="rm-kpis"><div><span>${t('العملاء')}</span><b>${s.list.length}</b></div><div><span>${t('اشتروا')}</span><b>${listBtn(s.buyers, 'buyers')}</b></div><div><span>${t('المبيعات')}</span><b>${money(s.value)}</b><small>${t('{n} طلبية', { n: s.orders })}</small></div><div><span>${t('المهام التسويقية')}</span><b>${s.effs.length}</b></div></div>
-      ${editOk && !main ? `<div class="chips mt"><button type="button" class="btn sm" id="rmLoc">📍 ${t(exactSub ? 'تعديل موقع المنطقة' : 'تحديد موقع المنطقة')}</button>${subItemOf(code)?.added && !DB.customers.some(c => c.subCode === code) ? `<button type="button" class="btn sm danger" id="rmDelSub">${t('حذف المنطقة')}</button>` : ''}</div>` : ''}
+      ${editOk ? `<div class="chips mt"><button type="button" class="btn sm" id="rmLoc">📍 ${t(main || exactSub ? 'تعديل موقع المنطقة' : 'تحديد موقع المنطقة')}</button>${main ? `<button type="button" class="btn sm" id="rmShape">✏️ ${t(drawn ? 'تعديل حدود المنطقة' : 'رسم حدود المنطقة')}</button>` : ''}${!main && subItemOf(code)?.added && !DB.customers.some(c => c.subCode === code) ? `<button type="button" class="btn sm danger" id="rmDelSub">${t('حذف المنطقة')}</button>` : ''}</div>` : ''}
       ${s.effs.length ? `<div class="section-bar">${t('المهام التسويقية')}</div><div class="cp-list">${s.effs.map(e => `<button type="button" class="cp-item" data-eff="${e.id}"><b>${esc(e.title)}</b><span class="muted">${esc(effortWhen(e))}</span>${effortStatusPill(e)}</button>`).join('')}</div>` : ''}
-      ${subs.length ? `<div class="section-bar">${t('المناطق الفرعية ({n})', { n: subs.length })}</div><div class="chips">${subs.map(([i, n]) => `<button type="button" class="pill ${n ? 'p-blue' : 'p-gray'}" data-code="${esc(i.code)}"><span class="code-tag">${esc(i.code)}</span> ${esc(i.name)}${n ? ` <b>(${n})</b>` : ''}${subPoint(i.code) ? ' 📍' : ''}</button>`).join('')}</div>` : ''}
+      ${subs.length ? `<div class="section-bar">${t('المناطق الفرعية ({n})', { n: subs.length })}</div><div class="tbl-wrap"><table class="tbl rm-subs"><thead><tr><th>${t('المنطقة')}</th><th>${t('العملاء')}</th><th>${t('اشتروا')}</th><th>${t('المبيعات')}</th></tr></thead><tbody>${subs.map(([i, x]) => `<tr class="click" data-code="${esc(i.code)}"><td><span class="code-tag">${esc(i.code)}</span> ${esc(i.name)}${subPoint(i.code) ? ' 📍' : ''}</td><td>${x.list.length}</td><td>${x.buyers.length}</td><td>${x.value ? money(x.value) : '—'}</td></tr>`).join('')}</tbody><tfoot><tr><th>${t('الإجمالي')}</th><th>${subs.reduce((n, [, x]) => n + x.list.length, 0)}</th><th>${subs.reduce((n, [, x]) => n + x.buyers.length, 0)}</th><th>${money(subs.reduce((n, [, x]) => n + x.value, 0))}</th></tr></tfoot></table></div>` : ''}
       <div class="section-bar">${t('العملاء ({n})', { n: s.list.length })}</div>
       ${s.list.length ? `<div class="cp-list">${s.list.sort((a, b) => a.name.localeCompare(b.name, 'ar')).map(c => `<button type="button" class="cp-item" data-cust="${c.id}"><b>${esc(c.name)}</b><span class="muted">${esc(custSubName(c) || '')}${custFarmPoint(c) ? ' 📍' : ''}</span></button>`).join('')}</div>` : `<div class="empty">${t('لا يوجد عملاء في هذا النطاق')}</div>`}`;
     $('#rmBack', panel).onclick = () => main ? (map.setView([28.3, 30.8], 6), showAll()) : showCode(r.code);
@@ -13983,7 +14073,8 @@ async function mountRegionMap(box, onChanged) {
     $$('[data-cust]', panel).forEach(b => b.onclick = () => showCust(b.dataset.cust));
     $$('[data-eff]', panel).forEach(b => b.onclick = () => openEffort(b.dataset.eff, () => {}));
     $$('[data-dd]', panel).forEach(b => b.onclick = () => custDrill(`${codeTitle(code)}: ${t('اشتروا')}`, s.buyers));
-    const loc = $('#rmLoc', panel); if (loc) loc.onclick = () => openSubLocation(code, () => { draw(); showCode(code); onChanged?.(); });
+    const loc = $('#rmLoc', panel); if (loc) loc.onclick = () => openCodeLocation(code, () => { draw(); showCode(code); onChanged?.(); });
+    const shp = $('#rmShape', panel); if (shp) shp.onclick = () => openRegionShape(code, custs, () => { draw(); showCode(code); });
     const ds = $('#rmDelSub', panel); if (ds) ds.onclick = () => confirmBox(t('حذف المنطقة'), t('ستُحذف المنطقة {c} من الأكواد.', { c: esc(code) }), () => {
       DB.settings.customSubs = customSubs().filter(x => x.code !== code);
       applyCustomRegions(DB.settings.customRegions || [], DB.settings.customSubs);
@@ -14032,10 +14123,12 @@ async function osmSearch(q, near) {
 }
 const govFromOsm = a => { const st = normPlace(a?.state || a?.province || ''); return st ? GOVS.find(g => { const n = normPlace(g); return n === st || n.includes(st) || st.includes(n); }) || '' : ''; };
 const placeFromOsm = a => a ? a.village || a.hamlet || a.isolated_dwelling || a.suburb || a.neighbourhood || a.quarter || a.town || a.city_district || a.municipality || a.city || a.county || '' : '';
-const placeFromLink = url => { const m = String(url || '').match(/\/place\/([^/@?]+)/); if (!m) return ''; try { return decodeURIComponent(m[1].replace(/\+/g, ' ')).trim(); } catch { return ''; } };
+const placeFromLink = url => { const m = String(url || '').match(/\/place\/([^/@?]+)/); if (!m) return ''; try { const n = decodeURIComponent(m[1].replace(/\+/g, ' ')).trim(); return mapCoords(n) || /^[\d\s.,°'"NSEW-]+$/i.test(n) ? '' : n; } catch { return ''; } };
 // اللينك المختصر يُفتح عن طريق خدمة Cloudflare لمعرفة الإحداثيات واسم المكان
+// اللينك قد يُلصق ومعه كلام (اسم المكان من واتساب مثلًا)، فيؤخذ اللينك وحده
+const linkIn = text => { const s = String(text || '').trim(); return mapCoords(s) ? s : (s.match(/https?:\/\/[^\s<>"']+/i) || [s])[0]; };
 async function resolveMapLinkFull(link) {
-  const s = String(link || '').trim(), direct = mapCoords(s);
+  const s = linkIn(link), direct = mapCoords(s);
   if (direct) return { ...direct, url: s };
   if (!/^https:\/\/(maps\.app\.goo\.gl|goo\.gl|g\.co)\//i.test(s) || typeof socialApi !== 'function' || !socialCfg().url) return null;
   try { const out = await socialApi(`maplink?u=${encodeURIComponent(s)}`); const p = mapCoords(out.url) || mapCoords(decodeURIComponent(out.url || '')); return p ? { ...p, url: out.url } : null; } catch { return null; }
@@ -14044,49 +14137,213 @@ const distKm = (a, b) => { const k = Math.PI / 180, x = (b[1] - a[1]) * k * Math
 const nearestMain = (gov, p) => REGIONS.filter(r => !gov || r.gov === gov).map(r => [r, regionPoint(r.code)]).filter(x => x[1]).sort((x, y) => distKm(x[1], p) - distKm(y[1], p))[0]?.[0] || null;
 const nextSubCode = r => `${Math.max(0, ...r.items.map(i => +String(i.code).split('/')[0] || 0)) + 1}/${r.code}`;
 
-// منطقة جديدة من لينك: يقرأ السيستم مكانها واسمها ومحافظتها، وينسبها لأقرب منطقة رئيسية ويعطيها كودًا تلقائيًا
-function openSubFromLink(done) {
-  let pt = null;
-  const m = openModal({
-    title: t('إضافة منطقة من لينك خرائط جوجل'), wide: true,
-    body: `<div class="field"><label>${t('لينك الموقع')} <span class="req">*</span></label><div class="row-card" style="gap:6px"><input class="inp grow" dir="ltr" id="slL" placeholder="${t('الصق لينك خرائط جوجل أو الإحداثيات')}"><button type="button" class="btn" id="slRead">${t('قراءة الموقع')}</button></div><small class="muted">${t('مثل لينك لوكيشن أرسله أحد في المنطقة أو لينك مزرعة عميل')}</small></div>
-      <div id="slOut"></div>`,
-    footer: `<button class="btn primary" id="slSave" disabled>${t('حفظ المنطقة')}</button>`,
+// ------- حدود المنطقة الرئيسية: المرسومة يدويًا أولًا، وإلا شكل تلقائي يحيط بمناطقها الفرعية ومزارع عملائها -------
+const regionShapes = () => DB.settings?.regionShapes || {};
+function hullOf(pts) {
+  const p = [...pts].sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+  if (p.length < 3) return p;
+  const cross = (o, a, b) => (a[1] - o[1]) * (b[0] - o[0]) - (a[0] - o[0]) * (b[1] - o[1]);
+  const lo = [], up = [];
+  p.forEach(x => { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], x) <= 0) lo.pop(); lo.push(x); });
+  [...p].reverse().forEach(x => { while (up.length >= 2 && cross(up[up.length - 2], up[up.length - 1], x) <= 0) up.pop(); up.push(x); });
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
+function regionShape(code, custs) {
+  const drawn = regionShapes()[code];
+  if (drawn?.length >= 3) return drawn;
+  const r = regionByCode(code);
+  if (!r) return null;
+  const base = regionPoint(code);
+  let pts = [base, ...r.items.map(i => subPoint(i.code)), ...(custs || []).filter(c => c.govCode === code).map(custFarmPoint).filter(Boolean).map(q => [q.lat, q.lng])].filter(Boolean);
+  if (!pts.length) return null;
+  // نقطة بعيدة جدًا عن باقي النقاط غالبًا لينك خطأ، فلا تدخل في الشكل
+  const med = k => { const s = pts.map(x => x[k]).sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
+  const mid = [med(0), med(1)];
+  pts = pts.filter(x => distKm(x, mid) <= 45);
+  if (!pts.length) pts = [mid];
+  // كل نقطة تُحاط بدائرة صغيرة ثم يؤخذ الغلاف، فيكون الشكل ناعمًا ويحتوي النقاط
+  const rad = pts.length < 3 ? 5 : 1.8, ring = [];
+  pts.forEach(([la, ln]) => { for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; ring.push([la + rad / 111 * Math.sin(a), ln + rad / (111 * Math.cos(la * Math.PI / 180)) * Math.cos(a)]); } });
+  return hullOf(ring).map(([la, ln]) => [+la.toFixed(5), +ln.toFixed(5)]);
+}
+
+// ------- اختيار مكان من الخريطة: نقطة واحدة، أو أركان حدود منطقة -------
+// يمكن التقريب والبعد، والبحث باسم المكان، ولصق لينك خرائط جوجل، والتبديل لصورة القمر الصناعي
+function openMapPicker({ title, point, shape, center, poly }) {
+  return new Promise(resolve => {
+    let done = false, L = null, map = null, pt = point ? [...point] : null, verts = (shape || []).map(x => [...x]);
+    const m = openModal({
+      title, wide: true,
+      body: `<div class="row-card" style="gap:6px;flex-wrap:wrap"><input class="inp grow" id="mpQ" placeholder="${t('ابحث باسم المكان، أو الصق لينك خرائط جوجل أو الإحداثيات')}"><button type="button" class="btn" id="mpGo">${t('بحث')}</button></div>
+        <div class="muted" style="margin:6px 0;font-size:13px">${t(poly ? 'اضغط على أركان المنطقة واحدًا بعد الآخر حول حدودها، ويمكن سحب أي ركن لتعديله. قرّب الخريطة للدقة.' : 'قرّب الخريطة واضغط على المكان الصحيح بالضبط، ويمكن سحب الدبوس لتعديله.')}</div>
+        <div class="mp-map" id="mpMap"><div class="empty">${t('جارٍ تحميل الخريطة...')}</div></div><div class="muted" id="mpXY" dir="ltr" style="margin-top:4px;font-size:12px"></div>`,
+      footer: `${poly ? `<button type="button" class="btn" id="mpUndo">${t('تراجع')}</button><button type="button" class="btn" id="mpClr">${t('مسح')}</button>` : ''}<button type="button" class="btn primary" id="mpOk">${t('حفظ')}</button>`,
+      onClose: () => { if (!done) { done = true; resolve(null); } },
+    });
+    const xy = () => { $('#mpXY', m.el).textContent = poly ? t('عدد الأركان: {n}', { n: verts.length }) : pt ? `${pt[0]}, ${pt[1]}` : ''; };
+    let mk = null, pl = null, vLayer = null;
+    const setPt = q => {
+      pt = [+q[0].toFixed(5), +q[1].toFixed(5)];
+      if (mk) mk.setLatLng(pt); else { mk = L.marker(pt, { draggable: true, icon: pinIcon('#1d4ed8', true) }).addTo(map); mk.on('dragend', () => { const ll = mk.getLatLng(); pt = [+ll.lat.toFixed(5), +ll.lng.toFixed(5)]; xy(); }); }
+      xy();
+    };
+    const drawPoly = () => {
+      vLayer.clearLayers();
+      if (pl) { map.removeLayer(pl); pl = null; }
+      if (verts.length >= 2) pl = L.polygon(verts, { color: '#1d4ed8', weight: 2.5, fillColor: '#3b82f6', fillOpacity: .18 }).addTo(map);
+      verts.forEach((v, i) => { const h = L.marker(v, { draggable: true, icon: L.divIcon({ className: 'mp-vert', iconSize: [14, 14] }) }).addTo(vLayer); h.on('drag', () => { const ll = h.getLatLng(); verts[i] = [+ll.lat.toFixed(5), +ll.lng.toFixed(5)]; if (pl) pl.setLatLngs(verts); }); });
+      xy();
+    };
+    loadLeaflet().then(lib => {
+      L = lib;
+      const el = $('#mpMap', m.el);
+      if (!el || done) return;
+      el.innerHTML = '';
+      map = L.map(el, { scrollWheelZoom: true });
+      const street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
+      const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Esri' });
+      L.control.layers({ [t('خريطة')]: street, [t('قمر صناعي')]: sat }, null, { position: 'topleft' }).addTo(map);
+      vLayer = L.layerGroup().addTo(map);
+      if (poly && verts.length >= 3) { drawPoly(); map.fitBounds(L.polygon(verts).getBounds(), { padding: [20, 20] }); }
+      else if (pt) { map.setView(pt, 14); setPt(pt); }
+      else if (center) map.setView(center, poly ? 11 : 12);
+      else map.setView([28.3, 30.8], 6);
+      if (poly) drawPoly();
+      map.on('click', e => { if (poly) { verts.push([+e.latlng.lat.toFixed(5), +e.latlng.lng.toFixed(5)]); drawPoly(); } else setPt([e.latlng.lat, e.latlng.lng]); });
+      setTimeout(() => map.invalidateSize(), 200);
+    }).catch(() => { $('#mpMap', m.el).innerHTML = `<div class="empty">${t('تعذر تحميل الخريطة. تأكد من الاتصال بالإنترنت ثم أعد المحاولة')}</div>`; });
+    const go = async () => {
+      const q = $('#mpQ', m.el).value.trim();
+      if (!q || !map) return;
+      const btn = $('#mpGo', m.el); btn.disabled = true;
+      const link = await resolveMapLinkFull(q);
+      const hit = link ? [link.lat, link.lng] : await osmSearch(q, null).then(x => x && [x.lat, x.lng]);
+      btn.disabled = false;
+      if (!hit) { toast(t('لم يُعثر على المكان. جرّب اسمًا آخر أو لينك خرائط جوجل'), 'err'); return; }
+      map.setView(hit, 15);
+      if (!poly && link) setPt(hit);
+    };
+    $('#mpGo', m.el).onclick = go;
+    $('#mpQ', m.el).onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
+    const un = $('#mpUndo', m.el); if (un) un.onclick = () => { verts.pop(); drawPoly(); };
+    const cl = $('#mpClr', m.el); if (cl) cl.onclick = () => { verts = []; drawPoly(); };
+    $('#mpOk', m.el).onclick = () => {
+      if (poly && verts.length < 3) { toast(t('حدد ثلاثة أركان على الأقل'), 'err'); return; }
+      if (!poly && !pt) { toast(t('اضغط على المكان على الخريطة أولًا'), 'err'); return; }
+      done = true; m.close(); resolve(poly ? verts : pt);
+    };
   });
-  const out = $('#slOut', m.el);
-  const govSel = sel => `<select class="inp" id="slGov">${opts(GOVS.map(g => [g, govLabel(g)]), sel, t('اختر المحافظة'))}</select>`;
-  const mainSel = (gov, sel) => `<select class="inp" id="slMain">${opts(REGIONS.filter(r => !gov || r.gov === gov).map(r => [r.code, `${r.code} · ${r.main === 'المناطق الرئيسية' ? govLabel(r.gov) : r.main}`]), sel, t('اختر المنطقة الرئيسية'))}</select>`;
-  const drawCode = () => { const r = regionByCode($('#slMain', m.el)?.value); $('#slCode', m.el).textContent = r ? nextSubCode(r) : '—'; };
-  $('#slRead', m.el).onclick = async () => {
-    const btn = $('#slRead', m.el);
-    btn.disabled = true; out.innerHTML = `<div class="muted">${t('جارٍ قراءة الموقع...')}</div>`;
-    const q = await resolveMapLinkFull($('#slL', m.el).value);
-    if (!q) { btn.disabled = false; out.innerHTML = `<div class="err-msg">✗ ${t('تعذرت قراءة الموقع. استخدم الرابط الكامل من خرائط جوجل أو الإحداثيات')}</div>`; return; }
-    pt = [+q.lat.toFixed(5), +q.lng.toFixed(5)];
+}
+
+// تعديل موقع أي كود (رئيسي أو فرعي) من الخريطة
+async function openCodeLocation(code, done) {
+  const main = !!regionByCode(code), curP = main ? regionPinOf(code) : subPoint(code);
+  const p = await openMapPicker({ title: t('موقع المنطقة {c}', { c: `${code} · ${codeTitle(code)}` }), point: curP, center: codePoint(code) });
+  if (!p) return;
+  const pos = { lat: p[0], lng: p[1] };
+  if (main) {
+    const cr = (DB.settings.customRegions || []).find(r => r.code === code);
+    if (cr) Object.assign(cr, pos); else DB.settings.regionPins = { ...regionPins(), [code]: pos };
+    regionAuto = null;
+    audit('settings', 'settings', null, 'تحديد موقع كود منطقة: {c}', { c: code });
+  } else {
+    const cs = customSubs().find(x => x.code === code);
+    if (cs) Object.assign(cs, pos); else DB.settings.subPins = { ...subPins(), [code]: { ...pos, src: 'map' } };
+    audit('settings', 'settings', null, 'تحديد موقع منطقة فرعية: {c}', { c: code });
+  }
+  saveDB(); toast(t('حُفظ موقع المنطقة'), 'ok'); done?.();
+}
+// رسم حدود المنطقة الرئيسية بالضغط على أركانها
+async function openRegionShape(code, custs, done) {
+  const cur = regionShapes()[code];
+  const v = await openMapPicker({ title: t('حدود المنطقة {c}', { c: `${code} · ${codeTitle(code)}` }), poly: true, shape: cur || null, center: regionPoint(code) });
+  if (!v) return;
+  DB.settings.regionShapes = { ...regionShapes(), [code]: v };
+  audit('settings', 'settings', null, 'رسم حدود منطقة رئيسية: {c}', { c: code });
+  saveDB(); toast(t('حُفظت حدود المنطقة'), 'ok'); done?.();
+}
+
+// ------- إضافة منطقة (رئيسية أو فرعية) أو تعديل كود رئيسي مخصص -------
+// الموقع بلينك خرائط جوجل أو بالضغط على الخريطة، والاسم والمحافظة يُقرآن من المكان تلقائيًا إن كانا فارغين
+function openRegionAdd(editCode, done) {
+  const cur = editCode ? customRegion(editCode) : null;
+  const nextMain = () => { let n = 46; while (REGIONS.some(r => r.code === `A${n}`)) n++; return `A${n}`; };
+  let kind = cur ? 'main' : 'sub', pt = cur?.lat ? [cur.lat, cur.lng] : null;
+  const m = openModal({
+    title: t(cur ? 'تعديل كود مخصص' : 'إضافة منطقة'), wide: true,
+    body: `${cur ? '' : `<div class="tabs" id="raKind"><button type="button" class="tab" data-k="main">${t('منطقة رئيسية')}</button><button type="button" class="tab" data-k="sub">${t('منطقة فرعية')}</button></div>`}
+      <div id="raF" class="mt"></div>
+      <div class="field mt"><label>${t('الموقع')} <span class="req">*</span></label><div class="row-card" style="gap:6px;flex-wrap:wrap"><input class="inp grow" dir="ltr" id="raL" placeholder="${t('الصق لينك خرائط جوجل أو الإحداثيات')}"><button type="button" class="btn" id="raRead">${t('قراءة اللينك')}</button><button type="button" class="btn" id="raMap">🗺 ${t('تحديد من الخريطة')}</button></div>
+        <div class="muted" id="raPt" style="margin-top:4px;font-size:13px"></div></div>`,
+    footer: `${cur ? `<button class="btn danger" id="raDel">${t('حذف الكود')}</button>` : ''}<button class="btn primary" id="raOk">${t('حفظ')}</button>`,
+  });
+  const govSel = sel => `<select class="inp" id="raGov">${opts(GOVS.map(g => [g, govLabel(g)]), sel, t('اختر المحافظة'))}</select>`;
+  const mainSel = (gov, sel) => `<select class="inp" id="raMain">${opts(REGIONS.filter(r => !gov || r.gov === gov).map(r => [r.code, `${r.code} · ${r.main === 'المناطق الرئيسية' ? govLabel(r.gov) : r.main}`]), sel, t('اختر المنطقة الرئيسية'))}</select>`;
+  const drawCode = () => { const r = regionByCode($('#raMain', m.el)?.value); const el = $('#raCode', m.el); if (el) el.textContent = r ? nextSubCode(r) : '—'; };
+  const drawForm = () => {
+    $$('#raKind .tab', m.el).forEach(b => b.classList.toggle('on', b.dataset.k === kind));
+    const keep = { name: $('#raName', m.el)?.value || '', gov: $('#raGov', m.el)?.value || cur?.gov || '' };
+    $('#raF', m.el).innerHTML = kind === 'main'
+      ? `<div class="grid2"><div class="field"><label>${t('الكود')}</label><input class="inp" dir="ltr" id="raCodeIn" value="${esc(cur?.code || nextMain())}" ${cur ? 'disabled' : ''}></div>
+          <div class="field"><label>${t('المحافظة')} <span class="req">*</span></label>${govSel(keep.gov)}</div>
+          <div class="field"><label>${t('اسم المنطقة')} <span class="req">*</span></label><input class="inp" id="raName" value="${esc(cur?.main || keep.name)}" placeholder="${t('يُقرأ من الموقع تلقائيًا ويمكن تعديله')}"></div></div>
+        <div class="field"><label>${t('المناطق الفرعية (سطر لكل منطقة)')}</label><textarea class="inp" id="raSubs" rows="4">${esc((cur?.subs || []).join('\n'))}</textarea><small class="muted">${t('ويمكن إضافتها لاحقًا واحدة واحدة بمواقعها')}</small></div>`
+      : `<div class="grid2"><div class="field"><label>${t('المحافظة')}</label>${govSel(keep.gov)}</div>
+          <div class="field"><label>${t('المنطقة الرئيسية')} <span class="req">*</span></label><div id="raMainBox">${mainSel(keep.gov, '')}</div></div>
+          <div class="field"><label>${t('اسم المنطقة الفرعية')} <span class="req">*</span></label><input class="inp" id="raName" value="${esc(keep.name)}" placeholder="${t('يُقرأ من الموقع تلقائيًا ويمكن تعديله')}"></div>
+          <div class="field"><label>${t('الكود التلقائي')}</label><div class="kpi" style="padding:6px 10px"><b id="raCode" dir="ltr">—</b></div></div></div>`;
+    const gs = $('#raGov', m.el);
+    gs.onchange = () => { if (kind !== 'sub') return; const nm = pt && nearestMain(gs.value, pt); $('#raMainBox', m.el).innerHTML = mainSel(gs.value, nm?.code || ''); $('#raMain', m.el).onchange = drawCode; drawCode(); };
+    const ms = $('#raMain', m.el); if (ms) ms.onchange = drawCode;
+    drawCode();
+  };
+  // بعد تحديد المكان: تُملأ المحافظة والاسم والمنطقة الرئيسية الأقرب إن كانت فارغة
+  const usePoint = async (p, url) => {
+    pt = [+p[0].toFixed(5), +p[1].toFixed(5)];
+    $('#raPt', m.el).innerHTML = `✓ <span dir="ltr">${pt[0]}, ${pt[1]}</span> · <a href="https://www.google.com/maps/search/?api=1&query=${pt[0]},${pt[1]}" target="_blank" rel="noopener noreferrer">${t('عرض على خرائط جوجل')} ↗</a>`;
     const a = await osmReverse(pt[0], pt[1]);
-    btn.disabled = false;
     let gov = govFromOsm(a);
     const near = nearestMain(gov, pt);
     if (!gov && near) gov = near.gov;
-    const name = placeFromLink(q.url) || placeFromOsm(a);
-    out.innerHTML = `<div class="card soft"><div class="muted">${t('الموقع')}: <span dir="ltr">${pt[0]}, ${pt[1]}</span> · <a href="https://www.google.com/maps/search/?api=1&query=${pt[0]},${pt[1]}" target="_blank" rel="noopener noreferrer">${t('عرض على خرائط جوجل')} ↗</a>${a ? ` · ${t('حسب OpenStreetMap')}: ${esc([placeFromOsm(a), a.county || a.city || '', a.state || ''].filter(Boolean).join('، '))}` : ''}</div></div>
-      <div class="grid2 mt"><div class="field"><label>${t('اسم المنطقة')} <span class="req">*</span></label><input class="inp" id="slName" value="${esc(name)}" placeholder="${t('اكتب اسم المنطقة إن لم يظهر')}"></div>
-      <div class="field"><label>${t('المحافظة')}</label>${govSel(gov)}</div>
-      <div class="field"><label>${t('المنطقة الرئيسية')} <small class="muted">(${t('اختيرت الأقرب تلقائيًا ويمكن تغييرها')})</small></label><div id="slMainBox">${mainSel(gov, near?.gov === gov ? near.code : '')}</div></div>
-      <div class="field"><label>${t('الكود التلقائي')}</label><div class="kpi" style="padding:6px 10px"><b id="slCode" dir="ltr">—</b></div></div></div><div id="slDup"></div>`;
-    $('#slGov', m.el).onchange = e => { const nm = nearestMain(e.target.value, pt); $('#slMainBox', m.el).innerHTML = mainSel(e.target.value, nm?.code || ''); $('#slMain', m.el).onchange = drawCode; drawCode(); };
-    $('#slMain', m.el).onchange = drawCode;
-    drawCode();
-    $('#slSave', m.el).disabled = false;
+    const gs = $('#raGov', m.el);
+    if (gs && !gs.value && gov) { gs.value = gov; if (kind === 'sub') gs.onchange(); }
+    if (kind === 'sub' && !$('#raMain', m.el).value) { const nm = nearestMain(gs.value, pt); if (nm) { $('#raMain', m.el).value = nm.code; drawCode(); } }
+    const nm = $('#raName', m.el);
+    if (nm && !nm.value.trim()) nm.value = placeFromLink(url) || placeFromOsm(a) || '';
   };
-  $('#slSave', m.el).onclick = () => {
-    const name = $('#slName', m.el)?.value.trim(), r = regionByCode($('#slMain', m.el)?.value);
-    if (!pt || !name || !r) { toast(t('اكتب اسم المنطقة واختر المنطقة الرئيسية'), 'err'); return; }
+  $$('#raKind .tab', m.el).forEach(b => b.onclick = () => { kind = b.dataset.k; drawForm(); });
+  $('#raRead', m.el).onclick = async () => {
+    const btn = $('#raRead', m.el); btn.disabled = true; $('#raPt', m.el).textContent = t('جارٍ قراءة الموقع...');
+    const q = await resolveMapLinkFull($('#raL', m.el).value);
+    btn.disabled = false;
+    if (!q) { $('#raPt', m.el).innerHTML = `<span class="err-msg">✗ ${t('تعذرت قراءة اللينك. حدد المكان من الخريطة بدلًا منه')}</span>`; return; }
+    usePoint([q.lat, q.lng], q.url);
+  };
+  $('#raMap', m.el).onclick = async () => {
+    const r = kind === 'sub' && regionByCode($('#raMain', m.el)?.value);
+    const p = await openMapPicker({ title: t('حدد مكان المنطقة'), point: pt, center: r ? regionPoint(r.code) : null });
+    if (p) usePoint(p, '');
+  };
+  $('#raOk', m.el).onclick = () => {
+    const name = $('#raName', m.el).value.trim(), gov = $('#raGov', m.el).value;
+    if (!pt) { toast(t('حدد موقع المنطقة بلينك أو من الخريطة'), 'err'); return; }
+    if (kind === 'main') {
+      const c = (cur?.code || $('#raCodeIn', m.el).value.trim().toUpperCase()).slice(0, 12);
+      if (!c || !gov || !name) { toast(t('اكتب الكود واختر المحافظة واكتب اسم المنطقة'), 'err'); return; }
+      if (!cur && REGIONS.some(r => r.code === c)) { toast(t('هذا الكود مستخدم بالفعل'), 'err'); return; }
+      const item = { code: c, gov, main: name, subs: $('#raSubs', m.el).value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 200), lat: pt[0], lng: pt[1] };
+      DB.settings.customRegions = [...(DB.settings.customRegions || []).filter(r => r.code !== c), item];
+      applyCustomRegions(DB.settings.customRegions, customSubs());
+      audit('settings', 'settings', null, cur ? 'تعديل كود منطقة مخصص: {c}' : 'إضافة كود منطقة مخصص: {c}', { c });
+      saveDB(); m.close(); toast(t('حُفظ الكود {c}', { c }), 'ok'); done?.(c); return;
+    }
+    const r = regionByCode($('#raMain', m.el).value);
+    if (!name || !r) { toast(t('اختر المنطقة الرئيسية واكتب اسم المنطقة'), 'err'); return; }
     // منطقة بالاسم نفسه موجودة: يُحفظ موقعها فقط بدل تكرارها
     const same = r.items.find(i => normPlace(i.name) === normPlace(name));
     if (same) {
-      DB.settings.subPins = { ...subPins(), [same.code]: { lat: pt[0], lng: pt[1], src: 'link' } };
-      const cs = customSubs().find(x => x.code === same.code); if (cs) Object.assign(cs, { lat: pt[0], lng: pt[1] });
+      const cs = customSubs().find(x => x.code === same.code);
+      if (cs) Object.assign(cs, { lat: pt[0], lng: pt[1] }); else DB.settings.subPins = { ...subPins(), [same.code]: { lat: pt[0], lng: pt[1], src: 'map' } };
       audit('settings', 'settings', null, 'تحديد موقع منطقة فرعية: {c}', { c: same.code });
       saveDB(); m.close(); toast(t('المنطقة {n} موجودة بالكود {c}، وحُفظ موقعها', { n: name, c: same.code }), 'ok'); done?.(same.code); return;
     }
@@ -14096,23 +14353,15 @@ function openSubFromLink(done) {
     audit('settings', 'settings', null, 'إضافة منطقة فرعية {n} بالكود {c}', { n: name, c: code });
     saveDB(); m.close(); toast(t('أُضيفت المنطقة {n} بالكود {c}', { n: name, c: code }), 'ok'); done?.(code);
   };
-}
-// تحديد موقع منطقة فرعية أو تصحيحه بلينك
-function openSubLocation(code, done) {
-  const cur = subPoint(code);
-  const m = openModal({ title: t('موقع المنطقة {c}', { c: esc(code) }),
-    body: `<div class="field"><label>${esc(subItemOf(code)?.name || code)}</label><input class="inp" dir="ltr" id="sbL" value="${cur ? `${cur[0]}, ${cur[1]}` : ''}" placeholder="${t('الصق لينك خرائط جوجل أو الإحداثيات')}"></div><span class="muted" id="sbM"></span>`,
-    footer: `<button class="btn primary" id="sbOk">${t('حفظ')}</button>` });
-  $('#sbOk', m.el).onclick = async () => {
-    $('#sbM', m.el).textContent = t('جارٍ قراءة الموقع...');
-    const q = await resolveMapLinkFull($('#sbL', m.el).value);
-    if (!q) { $('#sbM', m.el).textContent = `✗ ${t('تعذرت قراءة الموقع. استخدم الرابط الكامل من خرائط جوجل أو الإحداثيات')}`; return; }
-    const p = { lat: +q.lat.toFixed(5), lng: +q.lng.toFixed(5) };
-    const cs = customSubs().find(x => x.code === code);
-    if (cs) Object.assign(cs, p); else DB.settings.subPins = { ...subPins(), [code]: { ...p, src: 'link' } };
-    audit('settings', 'settings', null, 'تحديد موقع منطقة فرعية: {c}', { c: code });
-    saveDB(); m.close(); toast(t('حُفظ موقع المنطقة'), 'ok'); done?.();
+  const del = $('#raDel', m.el);
+  if (del) del.onclick = () => {
+    if (DB.customers.some(x => x.govCode === cur.code)) { toast(t('لا يمكن حذف كود عليه عملاء. انقل عملاءه أولًا'), 'err'); return; }
+    DB.settings.customRegions = (DB.settings.customRegions || []).filter(r => r.code !== cur.code);
+    applyCustomRegions(DB.settings.customRegions, customSubs());
+    audit('settings', 'settings', null, 'حذف كود منطقة مخصص: {c}', { c: cur.code });
+    saveDB(); m.close(); done?.();
   };
+  drawForm();
 }
 // تحديد مواقع المناطق الفرعية تلقائيًا بالبحث عن اسمها في OpenStreetMap قرب منطقتها الرئيسية (طلب كل ثانية، ويمكن الإيقاف والاستكمال)
 function openAutoLocate(done) {
