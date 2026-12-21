@@ -2143,6 +2143,10 @@ Object.assign(EN, {
   'العميل تابع للمناوب نفسه': 'Customer belongs to the rep on duty', 'رقم جديد': 'New number',
   'الأحد': 'Sunday', 'الاثنين': 'Monday', 'الثلاثاء': 'Tuesday', 'الأربعاء': 'Wednesday', 'الخميس': 'Thursday', 'الجمعة': 'Friday', 'السبت': 'Saturday',
 });
+Object.assign(EN, {
+  'تطبيق التليفون العام': 'Main phone app', 'تنزيل Delta Connect للتليفون العام': 'Download Delta Connect for the main phone',
+  'نسخة خاصة بالتليفون العام فيها صلاحيات التحويل، وتُثبَّت عليه وحده. رجال البيع يثبّتون النسخة المعتادة من القائمة الجانبية.': 'A main-phone build with the forwarding permissions, installed on the main phone only. Sales reps install the usual build from the side menu.',
+});
 </script>
 <script>
 // قارئ وكاتب xlsx من غير مكتبات خارجية، عشان النظام يشتغل بدون إنترنت
@@ -11973,7 +11977,7 @@ function openLeaderPick(tm, userId, onDone) {
 // الجدول هنا، والتطبيق يقرؤه ويفعّل تحويل المشغل على رقم المناوب، ويرفض المكالمة فورًا فتتحول إليه خلال ثانية تقريبًا.
 // العميل المسجل يصل تنبيه فوري لصاحبه (أو لأول من تواصل معه إن لم يكن له صاحب) ليتواصل معه.
 // الإعدادات في DB.settings.mainLine: userId حساب التليفون العام، managers المسؤولون، week لكل يوم من الأسبوع،
-// days استثناءات بالتاريخ ('none' = بلا تحويل)، sms إرسال رسالة نصية من التليفون العام عند انقطاع الإنترنت
+// days استثناءات بالتاريخ ('none' = بلا تحويل). نسخة التليفون العام من التطبيق ملف منفصل (delta-connect-mainline.apk)
 const ML_WEEK = [6, 0, 1, 2, 3, 4, 5];
 const ML_DAY_NAMES = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 const mlFindUser = re => DB.users.find(u => u.active !== false && re.test(u.name || ''));
@@ -11982,7 +11986,7 @@ const mlChief = () => mlFindUser(/منة الجوهري/);
 function mlCfg() {
   const s = DB.settings.mainLine || {};
   const managers = Array.isArray(s.managers) ? s.managers : [mlChief(), mlFindUser(/علي حسن/)].filter(Boolean).map(u => u.id);
-  return { userId: s.userId || '', managers, week: s.week || {}, days: s.days || {}, sms: s.sms !== false };
+  return { userId: s.userId || '', managers, week: s.week || {}, days: s.days || {} };
 }
 const mlCanManage = () => !!ME && (isAdmin() || mlCfg().managers.includes(ME.id));
 const mlCanEditManagers = () => !!ME && (isAdmin() || (!!mlChief() && mlChief().id === ME.id));
@@ -11994,7 +11998,7 @@ function mlDuty(day, cfg = mlCfg()) {
 function mlSave(change, label, params, changes) {
   const cur = DB.settings.mainLine || {};
   const cfg = mlCfg();
-  DB.settings.mainLine = { userId: cfg.userId, managers: cfg.managers, week: { ...cfg.week }, days: { ...cfg.days }, sms: cfg.sms, ...cur };
+  DB.settings.mainLine = { userId: cfg.userId, managers: cfg.managers, week: { ...cfg.week }, days: { ...cfg.days }, ...cur };
   change(DB.settings.mainLine);
   // الاستثناءات الأقدم من 30 يومًا لا حاجة لها
   const old = addDays(today(), -30);
@@ -12045,7 +12049,8 @@ function viewMainLine(root) {
   <div class="card"><h3 style="margin-top:0">${t('إعدادات التليفون العام')}</h3>
     <div class="field"><label>${t('حساب التليفون العام في Delta Connect')}</label><select class="inp" id="mlUser">${opts(DB.users.filter(u => u.active !== false && u.role !== 'owner').map(u => [u.id, `${u.name} · ${u.username}`]), cfg.userId, t('اختر الحساب'))}</select>
       <div class="muted">${t('حساب خاص بالتليفون العام وحده، ولا يُستخدم لرجل بيع.')}</div></div>
-    <label class="switch mt"><input type="checkbox" id="mlSms" ${cfg.sms ? 'checked' : ''}> <span>${t('عند انقطاع الإنترنت يرسل التليفون العام رسالة نصية (SMS) لصاحب العميل')}</span></label>
+    <div class="field mt"><label>${t('تطبيق التليفون العام')}</label><button class="btn" id="mlApp">📱 ${t('تنزيل Delta Connect للتليفون العام')}</button>
+      <div class="muted">${t('نسخة خاصة بالتليفون العام فيها صلاحيات التحويل، وتُثبَّت عليه وحده. رجال البيع يثبّتون النسخة المعتادة من القائمة الجانبية.')}</div></div>
     <h4>${t('المسؤولون عن تحويل التليفون العام')}</h4>
     <div>${cfg.managers.map(id => `<span class="pill">${esc(userName(id))}${mlCanEditManagers() ? ` <button class="btn sm" data-mgrm="${id}" aria-label="${t('إزالة')}">✕</button>` : ''}</span>`).join(' ') || `<span class="muted">${t('الإدارة فقط')}</span>`}</div>
     ${mlCanEditManagers() ? `<div class="filters mt"><select class="inp" id="mlMgSel">${opts(DB.users.filter(u => u.active !== false && u.role !== 'owner' && !cfg.managers.includes(u.id) && u.id !== cfg.userId).map(u => [u.id, u.name]), '', t('اختر مسؤولًا'))}</select><button class="btn" id="mlMgAdd">+ ${t('إضافة مسؤول')}</button></div>` : `<div class="muted mt">${t('إضافة المسؤولين وإزالتهم للإدارة و م. منة الجوهري')}</div>`}
@@ -12084,10 +12089,7 @@ function viewMainLine(root) {
     toast(t('تم الحفظ'), 'ok');
     redraw();
   };
-  $('#mlSms', root).onchange = e => {
-    mlSave(s => { s.sms = e.target.checked; }, 'رسائل SMS من التليفون العام: {v}', { v: e.target.checked ? 'نعم' : 'لا' });
-    toast(t('تم الحفظ'), 'ok');
-  };
+  $('#mlApp', root).onclick = e => downloadCallerApp(e.currentTarget, 'mainline');
   $$('[data-mgrm]', root).forEach(b => b.onclick = () => {
     if (!mlCanEditManagers()) return;
     const id = b.dataset.mgrm;
@@ -12127,7 +12129,7 @@ async function mlRenderLog(box, day) {
   box.innerHTML = `${seenLine}<div class="kpis mt">${Object.keys(by).map(id => `<div class="kpi"><div class="v">${by[id].length}</div><div class="l">${esc(id ? userName(id) : t('بلا تحويل'))}</div></div>`).join('')}<div class="kpi"><div class="v">${items.length}</div><div class="l">${t('الإجمالي')}</div></div></div>
   <div class="tbl-wrap mt"><table class="tbl"><thead><tr><th>${t('الوقت')}</th><th>${t('الرقم')}</th><th>${t('حُوِّلت إلى')}</th><th>${t('العميل')}</th><th>${t('التنبيه')}</th></tr></thead><tbody>${items.slice().sort((a, b) => a.at - b.at).map(x => {
     const c = mlCustomerOf(x.n);
-    const alert = x.route && x.route !== x.to ? `${esc(userName(x.route))} · ${t(x.sms ? 'رسالة نصية' : 'إشعار')}` : x.route ? t('العميل تابع للمناوب نفسه') : '—';
+    const alert = x.route && x.route !== x.to ? `${esc(userName(x.route))} · ${t('إشعار')}` : x.route ? t('العميل تابع للمناوب نفسه') : '—';
     return `<tr><td data-label="${t('الوقت')}">${hm(x.at)}</td><td data-label="${t('الرقم')}"><span class="num" dir="ltr">${esc(x.n)}</span></td><td data-label="${t('حُوِّلت إلى')}">${esc(x.to ? userName(x.to) : t('بلا تحويل'))}</td>
       <td data-label="${t('العميل')}">${c ? `<a href="#/customer/${c.id}">${esc(c.name)}</a>` : `<span class="muted">${t('رقم جديد')}</span>`}</td><td data-label="${t('التنبيه')}">${alert}</td></tr>`;
   }).join('')}</tbody></table></div>`;
@@ -17010,14 +17012,14 @@ function openByPhone(num) {
   openWizard(intl ? 'intl' : 'egypt', { phone1: n, country: intl ? countryFromPhone(n)?.name || '' : '' });
 }
 // تنزيل تطبيق كاشف المتصلين من Drive الشركة عبر خدمة جوجل
-async function downloadCallerApp(btn) {
+async function downloadCallerApp(btn, which) {
   btn.disabled = true;
   toast(t('جارٍ تنزيل التطبيق...'));
   try {
-    const out = await cloudCall('app');
+    const out = await cloudCall('app', which ? { id: which } : {});
     if (out.error === 'unknown action') throw new Error(t('يلزم تحديث خدمة جوجل'));
     if (!out.ok) throw new Error(out.error === 'not found' ? t('لم يُرفع ملف التطبيق بعد') : out.error);
-    downloadBlob(new Blob([fromBase64(out.data)], { type: 'application/vnd.android.package-archive' }), out.name || 'delta-crm-callerid.apk');
+    downloadBlob(new Blob([fromBase64(out.data)], { type: 'application/vnd.android.package-archive' }), out.name || (which ? 'delta-connect-mainline.apk' : 'delta-crm-callerid.apk'));
     audit('export', 'app', null, 'تنزيل تطبيق كاشف المتصلين');
     openModal({ title: t('تثبيت تطبيق كاشف المتصلين'), body: `<ol style="margin:0;padding-inline-start:20px;line-height:1.9">${['افتح الملف المنزَّل من إشعار التنزيل أو من مجلد التنزيلات', 'إذا طُلب، اسمح لـ Chrome بتثبيت التطبيقات، ثم اضغط تثبيت', 'إذا ظهرت رسالة "تطبيق غير معروف"، اختر التثبيت على أي حال، فهو تطبيق الشركة الخاص', 'افتح التطبيق وسجّل الدخول بكود الاتصال واسم المستخدم وكلمة المرور', 'اضغط أزرار التفعيل الثلاثة في التطبيق حتى تظهر علامة ✓ أمام كل منها'].map(s => `<li>${t(s)}</li>`).join('')}</ol><p class="muted">${t('يعمل على أندرويد 10 فأحدث فقط')}</p>` });
   } catch (err) { toast(err.message, 'err'); }
