@@ -2147,6 +2147,11 @@ Object.assign(EN, {
   'تطبيق التليفون العام': 'Main phone app', 'تنزيل Delta Connect للتليفون العام': 'Download Delta Connect for the main phone',
   'نسخة خاصة بالتليفون العام فيها صلاحيات التحويل، وتُثبَّت عليه وحده. رجال البيع يثبّتون النسخة المعتادة من القائمة الجانبية.': 'A main-phone build with the forwarding permissions, installed on the main phone only. Sales reps install the usual build from the side menu.',
 });
+Object.assign(EN, {
+  'التواصل': 'Follow-up', 'تواصل': 'Contacted', 'لم يتواصل': 'Not contacted', 'رد على المكالمة': 'Answered', 'تواصل لاحقًا': 'Called back', 'تواصل زميل': 'Colleague called',
+  'لم يتم التواصل': 'Not contacted', 'راجع سجل تليفونك': 'Check phone log', 'تعذر جلب السجل. تأكد أن خدمة جوجل محدّثة للإصدار 29.': 'Could not load the log. Make sure the Google service is updated to version 29.',
+});
+Object.assign(EN, { 'حاول الاتصال ولم يرد العميل': 'Called, no answer', 'صادرة': 'Outgoing', 'واردة': 'Incoming', 'المدة': 'Duration', 'وقت اتصال العميل': 'Customer call time' });
 </script>
 <script>
 // قارئ وكاتب xlsx من غير مكتبات خارجية، عشان النظام يشتغل بدون إنترنت
@@ -12114,6 +12119,20 @@ function viewMainLine(root) {
 }
 
 // سجل مكالمات يوم: لكل مناوب عددها وأرقامها، والعميل المسجل ومن وصله التنبيه
+// حالة التواصل مع المتصل (من سجل مكالمات Delta Connect على تليفون رجل البيع)
+const ML_ST = { answered: ['رد على المكالمة', 'ok'], later: ['تواصل لاحقًا', 'ok'], other: ['تواصل زميل', 'ok'], tried: ['حاول الاتصال ولم يرد العميل', 'bad'], no: ['لم يتم التواصل', 'bad'], unknown: ['راجع سجل تليفونك', 'warn'], none: ['—', ''] };
+function mlStatus(st) {
+  if (!st || !ML_ST[st.s]) return '—';
+  const [label, kind] = ML_ST[st.s];
+  const who = st.s === 'other' && st.by ? ` (${esc(userName(st.by))})` : '';
+  // ساعة التواصل واتجاه المكالمة ومدتها
+  const dir = st.t === 'out' ? t('صادرة') : st.t === 'in' ? t('واردة') : '';
+  const dur = st.d > 0 ? `${t('المدة')} ${Math.floor(st.d / 60)}:${String(st.d % 60).padStart(2, '0')}` : '';
+  const when = st.at ? `<div class="muted" style="font-size:12px">${callClock(st.at)}${dir ? ` · ${dir}` : ''}${dur ? ` · ${dur}` : ''}</div>` : '';
+  const color = kind === 'ok' ? 'var(--ok, #15803D)' : kind === 'bad' ? 'var(--danger, #B91C1C)' : kind === 'warn' ? '#B45309' : '';
+  return `<b style="color:${color}">${t(label)}</b>${who}${when}`;
+}
+
 async function mlRenderLog(box, day) {
   if (!box) return;
   if (!cloudMode) { box.innerHTML = `<div class="muted">${t('السجل يعمل عند ربط النظام بخدمة جوجل')}</div>`; return; }
@@ -12124,19 +12143,20 @@ async function mlRenderLog(box, day) {
     if (!r.ok) throw new Error(r.error || '');
     items = r.items || [];
     box.dataset.seen = r.seen || '';
-  } catch { box.innerHTML = `<div class="err-msg">${t('تعذر جلب السجل. تأكد أن خدمة جوجل محدّثة للإصدار 27.')}</div>`; return; }
+  } catch { box.innerHTML = `<div class="err-msg">${t('تعذر جلب السجل. تأكد أن خدمة جوجل محدّثة للإصدار 29.')}</div>`; return; }
   const seen = +box.dataset.seen || 0;
   const seenLine = seen ? `<div class="muted">${t('آخر اتصال للتليفون العام بالنظام')}: <b>${esc(fmtDT(new Date(seen).toISOString()))}</b></div>` : `<div class="muted">${t('لم يتصل التليفون العام بالنظام بعد')}</div>`;
   if (!items.length) { box.innerHTML = `${seenLine}<div class="empty mt">${t('لا توجد مكالمات واردة على التليفون العام في هذا اليوم')}</div>`; return; }
   const by = {};
   items.forEach(x => { (by[x.to || ''] = by[x.to || ''] || []).push(x); });
   const hm = callClock;
-  box.innerHTML = `${seenLine}<div class="kpis mt">${Object.keys(by).map(id => `<div class="kpi"><div class="v">${by[id].length}</div><div class="l">${esc(id ? userName(id) : t('بلا تحويل'))}</div></div>`).join('')}<div class="kpi"><div class="v">${items.length}</div><div class="l">${t('الإجمالي')}</div></div></div>
-  <div class="tbl-wrap mt"><table class="tbl"><thead><tr><th>${t('الوقت')}</th><th>${t('الرقم')}</th><th>${t('حُوِّلت إلى')}</th><th>${t('العميل')}</th><th>${t('التنبيه')}</th></tr></thead><tbody>${items.slice().sort((a, b) => a.at - b.at).map(x => {
+  const st = by => { const r = by.filter(x => x.st && ['answered', 'later', 'other'].includes(x.st.s)).length, n = by.filter(x => x.st && (x.st.s === 'no' || x.st.s === 'tried')).length; return `<div class="muted" style="font-size:12px">${t('تواصل')}: ${r} · ${t('لم يتواصل')}: ${n}</div>`; };
+  box.innerHTML = `${seenLine}<div class="kpis mt">${Object.keys(by).map(id => `<div class="kpi"><div class="v">${by[id].length}</div><div class="l">${esc(id ? userName(id) : t('بلا تحويل'))}</div>${id ? st(by[id]) : ''}</div>`).join('')}<div class="kpi"><div class="v">${items.length}</div><div class="l">${t('الإجمالي')}</div></div></div>
+  <div class="tbl-wrap mt"><table class="tbl"><thead><tr><th>${t('وقت اتصال العميل')}</th><th>${t('الرقم')}</th><th>${t('حُوِّلت إلى')}</th><th>${t('العميل')}</th><th>${t('التواصل')}</th><th>${t('التنبيه')}</th></tr></thead><tbody>${items.slice().sort((a, b) => a.at - b.at).map(x => {
     const c = mlCustomerOf(x.n);
     const alert = x.route && x.route !== x.to ? `${esc(userName(x.route))} · ${t('إشعار')}` : x.route ? t('العميل تابع للمناوب نفسه') : '—';
-    return `<tr><td data-label="${t('الوقت')}">${hm(x.at)}</td><td data-label="${t('الرقم')}"><span class="num" dir="ltr">${esc(x.n)}</span></td><td data-label="${t('حُوِّلت إلى')}">${esc(x.to ? userName(x.to) : t('بلا تحويل'))}</td>
-      <td data-label="${t('العميل')}">${c ? `<a href="#/customer/${c.id}">${esc(c.name)}</a>` : `<span class="muted">${t('رقم جديد')}</span>`}</td><td data-label="${t('التنبيه')}">${alert}</td></tr>`;
+    return `<tr><td data-label="${t('وقت اتصال العميل')}">${hm(x.at)}</td><td data-label="${t('الرقم')}"><span class="num" dir="ltr">${esc(x.n)}</span></td><td data-label="${t('حُوِّلت إلى')}">${esc(x.to ? userName(x.to) : t('بلا تحويل'))}</td>
+      <td data-label="${t('العميل')}">${c ? `<a href="#/customer/${c.id}">${esc(c.name)}</a>` : `<span class="muted">${t('رقم جديد')}</span>`}</td><td data-label="${t('التواصل')}">${mlStatus(x.st)}</td><td data-label="${t('التنبيه')}">${alert}</td></tr>`;
   }).join('')}</tbody></table></div>`;
 }
 
