@@ -14120,7 +14120,7 @@ async function mountCustomerMap(box, custs) {
   if (!document.body.contains(mapEl)) return;
   mapEl.innerHTML = '';
   const map = L.map(mapEl, { scrollWheelZoom: false }).setView([28.3, 30.8], 6);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(map);
+  mapBase(L, map);
   const layers = {};
   Object.keys(MAP_KINDS).forEach(k => { layers[k] = L.layerGroup().addTo(map); });
   const markers = new Map();
@@ -14230,7 +14230,7 @@ async function mountRegionMap(box, onChanged) {
   if (!document.body.contains(mapEl)) return;
   mapEl.innerHTML = '';
   const map = L.map(mapEl, { scrollWheelZoom: false }).setView([28.3, 30.8], 6);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(map);
+  mapBase(L, map);
   const mainLayer = L.layerGroup().addTo(map), subLayer = L.layerGroup(), custLayer = L.layerGroup().addTo(map), focusLayer = L.layerGroup().addTo(map);
   let custs = rmCusts(), cur = '', focusMain = '';
   const editOk = canEditRegions();
@@ -14336,6 +14336,17 @@ async function mountRegionMap(box, onChanged) {
   box.__rmShow = showCode;
 }
 
+// خلفية الخرائط: صور القمر الصناعي (المزارع والأراضي) مع أسماء المدن والقرى والطرق، ويمكن التبديل للخريطة العادية
+function mapBase(L, map) {
+  const esri = p => `https://server.arcgisonline.com/ArcGIS/rest/services/${p}/MapServer/tile/{z}/{y}/{x}`;
+  const sat = L.layerGroup([
+    L.tileLayer(esri('World_Imagery'), { maxZoom: 19, attribution: 'Imagery &copy; Esri, Maxar' }),
+    L.tileLayer(esri('Reference/World_Transportation'), { maxZoom: 19, opacity: 0.7 }),
+    L.tileLayer(esri('Reference/World_Boundaries_and_Places'), { maxZoom: 19 }),
+  ]).addTo(map);
+  const street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' });
+  L.control.layers({ [t('قمر صناعي')]: sat, [t('خريطة')]: street }, null, { position: 'topleft' }).addTo(map);
+}
 // ------- قراءة المكان من OpenStreetMap (مجانًا): اسم القرية أو المنطقة والمحافظة بالعربية -------
 const normPlace = s => normAr(s).replace(/^محافظه\s+/, '').replace(/\s+/g, ' ');
 async function osmReverse(lat, lng) {
@@ -14431,9 +14442,7 @@ function openMapPicker({ title, point, shape, center, poly }) {
       if (!el || done) return;
       el.innerHTML = '';
       map = L.map(el, { scrollWheelZoom: true });
-      const street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
-      const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Esri' });
-      L.control.layers({ [t('خريطة')]: street, [t('قمر صناعي')]: sat }, null, { position: 'topleft' }).addTo(map);
+      mapBase(L, map);
       vLayer = L.layerGroup().addTo(map);
       if (poly && verts.length >= 3) { drawPoly(); map.fitBounds(L.polygon(verts).getBounds(), { padding: [20, 20] }); }
       else if (pt) { map.setView(pt, 14); setPt(pt); }
