@@ -12058,7 +12058,7 @@ function viewMainLine(root) {
       <div class="muted">${t('نسخة خاصة بالتليفون العام فيها صلاحيات التحويل، وتُثبَّت عليه وحده. رجال البيع يثبّتون النسخة المعتادة من القائمة الجانبية.')}</div></div>
     <h4>${t('المسؤولون عن تحويل التليفون العام')}</h4>
     <div>${cfg.managers.map(id => `<span class="pill">${esc(userName(id))}${mlCanEditManagers() ? ` <button class="btn sm" data-mgrm="${id}" aria-label="${t('إزالة')}">✕</button>` : ''}</span>`).join(' ') || `<span class="muted">${t('الإدارة فقط')}</span>`}</div>
-    ${mlCanEditManagers() ? `<div class="filters mt"><select class="inp" id="mlMgSel">${opts(DB.users.filter(u => u.active !== false && u.role !== 'owner' && !cfg.managers.includes(u.id) && u.id !== cfg.userId).map(u => [u.id, u.name]), '', t('اختر مسؤولًا'))}</select><button class="btn" id="mlMgAdd">+ ${t('إضافة مسؤول')}</button></div>` : `<div class="muted mt">${t('إضافة المسؤولين وإزالتهم للإدارة و م. منة الجوهري')}</div>`}
+    ${mlCanEditManagers() ? `<div class="filters mt"><select class="inp" id="mlMgSel">${opts(DB.users.filter(u => u.active !== false && u.role !== 'owner' && !cfg.managers.includes(u.id)).map(u => [u.id, u.name]), '', t('اختر مسؤولًا'))}</select><button class="btn" id="mlMgAdd">+ ${t('إضافة مسؤول')}</button></div>` : `<div class="muted mt">${t('إضافة المسؤولين وإزالتهم للإدارة و م. منة الجوهري')}</div>`}
   </div>`;
 
   const redraw = () => viewMainLine(root);
