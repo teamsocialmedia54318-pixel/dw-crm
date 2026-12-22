@@ -2188,6 +2188,8 @@ Object.assign(EN, { 'فتح القسط': 'Open installment' });
 
 Object.assign(EN, { 'سدّد العميل {name} القسط بالكامل': '{name} paid the installment in full', 'سدّد العميل {name} جزءًا من القسط': '{name} paid part of the installment', 'المتبقي على العميل': 'Remaining on the customer' });
 
+Object.assign(EN, { 'لم يرصد تطبيق Delta Connect أي رنّ أو اتصال مع هذا العميل اليوم، لذلك لا يمكن تسجيل متابعة القسط. اتصل بالعميل أولًا من هاتفك المفعّل عليه تطبيق Delta Connect، وإذا انتهت المكالمة للتو فاضغط «تحقق من المكالمة».': 'Delta Connect has not detected any ring or call with this customer today, so the installment follow-up cannot be saved. Call the customer first from your phone with Delta Connect, and if the call just ended press Check the call.', 'لا يمكن تسجيل المتابعة: لم يُرصد أي اتصال مع العميل اليوم': 'Cannot save: no call with the customer was detected today', 'اتصل بالعميل أولًا من هاتفك المفعّل عليه تطبيق Delta Connect': 'Call the customer first from your phone with Delta Connect' });
+
 </script>
 <script>
 // قارئ وكاتب xlsx من غير مكتبات خارجية، عشان النظام يشتغل بدون إنترنت
@@ -8978,7 +8980,7 @@ function openInstFollowup(o, i, onChange) {
   $$('#ioc .chip', m.el).forEach(b => b.onclick = () => {
     outcome = b.dataset.o;
     $$('#ioc .chip', m.el).forEach(x => x.classList.toggle('on', x === b));
-    if (outcome !== 'تم الرد') next.value = addDays(today(), 1);
+    if (outcome !== 'تم الرد' && !gate) next.value = addDays(today(), 1);
     drawPay();
   });
   $$('#ipr .chip', m.el).forEach(b => b.onclick = () => {
@@ -8996,7 +8998,9 @@ function openInstFollowup(o, i, onChange) {
     const pb = $('#ipr [data-p="طلب تأجيل"]', m.el);
     if (pb) { pb.disabled = !!gate; if (gate && payRes === 'طلب تأجيل') { payRes = ''; pb.classList.remove('on'); drawPay(); } }
     if (gate) next.value = i.followDate || '';
-    $('#igate', m.el).innerHTML = gate ? `<div class="demo-banner mt">⚠ ${esc(gate.state === 'none' ? t('لم يرصد تطبيق Delta Connect أي رنّ أو اتصال مع هذا العميل اليوم، لذلك لا يمكن تحديد موعد متابعة القسط القادمة أو تأجيله الآن. يمكنك حفظ الملاحظة، وإذا انتهت المكالمة للتو فاضغط «تحقق من المكالمة».') : callGateText(gate))} <button type="button" class="btn sm" id="igRe">🔄 ${t('تحقق من المكالمة')}</button></div>` : '';
+    // لا يوجد أي اتصال اليوم: لا يُحفظ شيء إطلاقًا حتى يتصل رجل البيع بالعميل
+    const sv = $('#isave', m.el); sv.disabled = gate?.state === 'none'; sv.title = sv.disabled ? t('اتصل بالعميل أولًا من هاتفك المفعّل عليه تطبيق Delta Connect') : '';
+    $('#igate', m.el).innerHTML = gate ? `<div class="demo-banner mt">⚠ ${esc(gate.state === 'none' ? t('لم يرصد تطبيق Delta Connect أي رنّ أو اتصال مع هذا العميل اليوم، لذلك لا يمكن تسجيل متابعة القسط. اتصل بالعميل أولًا من هاتفك المفعّل عليه تطبيق Delta Connect، وإذا انتهت المكالمة للتو فاضغط «تحقق من المكالمة».') : callGateText(gate))} <button type="button" class="btn sm" id="igRe">🔄 ${t('تحقق من المكالمة')}</button></div>` : '';
     const re = $('#igRe', m.el);
     if (re) re.onclick = async () => { re.disabled = true; await refreshCalls(true); gate = instCallGate(c); if (!gate) next.value = addDays(today(), 3); drawGate(); if (!gate) toast(t('تم رصد المكالمة، ويمكنك تحديد موعد المتابعة'), 'ok'); };
   };
@@ -9005,6 +9009,7 @@ function openInstFollowup(o, i, onChange) {
   $('#isave', m.el).onclick = () => {
     stopMic();
     const text = txt.value.trim(), pr = outcome === 'تم الرد' ? payRes : '';
+    if (gate?.state === 'none') { toast(t('لا يمكن تسجيل المتابعة: لم يُرصد أي اتصال مع العميل اليوم'), 'err'); return; }
     if (gate && pr === 'طلب تأجيل') { toast(t('لا يمكن تأجيل القسط قبل رصد مكالمة اليوم مع العميل'), 'err'); return; }
     if (gate) { next.value = i.followDate || ''; ntime.value = i.followTime || ''; }
     if (outcome === 'تم الرد' && !text) { toast(t('سجّل المتابعة صوتيًا أو اكتب ملخص المكالمة'), 'err'); return; }
