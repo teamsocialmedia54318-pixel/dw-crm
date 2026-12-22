@@ -2152,6 +2152,22 @@ Object.assign(EN, {
   'لم يتم التواصل': 'Not contacted', 'راجع سجل تليفونك': 'Check phone log', 'تعذر جلب السجل. تأكد أن خدمة جوجل محدّثة للإصدار 29.': 'Could not load the log. Make sure the Google service is updated to version 29.',
 });
 Object.assign(EN, { 'حاول الاتصال ولم يرد العميل': 'Called, no answer', 'صادرة': 'Outgoing', 'واردة': 'Incoming', 'المدة': 'Duration', 'وقت اتصال العميل': 'Customer call time' });
+Object.assign(EN, {
+  'مستلمو تقرير الساعة 10 مساءً': '10 PM report recipients', 'رجل البيع المناوب: يصله تقريره هو فقط (بريد وإشعار) ليراجع تواصله مع المتصلين': 'Duty rep: receives only their own report (email and notification) to review follow-up with callers',
+  'التقرير الكامل لكل المناوبين يُرسل إلى': 'Full report for all duty reps is sent to', 'بالبريد المسجل في حساب كل شخص. إذا لم تختر أحدًا لا يُرسل التقرير الكامل.': "To each person's account email. If nobody is selected, the full report is not sent.",
+  'لا يوجد بريد صحيح في حساب {u}، فلن يصله التقرير حتى يُضاف': 'No valid email in {u}\'s account; they will not receive the report until one is added',
+  'التليفون العام يحوّل المكالمات الواردة إلى رجل البيع المناوب في كل يوم، والعميل المسجل يصل تنبيه فوري لصاحبه ليتواصل معه. تقرير اليوم يُرسل الساعة 10 مساءً لمن تحددهم في الإعدادات.': 'The main phone forwards incoming calls to the duty rep each day, and a registered customer\'s owner gets an instant alert. The daily report is sent at 10 PM to the people chosen in settings.',
+  'السماح لرجل البيع بتسجيل المتابعة': 'Allow the rep to log the follow-up', 'إلغاء السماح لرجل البيع': 'Cancel the rep permission', 'أُلغي السماح': 'Permission cancelled',
+  'يمكن لرجل البيع الآن تسجيل المتابعة دون شروط حتى نهاية اليوم': 'The rep can now log the follow-up without conditions until the end of the day',
+  'يسمح لرجل البيع بتسجيل متابعة وتحديد موعد قادم لهذا العميل دون شروط حتى نهاية اليوم': 'Lets the rep log a follow-up and set the next date for this customer without conditions until the end of the day',
+  'تعديل الاستثناءات للإدارة فقط': 'Only management can change exemptions',
+  'حسابات الإدارة مستثناة دائمًا. المستثنى لا تُطبق عليه أي شروط في المتابعة: الملاحظات والموعد القادم اختياريان ولا يُشترط الاتصال. ولاستثناء عميل واحد اليوم: زر «السماح لرجل البيع بتسجيل المتابعة» في ملف العميل.': 'Management accounts are always exempt. An exempt person has no follow-up conditions: notes and the next date are optional and no call is required. To exempt one customer for today, use «Allow the rep to log the follow-up» in the customer file.',
+});
+Object.assign(EN, {
+  'تحديث الحدود من الخريطة': 'Refresh borders from the map', 'جارٍ جلب حدود المناطق من الخريطة...': 'Loading area borders from the map...',
+  'جارٍ جلب حدود المناطق من الخريطة ({d} من {n})...': 'Loading area borders from the map ({d} of {n})...',
+  'ليس لهذه المنطقة حدود على الخريطة، فتظهر بمساحة تقريبية حول موقعها': 'This area has no borders on the map, so it shows as an approximate area around its location',
+});
 </script>
 <script>
 // قارئ وكاتب xlsx من غير مكتبات خارجية، عشان النظام يشتغل بدون إنترنت
@@ -2756,7 +2772,12 @@ function followupCall(c, f) {
 // العميل المطلوب متابعته اليوم (موعد متابعته اليوم أو فات، أو عليه قسط مستحق اليوم أو متأخر) لا يُحدَّد له موعد جديد
 // إلا بعد مكالمة اليوم من هاتف رجل البيع: رد فيها العميل، أو رنّت 30 ثانية على الأقل دون رد. ولا تُفتح متابعته إطلاقًا دون أي اتصال
 const callGateCfg = () => ({ on: true, minRing: 30, exempt: [], ...((typeof DB !== 'undefined' && DB?.settings?.callGate) || {}) });
-const callGateUser = (u = ME) => !!u && callGateCfg().on && !isAdmin(u) && !(callGateCfg().exempt || []).includes(u.id) && userCan(u, 'customers.hold');
+// الإدارة (صاحب النظام وحسابات الإدارة الكاملة) لا تخضع لأي شرط في المتابعة
+const ruleFree = (u = ME) => !!u && (u.role === 'owner' || !!u.mgmt);
+// استثناء رجل البيع: دائم من الإعدادات (مستثنون من الشرط)، أو لعميل واحد حتى نهاية اليوم تفتحه الإدارة من ملف العميل
+const fuUnlocked = (c, u = ME) => { const x = c && typeof DB !== 'undefined' && DB?.settings?.fuUnlock?.[c.id]; return !!x && !!u && x.u === u.id && x.day === today(); };
+const fuFree = (c, u = ME) => ruleFree(u) || (callGateCfg().exempt || []).includes(u?.id) || fuUnlocked(c, u);
+const callGateUser = (u = ME) => !!u && callGateCfg().on && !ruleFree(u) && !(callGateCfg().exempt || []).includes(u.id) && userCan(u, 'customers.hold');
 function followupDueNow(c) {
   const td = today();
   if (c.followupDate && c.followupDate <= td) return true;
@@ -2772,7 +2793,7 @@ function todayCallState(c, u = ME) {
 }
 // null = مسموح. إذا تعذر جلب المكالمات (انقطاع أو خطأ في الخدمة) لا يُمنع رجل البيع بسبب عطل ليس منه
 function callGate(c) {
-  if (!c || c.market !== 'egypt' || !callGateUser() || !followupDueNow(c)) return null;
+  if (!c || c.market !== 'egypt' || !callGateUser() || fuUnlocked(c) || !followupDueNow(c)) return null;
   if (CALLS.failedAt && Date.now() - (CALLS.fetchedAt || 0) > 10 * 60000) return null;
   const s = todayCallState(c);
   return s.state === 'ok' ? null : s;
@@ -6714,7 +6735,7 @@ function openCustomer(id, tab = 'journey') {
     if (showSupport) tabs.push(['support', t('الدعم الفني ({n})', { n: tickets.length })]);
     tabs.push(['log', t('سجل التعديلات ({n})', { n: history.length })]);
     dr.innerHTML = `<div class="drawer-h"><div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1"><h2>${esc(c.name)}</h2><div class="meta">${esc(c.code)} · ${esc(custLocation(c))} · ${esc(userName(c.ownerId))}</div>${c.archived ? `<div class="mt"><span class="pill p-red">${t('عميل مستبعد')}${c.removed ? `: ${esc(tv(c.removed.reason))}` : ''}</span>${c.removed?.note ? ` <span class="meta">${esc(c.removed.note)} · ${esc(userName(c.removed.by))} · ${fmtDate(c.removed.at.slice(0, 10))}</span>` : ''}</div>` : ''}${mapUrl(c.mapLink) ? `<a class="map-chip" href="${esc(mapUrl(c.mapLink))}" target="_blank" rel="noopener noreferrer">📍 ${t('موقع المزرعة')}</a>` : ''}</div><button class="modal-x" style="color:#fff" id="dx" aria-label="${t('إغلاق')}">×</button></div>
-      <div class="chips mt">${can('followups.add') && can('customers.view_phones') ? `<button class="btn sm call" id="dcall">📞 ${t('اتصال وتسجيل متابعة')}</button>` : ''}${can('followups.add') ? `<button class="btn sm" id="dfu">🎙 ${t('متابعة صوتية')}</button>` : ''}${can('stages.move') ? `<button class="btn sm" id="dst">➜ ${t('تغيير المرحلة')}</button>` : ''}${can('orders.create') ? `<button class="btn sm" id="dord">+ ${t('طلب')}</button>` : ''}${showSupport && can('support.create') ? `<button class="btn sm" id="dtk">🛠 ${t('طلب دعم')}</button>` : ''}${canTransferCustomer(c) && transferTargets().length ? `<button class="btn sm" id="dsh">↪ ${t('تحويل لزميل')}</button>` : ''}${typeof aiEnabled === 'function' && aiEnabled() ? `<button class="btn sm ai-btn" id="dai">✨ ${t('جهزني للمكالمة')}</button>` : ''}<button class="btn sm" id="ddoc">📄 ${t('ملف العميل وورد')}</button>${can('customers.edit') ? `<button class="btn sm" id="ded">${t('تعديل')}</button>` : ''}${canRemoveCustomer(c) ? `<button class="btn sm danger" id="darc">${t('استبعاد العميل')}</button>` : ''}</div></div>
+      <div class="chips mt">${can('followups.add') && can('customers.view_phones') ? `<button class="btn sm call" id="dcall">📞 ${t('اتصال وتسجيل متابعة')}</button>` : ''}${can('followups.add') ? `<button class="btn sm" id="dfu">🎙 ${t('متابعة صوتية')}</button>` : ''}${ruleFree() && c.market === 'egypt' && c.ownerId && c.ownerId !== ME.id && !ruleFree(userById(c.ownerId)) ? `<button class="btn sm" id="dunl" title="${esc(t('يسمح لرجل البيع بتسجيل متابعة وتحديد موعد قادم لهذا العميل دون شروط حتى نهاية اليوم'))}">${fuUnlocked(c, userById(c.ownerId)) ? `🔒 ${t('إلغاء السماح لرجل البيع')}` : `🔓 ${t('السماح لرجل البيع بتسجيل المتابعة')}`}</button>` : ''}${can('stages.move') ? `<button class="btn sm" id="dst">➜ ${t('تغيير المرحلة')}</button>` : ''}${can('orders.create') ? `<button class="btn sm" id="dord">+ ${t('طلب')}</button>` : ''}${showSupport && can('support.create') ? `<button class="btn sm" id="dtk">🛠 ${t('طلب دعم')}</button>` : ''}${canTransferCustomer(c) && transferTargets().length ? `<button class="btn sm" id="dsh">↪ ${t('تحويل لزميل')}</button>` : ''}${typeof aiEnabled === 'function' && aiEnabled() ? `<button class="btn sm ai-btn" id="dai">✨ ${t('جهزني للمكالمة')}</button>` : ''}<button class="btn sm" id="ddoc">📄 ${t('ملف العميل وورد')}</button>${can('customers.edit') ? `<button class="btn sm" id="ded">${t('تعديل')}</button>` : ''}${canRemoveCustomer(c) ? `<button class="btn sm danger" id="darc">${t('استبعاد العميل')}</button>` : ''}</div></div>
       <div class="drawer-b">
       ${season.length ? `<div class="demo-banner"><b>${t('موسم الشهر:')}</b> ${season.map(s => `${t(s.kind === 'plant' ? 'زراعة' : 'حصاد')} ${esc(tv(s.crop))}${s.start ? ` (${t('بداية الموسم')})` : ''}`).join(' · ')}</div>` : ''}
       <div class="card" style="padding:12px">${journeyHtml(c)}</div>
@@ -6727,6 +6748,17 @@ function openCustomer(id, tab = 'journey') {
     on('#dx', close);
     on('#dcall', () => { close(); startCall(c.id); });
     on('#dfu', () => openFollowup(c.id, { onDone: draw }));
+    // استثناء لعميل واحد حتى نهاية اليوم: رجل البيع يسجل المتابعة ويحدد الموعد القادم دون شروط
+    on('#dunl', () => {
+      const rep = userById(c.ownerId), was = fuUnlocked(c, rep), all = { ...(DB.settings.fuUnlock || {}) };
+      Object.keys(all).forEach(k => { if (all[k].day !== today()) delete all[k]; });
+      if (was) delete all[c.id]; else all[c.id] = { u: rep.id, day: today(), by: ME.id };
+      DB.settings.fuUnlock = all;
+      audit('config', 'customer', c.id, was ? 'إلغاء السماح لـ {u} بتسجيل متابعة العميل {c} دون شروط' : 'السماح لـ {u} بتسجيل متابعة العميل {c} دون شروط حتى نهاية اليوم', { u: rep.name, c: c.name });
+      saveDB();
+      toast(t(was ? 'أُلغي السماح' : 'يمكن لرجل البيع الآن تسجيل المتابعة دون شروط حتى نهاية اليوم'), 'ok');
+      draw();
+    });
     on('#dst', () => openStageForm(c, draw));
     on('#dord', () => { close(); openOrderForm(c.id); });
     on('#dtk', () => openTicketForm(c.id, draw));
@@ -7111,7 +7143,7 @@ function openFollowupForm(customerId, { locked, onDone, phase } = {}) {
       <div class="field"><label>${t('نتيجة المكالمة')}</label><div class="chips" id="oc">${OUTCOMES.map(o => `<button type="button" class="chip ${o === outcome ? 'on' : ''}" data-o="${o}">${tv(o)}</button>`).join('')}</div></div>
       <div class="mic-box"><button type="button" class="mic" id="mic" aria-label="${t('تسجيل صوتي')}">🎙</button><div class="mic-status" id="ms"></div></div>
       <div class="field"><label>${t('نص المتابعة')}</label><textarea class="inp" id="txt" rows="4" placeholder="${t('يظهر الكلام هنا ويمكن تعديله')}"></textarea></div>
-      <div class="field"><label>${t('المتابعة التالية')} <span class="req">*</span></label><div class="chips" id="quick">${[['غدًا', 1], ['بعد 3 أيام', 3], ['بعد أسبوع', 7], ['بعد شهر', 30]].map(([l, n]) => `<button type="button" class="chip" data-n="${n}">${t(l)}</button>`).join('')}<button type="button" class="chip" data-n="">${t('لا توجد متابعة (إغلاق)')}</button></div>
+      <div class="field"><label>${t('المتابعة التالية')}${fuFree(c) ? '' : ' <span class="req">*</span>'}</label><div class="chips" id="quick">${[['غدًا', 1], ['بعد 3 أيام', 3], ['بعد أسبوع', 7], ['بعد شهر', 30]].map(([l, n]) => `<button type="button" class="chip" data-n="${n}">${t(l)}</button>`).join('')}<button type="button" class="chip" data-n="">${t('لا توجد متابعة (إغلاق)')}</button></div>
         <div class="fu-when mt"><input class="inp" type="date" id="next" min="${today()}" value="${addDays(today(), 3)}">${timed ? `<input class="inp" type="time" id="ntime" aria-label="${t('وقت المتابعة')}" title="${t('وقت المتابعة (اختياري): يصلك تذكير في هذا الوقت')}">` : ''}</div>
         ${timed ? `<small class="muted">${t('الوقت اختياري: إذا طلب العميل الاتصال في ساعة محددة يصلك تذكير في موعدها')}</small>` : ''}
         <div id="gateBox"></div></div>
@@ -7142,8 +7174,9 @@ function openFollowupForm(customerId, { locked, onDone, phase } = {}) {
   $('#save', m.el).onclick = () => {
     stopMic();
     const text = txt.value.trim();
-    if (outcome === 'تم الرد' && !text) { toast(t('سجّل المتابعة صوتيًا أو اكتب ملخص المكالمة'), 'err'); return; }
-    if (!gate && !next.value && !['رقم خطأ', 'غير مهتم', 'تم البيع'].includes(outcome) && !confirm(t('هل تريد إغلاق العميل دون متابعة قادمة؟'))) return;
+    const free = fuFree(c);
+    if (!free && outcome === 'تم الرد' && !text) { toast(t('سجّل المتابعة صوتيًا أو اكتب ملخص المكالمة'), 'err'); return; }
+    if (!free && !gate && !next.value && !['رقم خطأ', 'غير مهتم', 'تم البيع'].includes(outcome) && !confirm(t('هل تريد إغلاق العميل دون متابعة قادمة؟'))) return;
     const stageSel = $('#stg', m.el).value;
     addFollowup(customerId, { text: text || tv(outcome), outcome, nextDate: next.value, nextTime: ntime?.value || '', keepNext: !!gate, viaVoice, rating: $('#rate', m.el).value, stageId: can('stages.move') && stageSel !== c.stageId ? stageSel : '', phase });
     localStorage.removeItem(PENDING_CALL);
@@ -11242,13 +11275,14 @@ function openRegionPins(done) {
 // ------- ربط المتابعة بالمكالمة (عملاء مصر): التشغيل، وأقل مدة رنين، ومن يُستثنى -------
 function drawCallGate(sb, redraw) {
   const cfg = callGateCfg();
-  const save = (patch, field, from, to) => { DB.settings.callGate = { ...callGateCfg(), ...patch }; audit('config', 'settings', null, 'تعديل ربط المتابعة بالمكالمة', null, [{ field, from, to }]); toast(t('تم الحفظ'), 'ok'); redraw(); };
+  // تعديل الشروط والاستثناءات للإدارة فقط
+  const save = (patch, field, from, to) => { if (!ruleFree()) { toast(t('تعديل الاستثناءات للإدارة فقط'), 'err'); return; } DB.settings.callGate = { ...callGateCfg(), ...patch }; audit('config', 'settings', null, 'تعديل ربط المتابعة بالمكالمة', null, [{ field, from, to }]); toast(t('تم الحفظ'), 'ok'); redraw(); };
   const people = DB.users.filter(u => u.active !== false && userCan(u, 'customers.hold'));
   sb.innerHTML = `<div class="card"><h3 style="margin-top:0">${t('ربط المتابعة بمكالمة فعلية')}</h3>
     <p class="muted">${t('لعملاء مصر فقط. العميل الذي حان موعد متابعته (أو عليه قسط مستحق أو متأخر) لا يحدد له رجل البيع موعدًا جديدًا إلا بعد مكالمة اليوم من هاتفه: رد فيها العميل، أو رنّت المدة المحددة دون رد. ودون أي اتصال لا تُفتح المتابعة. الزيارات الميدانية وعملاء الخارج والإدارة لا يتأثرون.')}</p>
     <label class="switch"><input type="checkbox" id="cgOn" ${cfg.on ? 'checked' : ''}> <span>${t('التشغيل')}: ${t(cfg.on ? 'نعم' : 'لا')}</span></label>
     <div class="field mt" style="max-width:260px"><label>${t('أقل مدة رنين دون رد (بالثانية)')}</label><input class="inp" type="number" min="5" max="120" id="cgMin" value="${+cfg.minRing || 30}"></div>
-    <div class="field"><label>${t('مستثنون من الشرط')}</label><div class="chips">${people.map(u => `<button type="button" class="chip ${(cfg.exempt || []).includes(u.id) ? 'on' : ''}" data-cx="${u.id}">${esc(u.name)}</button>`).join('')}</div><small class="muted">${t('حسابات الإدارة مستثناة دائمًا')}</small></div></div>`;
+    <div class="field"><label>${t('مستثنون من الشرط')}</label><div class="chips">${people.map(u => `<button type="button" class="chip ${(cfg.exempt || []).includes(u.id) ? 'on' : ''}" data-cx="${u.id}">${esc(u.name)}</button>`).join('')}</div><small class="muted">${t('حسابات الإدارة مستثناة دائمًا. المستثنى لا تُطبق عليه أي شروط في المتابعة: الملاحظات والموعد القادم اختياريان ولا يُشترط الاتصال. ولاستثناء عميل واحد اليوم: زر «السماح لرجل البيع بتسجيل المتابعة» في ملف العميل.')}</small></div></div>`;
   $('#cgOn', sb).onchange = e => save({ on: e.target.checked }, 'التشغيل', cfg.on ? 'نعم' : 'لا', e.target.checked ? 'نعم' : 'لا');
   $('#cgMin', sb).onchange = e => { const v = Math.min(120, Math.max(5, Math.round(+e.target.value || 30))); save({ minRing: v }, 'أقل مدة رنين', String(cfg.minRing), String(v)); };
   $$('[data-cx]', sb).forEach(b => b.onclick = () => {
@@ -11989,6 +12023,7 @@ const mlFindUser = re => DB.users.find(u => u.active !== false && re.test(u.name
 // م. منة الجوهري: تضيف المسؤولين وتزيلهم مع الإدارة
 const mlChief = () => mlFindUser(/منة الجوهري/);
 // هل المستخدم الحالي هو حساب التليفون العام المحدد في الإعدادات؟
+const validMailClient = m => /^\S+@\S+\.\S+$/.test(String(m || '')) && !/@example\.com$/i.test(String(m));
 function mlIsLine() {
   return !!(ME && DB.settings && DB.settings.mainLine && DB.settings.mainLine.userId === ME.id);
 }
@@ -11996,7 +12031,8 @@ function mlIsLine() {
 function mlCfg() {
   const s = DB.settings.mainLine || {};
   const managers = Array.isArray(s.managers) ? s.managers : [mlChief(), mlFindUser(/علي حسن/)].filter(Boolean).map(u => u.id);
-  return { userId: s.userId || '', managers, week: s.week || {}, days: s.days || {} };
+  // repReport: تقرير كل رجل بيع له وحده، reportTo: من يستلم التقرير الكامل (فارغ = لا أحد)
+  return { userId: s.userId || '', managers, week: s.week || {}, days: s.days || {}, repReport: s.repReport !== false, reportTo: Array.isArray(s.reportTo) ? s.reportTo : [] };
 }
 const mlCanManage = () => !!ME && (isAdmin() || mlCfg().managers.includes(ME.id));
 const mlCanEditManagers = () => !!ME && (isAdmin() || (!!mlChief() && mlChief().id === ME.id));
@@ -12008,7 +12044,8 @@ function mlDuty(day, cfg = mlCfg()) {
 function mlSave(change, label, params, changes) {
   const cur = DB.settings.mainLine || {};
   const cfg = mlCfg();
-  DB.settings.mainLine = { userId: cfg.userId, managers: cfg.managers, week: { ...cfg.week }, days: { ...cfg.days }, ...cur };
+  DB.settings.mainLine = { userId: cfg.userId, managers: cfg.managers, week: { ...cfg.week }, days: { ...cfg.days }, repReport: cfg.repReport, reportTo: [...cfg.reportTo], ...cur };
+  if (!Array.isArray(DB.settings.mainLine.reportTo)) DB.settings.mainLine.reportTo = [];
   change(DB.settings.mainLine);
   // الاستثناءات الأقدم من 30 يومًا لا حاجة لها
   const old = addDays(today(), -30);
@@ -12034,7 +12071,7 @@ function viewMainLine(root) {
   const upcoming = Object.keys(cfg.days).filter(d => d >= td).sort();
   const lineUser = userById(cfg.userId);
   root.innerHTML = `<div class="page-head"><h1>☎ ${t('تحويل التليفون العام')}</h1>
-    <div class="hint">${t('التليفون العام يحوّل المكالمات الواردة إلى رجل البيع المناوب في كل يوم، والعميل المسجل يصل تنبيه فوري لصاحبه ليتواصل معه. تقرير اليوم يُرسل للإدارة الساعة 10 مساءً.')}</div></div>
+    <div class="hint">${t('التليفون العام يحوّل المكالمات الواردة إلى رجل البيع المناوب في كل يوم، والعميل المسجل يصل تنبيه فوري لصاحبه ليتواصل معه. تقرير اليوم يُرسل الساعة 10 مساءً لمن تحددهم في الإعدادات.')}</div></div>
   ${!lineUser ? `<div class="card"><div class="err-msg">${t('لم يُحدَّد حساب التليفون العام بعد. أنشئ حسابًا للتليفون العام من «المستخدمون والصلاحيات»، ثم اختره في الإعدادات أسفل الصفحة، وسجّل به الدخول في Delta Connect على التليفون العام.')}</div></div>` : ''}
   <div class="card"><h3 style="margin-top:0">${t('المناوب')}</h3>
     <div class="row-card"><div class="grow">${t('اليوم')} (${esc(mlDayName(td))}): ${dutyLine(td)}</div></div>
@@ -12061,6 +12098,11 @@ function viewMainLine(root) {
       <div class="muted">${t('حساب خاص بالتليفون العام وحده، ولا يُستخدم لرجل بيع.')}</div></div>
     <div class="field mt"><label>${t('تطبيق التليفون العام')}</label><button class="btn" id="mlApp">📱 ${t('تنزيل Delta Connect للتليفون العام')}</button>
       <div class="muted">${t('نسخة خاصة بالتليفون العام فيها صلاحيات التحويل، وتُثبَّت عليه وحده. رجال البيع يثبّتون النسخة المعتادة من القائمة الجانبية.')}</div></div>
+    <h4>${t('مستلمو تقرير الساعة 10 مساءً')}</h4>
+    <label class="switch"><input type="checkbox" id="mlRep" ${cfg.repReport ? 'checked' : ''}> <span>${t('رجل البيع المناوب: يصله تقريره هو فقط (بريد وإشعار) ليراجع تواصله مع المتصلين')}</span></label>
+    <div class="field mt"><label>${t('التقرير الكامل لكل المناوبين يُرسل إلى')}</label>
+      <div class="chips">${DB.users.filter(u => u.active !== false && u.id !== cfg.userId).sort((a, b) => a.name.localeCompare(b.name, 'ar')).map(u => `<button type="button" class="chip ${cfg.reportTo.includes(u.id) ? 'on' : ''}" data-rto="${u.id}">${esc(u.name)}</button>`).join('')}</div>
+      <div class="muted">${t('بالبريد المسجل في حساب كل شخص. إذا لم تختر أحدًا لا يُرسل التقرير الكامل.')}</div></div>
     <h4>${t('المسؤولون عن تحويل التليفون العام')}</h4>
     <div>${cfg.managers.map(id => `<span class="pill">${esc(userName(id))}${mlCanEditManagers() ? ` <button class="btn sm" data-mgrm="${id}" aria-label="${t('إزالة')}">✕</button>` : ''}</span>`).join(' ') || `<span class="muted">${t('الإدارة فقط')}</span>`}</div>
     ${mlCanEditManagers() ? `<div class="filters mt"><select class="inp" id="mlMgSel">${opts(DB.users.filter(u => u.active !== false && u.role !== 'owner' && !cfg.managers.includes(u.id)).map(u => [u.id, u.name]), '', t('اختر مسؤولًا'))}</select><button class="btn" id="mlMgAdd">+ ${t('إضافة مسؤول')}</button></div>` : `<div class="muted mt">${t('إضافة المسؤولين وإزالتهم للإدارة و م. منة الجوهري')}</div>`}
@@ -12100,6 +12142,16 @@ function viewMainLine(root) {
     redraw();
   };
   $('#mlApp', root).onclick = e => downloadCallerApp(e.currentTarget, 'mainline');
+  $('#mlRep', root).onchange = e => {
+    mlSave(s => { s.repReport = e.target.checked; }, 'تقرير التليفون العام لرجل البيع المناوب: {v}', { v: e.target.checked ? 'نعم' : 'لا' });
+    toast(t('تم الحفظ'), 'ok');
+  };
+  $$('[data-rto]', root).forEach(b => b.onclick = () => {
+    const id = b.dataset.rto, had = cfg.reportTo.includes(id);
+    if (!had && !validMailClient(userById(id)?.email)) toast(t('لا يوجد بريد صحيح في حساب {u}، فلن يصله التقرير حتى يُضاف', { u: userName(id) }), 'err');
+    mlSave(s => { s.reportTo = had ? s.reportTo.filter(x => x !== id) : [...s.reportTo, id]; }, had ? 'إيقاف تقرير التليفون العام الكامل عن {u}' : 'إرسال تقرير التليفون العام الكامل إلى {u}', { u: userName(id) });
+    redraw();
+  });
   $$('[data-mgrm]', root).forEach(b => b.onclick = () => {
     if (!mlCanEditManagers()) return;
     const id = b.dataset.mgrm;
@@ -14218,7 +14270,7 @@ async function mountCustomerMap(box, custs) {
 // العملاء حسب ما يُسمح لكل شخص برؤيته: رجل البيع عملاؤه، والإدارة ومسؤول الفريق يختارون الكل أو شخصًا محددًا
 const subPins = () => DB.settings?.subPins || {};
 const customSubs = () => DB.settings?.customSubs || [];
-const subPoint = code => { const x = customSubs().find(s => s.code === code) || subPins()[code]; return x?.lat ? [x.lat, x.lng] : null; };
+const subPoint = code => { const x = customSubs().find(s => s.code === code) || subPins()[code]; return x?.lat ? [x.lat, x.lng] : geoCenter(code); };
 const subRegionOf = code => REGIONS.find(r => r.items.some(i => i.code === code));
 const subItemOf = code => subRegionOf(code)?.items.find(i => i.code === code);
 const codePoint = code => regionByCode(code) ? regionPoint(code) : subPoint(code) || regionPoint(subRegionOf(code)?.code);
@@ -14253,6 +14305,7 @@ async function mountRegionMap(box, onChanged) {
   mapBase(L, map);
   const mainLayer = L.layerGroup().addTo(map), subLayer = L.layerGroup(), custLayer = L.layerGroup().addTo(map), focusLayer = L.layerGroup().addTo(map);
   let custs = rmCusts(), cur = '', focusMain = '';
+  const geoBusy = new Set();
   const editOk = canEditRegions();
   const draw = () => {
     custs = rmCusts();
@@ -14299,6 +14352,15 @@ async function mountRegionMap(box, onChanged) {
       if (main) { map.fitBounds(poly.getBounds(), { padding: [24, 24], maxZoom: 12 }); fitted = true; }
     }
     if (p && !fitted) map.setView(p, main ? 10 : 13);
+    // مساحة كل منطقة فرعية داخل حدود المنطقة الرئيسية (الجزء الأقرب لموقعها)، بلون مميز، والمختارة أوضح
+    const cells = shape ? subCells(shape, r.items.map(it => ({ code: it.code, c: subPoint(it.code) })).filter(x => x.c)) : {};
+    r.items.forEach((it, k) => {
+      const cell = cells[it.code];
+      if (!cell) return;
+      const on = it.code === code, col = GEO_COLORS[k % GEO_COLORS.length];
+      L.polygon(cell, { color: col, weight: on ? 3 : 1.2, fillColor: col, fillOpacity: on ? .35 : .13 }).bindTooltip(it.name, { sticky: true }).addTo(focusLayer).on('click', () => showCode(it.code));
+    });
+    if (!main && cells[code] && !fitted) { map.fitBounds(L.polygon(cells[code]).getBounds(), { padding: [30, 30], maxZoom: 13 }); fitted = true; }
     // المناطق الفرعية داخل الرئيسية تظهر بأسمائها وعدد عملائها ومبيعاتها مهما كان التقريب
     r.items.forEach(it => {
       const sp = subPoint(it.code);
@@ -14313,8 +14375,9 @@ async function mountRegionMap(box, onChanged) {
     panel.innerHTML = `<div class="cp-head"><button type="button" class="btn sm" id="rmBack">→ ${t(main ? 'كل المناطق' : 'المنطقة الرئيسية')}</button></div>
       <div class="cp-title"><span class="code-tag">${esc(code)}</span> <b>${esc(codeTitle(code))}</b></div>
       ${!main && !exactSub ? `<div class="muted" style="font-size:12px">${t('لم يُحدَّد موقع هذه المنطقة بعد، ويظهر مكان منطقتها الرئيسية')}</div>` : ''}
+      <div class="muted" id="rmGeo" style="font-size:12px"></div>
       <div class="rm-kpis"><div><span>${t('العملاء')}</span><b>${s.list.length}</b></div><div><span>${t('اشتروا')}</span><b>${listBtn(s.buyers, 'buyers')}</b></div><div><span>${t('المبيعات')}</span><b>${money(s.value)}</b><small>${t('{n} طلبية', { n: s.orders })}</small></div><div><span>${t('المهام التسويقية')}</span><b>${s.effs.length}</b></div></div>
-      ${editOk ? `<div class="chips mt"><button type="button" class="btn sm" id="rmLoc">📍 ${t(main || exactSub ? 'تعديل موقع المنطقة' : 'تحديد موقع المنطقة')}</button>${main ? `<button type="button" class="btn sm" id="rmShape">✏️ ${t(drawn ? 'تعديل حدود المنطقة' : 'رسم حدود المنطقة')}</button>` : ''}${!main && subItemOf(code)?.added && !DB.customers.some(c => c.subCode === code) ? `<button type="button" class="btn sm danger" id="rmDelSub">${t('حذف المنطقة')}</button>` : ''}</div>` : ''}
+      ${editOk ? `<div class="chips mt"><button type="button" class="btn sm" id="rmLoc">📍 ${t(main || exactSub ? 'تعديل موقع المنطقة' : 'تحديد موقع المنطقة')}</button>${main ? `<button type="button" class="btn sm" id="rmShape">✏️ ${t(drawn ? 'تعديل حدود المنطقة' : 'رسم حدود المنطقة')}</button><button type="button" class="btn sm" id="rmGeoRe">↻ ${t('تحديث الحدود من الخريطة')}</button>` : ''}${!main && subItemOf(code)?.added && !DB.customers.some(c => c.subCode === code) ? `<button type="button" class="btn sm danger" id="rmDelSub">${t('حذف المنطقة')}</button>` : ''}</div>` : ''}
       ${s.effs.length ? `<div class="section-bar">${t('المهام التسويقية')}</div><div class="cp-list">${s.effs.map(e => `<button type="button" class="cp-item" data-eff="${e.id}"><b>${esc(e.title)}</b><span class="muted">${esc(effortWhen(e))}</span>${effortStatusPill(e)}</button>`).join('')}</div>` : ''}
       ${subs.length ? `<div class="section-bar">${t('المناطق الفرعية ({n})', { n: subs.length })}</div><div class="tbl-wrap"><table class="tbl rm-subs"><thead><tr><th>${t('المنطقة')}</th><th>${t('العملاء')}</th><th>${t('اشتروا')}</th><th>${t('المبيعات')}</th></tr></thead><tbody>${subs.map(([i, x]) => `<tr class="click" data-code="${esc(i.code)}"><td><span class="code-tag">${esc(i.code)}</span> ${esc(i.name)}${subPoint(i.code) ? ' 📍' : ''}</td><td>${x.list.length}</td><td>${x.buyers.length}</td><td>${x.value ? money(x.value) : '—'}</td></tr>`).join('')}</tbody><tfoot><tr><th>${t('الإجمالي')}</th><th>${subs.reduce((n, [, x]) => n + x.list.length, 0)}</th><th>${subs.reduce((n, [, x]) => n + x.buyers.length, 0)}</th><th>${money(subs.reduce((n, [, x]) => n + x.value, 0))}</th></tr></tfoot></table></div>` : ''}
       <div class="section-bar">${t('العملاء ({n})', { n: s.list.length })}</div>
@@ -14326,6 +14389,18 @@ async function mountRegionMap(box, onChanged) {
     $$('[data-dd]', panel).forEach(b => b.onclick = () => custDrill(`${codeTitle(code)}: ${t('اشتروا')}`, s.buyers));
     const loc = $('#rmLoc', panel); if (loc) loc.onclick = () => openCodeLocation(code, () => { draw(); showCode(code); onChanged?.(); });
     const shp = $('#rmShape', panel); if (shp) shp.onclick = () => openRegionShape(code, custs, () => { draw(); showCode(code); });
+    const gre = $('#rmGeoRe', panel); if (gre) gre.onclick = () => { clearRegionGeo(r); geoBusy.delete(r.code); showCode(code); };
+    // أول فتح للمنطقة الرئيسية: تُجلب الحدود الناقصة من الخريطة ثم يُعاد الرسم
+    const missing = [r.code, ...r.items.map(i => i.code)].filter(c => !regionGeo()[c]).length;
+    if (missing && !geoBusy.has(r.code)) {
+      geoBusy.add(r.code);
+      const note = n => { const el = $('#rmGeo', panel); if (el) el.textContent = n; };
+      note(t('جارٍ جلب حدود المناطق من الخريطة...'));
+      fetchRegionGeo(r, (d, n) => note(t('جارٍ جلب حدود المناطق من الخريطة ({d} من {n})...', { d, n })), () => document.body.contains(mapEl)).then(n => {
+        geoBusy.delete(r.code);
+        if (n && document.body.contains(mapEl) && (cur === code || subRegionOf(cur)?.code === r.code || cur === r.code)) { draw(); showCode(cur); }
+      });
+    }
     const ds = $('#rmDelSub', panel); if (ds) ds.onclick = () => confirmBox(t('حذف المنطقة'), t('ستُحذف المنطقة {c} من الأكواد.', { c: esc(code) }), () => {
       DB.settings.customSubs = customSubs().filter(x => x.code !== code);
       applyCustomRegions(DB.settings.customRegions || [], DB.settings.customSubs);
@@ -14415,6 +14490,9 @@ function regionShape(code, custs) {
   if (drawn?.length >= 3) return drawn;
   const r = regionByCode(code);
   if (!r) return null;
+  // حدود حقيقية من الخريطة: حدود المحافظة، وإلا غلاف حدود مناطقها الفرعية
+  const g = regionGeo()[code];
+  if (g?.p?.length) return g.p[0];
   const base = regionPoint(code);
   let pts = [base, ...r.items.map(i => subPoint(i.code)), ...(custs || []).filter(c => c.govCode === code).map(custFarmPoint).filter(Boolean).map(q => [q.lat, q.lng])].filter(Boolean);
   if (!pts.length) return null;
@@ -14429,6 +14507,98 @@ function regionShape(code, custs) {
   return hullOf(ring).map(([la, ln]) => [+la.toFixed(5), +ln.toFixed(5)]);
 }
 
+// ------- حدود المناطق على الخريطة: المحافظة بحدودها الحقيقية، والمناطق الفرعية مقسّمة داخلها -------
+// عند أول فتح لمنطقة رئيسية تُجلب من خرائط OpenStreetMap (مجانًا) حدود المحافظة الحقيقية، وموقع كل منطقة فرعية الحقيقي
+// (المدينة أو القرية)، ثم تُقسَّم مساحة المنطقة الرئيسية بين مناطقها الفرعية: كل جزء يتبع أقرب منطقة فرعية له،
+// فيظهر لكل منطقة شكل غير منتظم على قد مساحتها وفي مكانها. الموقع المحدد يدويًا للمنطقة يتقدم على موقع الخريطة.
+// تُحفظ مرة واحدة: في النظام لمن يعدّل المناطق، وعلى الجهاز لغيره. {code: {p: [مضلع] للرئيسية، c: [lat,lng] للفرعية، t: 'osm' | 'none', at}}
+const GEO_LOCAL = 'dw_region_geo';
+const regionGeo = () => { let loc = {}; try { loc = JSON.parse(localStorage.getItem(GEO_LOCAL) || '{}'); } catch {} return { ...loc, ...(DB.settings?.regionGeo || {}) }; };
+const geoCenter = code => (typeof DB !== 'undefined' && DB && regionGeo()[code]?.c) || null;
+const geoClean = s => String(s || '').replace(/\([^)]*\)/g, ' ').replace(/^(محافظة|مركز)\s+/, '').replace(/[+،,]/g, ' ').replace(/\s+/g, ' ').trim();
+// GeoJSON → أكبر مضلع بإحداثيات [lat, lng]
+function geoRings(gj) {
+  if (!gj) return [];
+  const polys = gj.type === 'Polygon' ? [gj.coordinates] : gj.type === 'MultiPolygon' ? gj.coordinates : [];
+  return polys.map(p => (p[0] || []).map(([ln, la]) => [+la.toFixed(4), +ln.toFixed(4)])).filter(r => r.length >= 3).sort((a, b) => b.length - a.length).slice(0, 1);
+}
+async function osmArea(q, box, poly) {
+  const vb = box ? `&viewbox=${box[1]},${box[0]},${box[3]},${box[2]}&bounded=1` : '';
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&countrycodes=eg&accept-language=ar${poly ? '&polygon_geojson=1&polygon_threshold=0.002' : ''}&q=${encodeURIComponent(q)}${vb}`);
+    const j = r.ok ? await r.json() : [];
+    return poly ? j.find(x => /Polygon/.test(x.geojson?.type || '')) || null : j[0] || null;
+  } catch { return null; }
+}
+const geoBox = ring => { const la = ring.map(x => x[0]), ln = ring.map(x => x[1]); return [Math.max(...la) + .03, Math.min(...ln) - .03, Math.min(...la) - .03, Math.max(...ln) + .03]; };
+const geoSleep = ms => new Promise(r => setTimeout(r, ms));
+// يجلب الناقص من حدود المنطقة الرئيسية ومواقع مناطقها الفرعية (طلب كل ثانية تقريبًا حسب شروط الخدمة المجانية)
+async function fetchRegionGeo(r, onStep, alive = () => true) {
+  const got = {}, have = regionGeo();
+  const govWide = r.main === 'المناطق الرئيسية' && /^محافظة\s/.test(r.gov);
+  const gov = geoClean(r.gov);
+  const todo = r.items.filter(i => !have[i.code]);
+  const needMain = !have[r.code];
+  if (!todo.length && !needMain) return 0;
+  let done = 0, box = have[r.code]?.p?.[0] ? geoBox(have[r.code].p[0]) : null;
+  const total = todo.length + (needMain ? 1 : 0);
+  if (needMain) {
+    const x = govWide ? await osmArea(`محافظة ${gov}`, null, true) : null;
+    const rings = x ? geoRings(x.geojson) : [];
+    got[r.code] = rings.length ? { p: rings, t: 'osm', at: Date.now() } : { t: 'none', at: Date.now() };
+    if (rings.length) box = geoBox(rings[0]);
+    onStep?.(++done, total);
+    if (govWide) await geoSleep(1100);
+  }
+  for (const it of todo) {
+    if (!alive()) break;
+    const name = geoClean(it.name);
+    const x = name ? await osmArea(`${name}، ${gov}`, box) || (box ? await (async () => { await geoSleep(1100); return osmArea(`${name}، ${gov}`); })() : null) : null;
+    got[it.code] = x ? { c: [+(+x.lat).toFixed(5), +(+x.lon).toFixed(5)], t: 'osm', at: Date.now() } : { t: 'none', at: Date.now() };
+    onStep?.(++done, total);
+    await geoSleep(1100);
+  }
+  if (!Object.keys(got).length) return 0;
+  // الحفظ: في النظام لمن يعدّل المناطق (فيراها الجميع)، وعلى هذا الجهاز لغيره
+  if (typeof canEditRegions === 'function' && canEditRegions()) {
+    DB.settings.regionGeo = { ...(DB.settings.regionGeo || {}), ...got };
+    saveDB();
+  } else {
+    try { const loc = JSON.parse(localStorage.getItem(GEO_LOCAL) || '{}'); localStorage.setItem(GEO_LOCAL, JSON.stringify({ ...loc, ...got })); } catch {}
+  }
+  return Object.keys(got).length;
+}
+// إعادة جلب حدود منطقة رئيسية ومواقع مناطقها (بعد تعديل أسماء أو إذا جاءت مواقع غير دقيقة)
+function clearRegionGeo(r) {
+  const codes = [r.code, ...r.items.map(i => i.code)];
+  if (DB.settings.regionGeo) codes.forEach(c => delete DB.settings.regionGeo[c]);
+  try { const loc = JSON.parse(localStorage.getItem(GEO_LOCAL) || '{}'); codes.forEach(c => delete loc[c]); localStorage.setItem(GEO_LOCAL, JSON.stringify(loc)); } catch {}
+}
+// تقسيم مساحة المنطقة الرئيسية بين مناطقها الفرعية: كل نقطة من المساحة تتبع أقرب منطقة فرعية (خلايا فورونوي داخل الحدود)
+function subCells(bound, sites) {
+  if (!bound?.length || !sites.length) return {};
+  const k = Math.cos(bound[0][0] * Math.PI / 180);
+  const xy = p => [p[1] * k, p[0]], ll = q => [+(q[1]).toFixed(5), +(q[0] / k).toFixed(5)];
+  const B = bound.map(xy), S = sites.map(s => xy(s.c));
+  const clip = (poly, s, o) => {
+    const n = [o[0] - s[0], o[1] - s[1]], m = [(s[0] + o[0]) / 2, (s[1] + o[1]) / 2];
+    const f = p => (p[0] - m[0]) * n[0] + (p[1] - m[1]) * n[1];
+    const out = [];
+    poly.forEach((p, i) => {
+      const q = poly[(i + 1) % poly.length], fp = f(p), fq = f(q);
+      if (fp <= 0) out.push(p);
+      if ((fp < 0 && fq > 0) || (fp > 0 && fq < 0)) { const t = fp / (fp - fq); out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]); }
+    });
+    return out;
+  };
+  const cells = {};
+  S.forEach((s, i) => {
+    let poly = B;
+    S.forEach((o, j) => { if (i !== j && poly.length && (o[0] !== s[0] || o[1] !== s[1])) poly = clip(poly, s, o); });
+    if (poly.length >= 3) cells[sites[i].code] = poly.map(ll);
+  });
+  return cells;
+}const GEO_COLORS = ['#0ea5e9', '#22c55e', '#f59e0b', '#a855f7', '#ef4444', '#14b8a6', '#eab308', '#ec4899', '#6366f1', '#84cc16'];
 // ------- اختيار مكان من الخريطة: نقطة واحدة، أو أركان حدود منطقة -------
 // يمكن التقريب والبعد، والبحث باسم المكان، ولصق لينك خرائط جوجل، والتبديل لصورة القمر الصناعي
 function openMapPicker({ title, point, shape, center, poly }) {
