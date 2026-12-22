@@ -2186,6 +2186,8 @@ Object.assign(EN, {
 });
 Object.assign(EN, { 'فتح القسط': 'Open installment' });
 
+Object.assign(EN, { 'سدّد العميل {name} القسط بالكامل': '{name} paid the installment in full', 'سدّد العميل {name} جزءًا من القسط': '{name} paid part of the installment', 'المتبقي على العميل': 'Remaining on the customer' });
+
 </script>
 <script>
 // قارئ وكاتب xlsx من غير مكتبات خارجية، عشان النظام يشتغل بدون إنترنت
@@ -3556,7 +3558,7 @@ const NOTICE_KINDS = { follow: 'حوّل إليك العميل {name} للمتا
   // الطلبيات والحسابات
   ord_new: 'سجّل طلبية جديدة للعميل {name}', ord_fwd: 'أرسل طلبية العميل {name} لاعتماد الإدارة', ord_ok: 'اعتمد طلبية العميل {name}',
   ord_back: 'أعاد طلبية العميل {name} للحسابات للمراجعة', ord_edit: 'عدّل طلبية العميل {name}', ord_status: 'غيّر حالة طلبية العميل {name}',
-  ord_paid: 'سجّل تحصيل قسط من العميل {name}',
+  ord_paid: 'سجّل تحصيل قسط من العميل {name}', ord_paid_full: 'سدّد العميل {name} القسط بالكامل', ord_paid_part: 'سدّد العميل {name} جزءًا من القسط',
   inst_post: 'طلب تغيير تاريخ قسط العميل {name} وبانتظار اعتماد الإدارة', inst_post_set: 'غيّر تاريخ قسط العميل {name}', inst_plan: 'عدّل جدول أقساط العميل {name}', inst_post_ok: 'اعتمد تغيير تاريخ قسط العميل {name}', inst_post_no: 'رفض تغيير تاريخ قسط العميل {name}',
   inst_note: 'كتب متابعة على قسط العميل {name}',
   inst_soon: 'تذكير: العميل {name} عليه قسط بعد أقل من أسبوع، يرجى المتابعة', inst_today: 'قسط العميل {name} مستحق اليوم', inst_late: 'قسط العميل {name} متأخر عن موعده', inst_follow: 'موعد متابعة قسط العميل {name} اليوم',
@@ -8358,7 +8360,8 @@ const importsForOthers = () => isOwnerUser() || canFinance() || can('customers.a
 const financeUsers = () => DB.users.filter(u => u.active !== false && u.role !== 'owner' && userCan(u, 'finance.manage'));
 const ownerUsers = () => DB.users.filter(u => u.active !== false && u.role === 'owner');
 const orderPeople = o => [o.repId, ...(o.shareIds || [])].filter(Boolean);
-const orderEveryone = o => [...orderPeople(o), ...financeUsers().map(u => u.id), ...ownerUsers().map(u => u.id)];
+// كل من يهمه أمر الطلبية: رجل بيعها وزميله، والمسؤول الحالي عن العميل ومساعدوه ومتابع السداد، والحسابات والإدارة
+const orderEveryone = o => [...new Set([...instPeople(o), ...financeUsers().map(u => u.id), ...ownerUsers().map(u => u.id)])];
 const reviewState = o => o.review?.state || 'approved';
 const reviewPill = o => { const s = reviewState(o); return s === 'approved' ? (o.review ? `<span class="pill p-green">✓ ${t('معتمدة')}</span>` : '') : `<span class="pill ${s === 'owner' ? 'p-orange' : 'p-blue'}">${t(REVIEW_LABELS[s])}</span>`; };
 const isIntlOrder = o => custById(o.customerId)?.market === 'intl' || o.currency === 'USD';
@@ -8665,7 +8668,9 @@ function recordInstPayment(o, i, { kind, amount, date, reason, postponeTo }) {
   const what = `${t(kind === 'full' ? 'سداد كلي' : 'سداد جزئي')} ${money(amt)} ${curLabel(o)} · ${t('قسط')} ${fmtDate(i.due)}${reason ? ` · ${reason}` : ''}`;
   orderLog(o, 'paid', what);
   audit('update', 'order', o.id, 'تحصيل قسط من الطلب {no}', { no: o.no }, [{ field: `قسط ${fmtDate(i.due)}`, from: money(i.amount), to: `${kind === 'full' ? 'كلي' : 'جزئي'} ${money(amt)}` }]);
-  notifyOrder(o, 'ord_paid', what, orderEveryone(o), { instId: i.id });
+  // رجل البيع يعرف فورًا: سداد كامل، أو جزئي ومعه المتبقي من القسط وعلى العميل
+  const left = instRemain(i), total = orderCredit(o).remain;
+  notifyOrder(o, left > 0 ? 'ord_paid_part' : 'ord_paid_full', `${what}${left > 0 ? ` · ${t('المتبقي من القسط')}: ${money(left)} ${curLabel(o)}` : ''} · ${t('المتبقي على العميل')}: ${money(total)} ${curLabel(o)}`, orderEveryone(o), { instId: i.id });
   if (kind === 'partial' && postponeTo) applyPostpone(o, i, postponeTo, reason || t('سداد جزئي'), true);
   syncCustomerPayDate(o);
   saveDB();
@@ -8946,7 +8951,7 @@ function instCallGate(c) {
   return s.state === 'ok' ? null : s;
 }
 const INST_OUTCOMES = ['تم الرد', 'لم يرد', 'مشغول', 'غير متاح / مغلق'];
-const INST_PAY_RES = ['وعد بالسداد', 'طلب تأجيل', 'سدد للحسابات', 'رفض / مشكلة'];
+const INST_PAY_RES = ['طلب تأجيل', 'رفض / مشكلة'];
 function openInstFollowup(o, i, onChange) {
   const c = custById(o.customerId), cur = curLabel(o), ld = instLateDays(i);
   if (!c || !canNoteInst(o)) return;
