@@ -2180,6 +2180,10 @@ Object.assign(EN, {
   'مشتريات العميل': "Customer's purchases", 'من طلبيات العميل كما سُجّلت، ولا تتغير بتغيير قائمة الأسعار. يُعدَّل جدول الأقساط من زر «تعديل جدول الأقساط»، والتحصيل من الحسابات.': "From the customer's orders as recorded; they do not change with the price list. Edit the schedule with Edit installment schedule; payments are recorded by accounts.",
   'موعد متابعة قسط العميل {name} اليوم': 'Installment follow-up for {name} is due today',
 });
+Object.assign(EN, {
+  'لم يرصد تطبيق Delta Connect أي رنّ أو اتصال مع هذا العميل اليوم، لذلك لا يمكن تحديد موعد متابعة القسط القادمة أو تأجيله الآن. يمكنك حفظ الملاحظة، وإذا انتهت المكالمة للتو فاضغط «تحقق من المكالمة».': 'Delta Connect has not detected any ring or call with this customer today, so the next installment follow-up date cannot be set and the installment cannot be postponed now. You can save the note, and if the call just ended press Check the call.',
+  'لا يمكن تأجيل القسط قبل رصد مكالمة اليوم مع العميل': 'The installment cannot be postponed before a call with the customer is detected today',
+});
 </script>
 <script>
 // قارئ وكاتب xlsx من غير مكتبات خارجية، عشان النظام يشتغل بدون إنترنت
@@ -8306,8 +8310,10 @@ function viewCollections(root) {
     <div class="tabs mt">${COLL_TABS.map(([k, l]) => `<button class="tab ${st.tab === k ? 'on' : ''}" data-ct="${k}">${t(l)} <span class="c">(${cnt(k)})</span></button>`).join('')}</div>
     <div class="filters"><input class="inp search" id="colQ" placeholder="${t('ابحث باسم العميل أو رقمه أو رقم الطلب')}" value="${esc(st.q)}">${collAll() ? `<select class="inp" id="colR">${repOptions(st.rep)}</select>` : ''}</div><div id="colL"></div>`;
   const list = () => {
-    const q = st.q.trim().toLowerCase();
-    return all.filter(by[st.tab]).filter(({ o, c }) => (!st.rep || instPeople(o).includes(st.rep)) && (!q || o.no.toLowerCase().includes(q) || (c.name || '').toLowerCase().includes(q) || custPhones(c).some(p => normPhone(p).includes(normPhone(q)))))
+    // البحث بالاسم أو الكود أو رقم الطلب أو الهاتف (الأرقام فقط تُقارن بالهاتف، وإلا كان كل عميل يطابق البحث بالاسم)
+    const q = st.q.trim().toLowerCase(), qd = /\d{3,}/.test(q.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))) ? normPhone(q) : '';
+    // عند البحث يُبحث في كل الأقساط المفتوحة لا في التبويب الحالي فقط
+    return all.filter(q ? () => true : by[st.tab]).filter(({ o, c }) => (!st.rep || instPeople(o).includes(st.rep)) && (!q || String(o.no || '').toLowerCase().includes(q) || (c.name || '').toLowerCase().includes(q) || String(c.code || '').toLowerCase().includes(q) || (qd && custPhones(c).some(p => normPhone(p).includes(qd)))))
       .sort((a, b) => st.tab === 'follow' ? a.i.followDate.localeCompare(b.i.followDate) : a.i.due.localeCompare(b.i.due));
   };
   const draw = () => {
@@ -8932,6 +8938,13 @@ function openPostponeForm(o, i, onChange) {
 
 // ---- نافذة متابعة القسط (بنفس شكل متابعة المكالمة): نتيجة المكالمة، ونتيجة السداد، والتسجيل الصوتي، والمتابعة القادمة.
 // لا تغيّر مرحلة العميل ولا موعد متابعته البيعية، وتُسجَّل في سجل القسط وفي مسار العميل. «طلب تأجيل» يؤجل القسط مباشرة.
+// شرط مكالمة اليوم لمتابعة القسط: نفس قواعد callGate (مصر، رجال البيع دون الإدارة والمستثنين) لكن لكل قسط مفتوح
+function instCallGate(c) {
+  if (!c || c.market !== 'egypt' || !callGateUser() || fuUnlocked(c)) return null;
+  if (CALLS.failedAt && Date.now() - (CALLS.fetchedAt || 0) > 10 * 60000) return null;
+  const s = todayCallState(c);
+  return s.state === 'ok' ? null : s;
+}
 const INST_OUTCOMES = ['تم الرد', 'لم يرد', 'مشغول', 'غير متاح / مغلق'];
 const INST_PAY_RES = ['وعد بالسداد', 'طلب تأجيل', 'سدد للحسابات', 'رفض / مشكلة'];
 function openInstFollowup(o, i, onChange) {
@@ -8950,7 +8963,7 @@ function openInstFollowup(o, i, onChange) {
       <div class="field"><label>${t('نص المتابعة')}</label><textarea class="inp" id="itxt" rows="4" placeholder="${t('يظهر الكلام هنا ويمكن تعديله')}"></textarea></div>
       <div class="field"><label>${t('المتابعة التالية')}</label><div class="chips" id="iquick">${[['غدًا', 1], ['بعد 3 أيام', 3], ['بعد أسبوع', 7], ['بعد شهر', 30]].map(([l, n]) => `<button type="button" class="chip" data-n="${n}">${t(l)}</button>`).join('')}<button type="button" class="chip" data-n="">${t('لا توجد متابعة')}</button></div>
         <div class="fu-when mt"><input class="inp" type="date" id="inext" min="${today()}" value="${addDays(today(), 3)}"><input class="inp" type="time" id="intime" aria-label="${t('وقت المتابعة')}" title="${t('وقت المتابعة (اختياري): يصلك تذكير في هذا الوقت')}"></div>
-        <small class="muted">${t('الوقت اختياري: إذا طلب العميل الاتصال في ساعة محددة يصلك تذكير في موعدها')}</small></div>
+        <small class="muted">${t('الوقت اختياري: إذا طلب العميل الاتصال في ساعة محددة يصلك تذكير في موعدها')}</small><div id="igate"></div></div>
       <div class="field"><label>${t('تحديث تقييم العميل')}</label><select class="inp" id="irate">${optsT(RATINGS, c.rating)}</select></div>`,
     footer: `<button class="btn primary" id="isave">${t('حفظ المتابعة')}</button>`,
   });
@@ -8971,9 +8984,24 @@ function openInstFollowup(o, i, onChange) {
   });
   post.oninput = () => { if (payRes === 'طلب تأجيل' && post.value) next.value = post.value; };
   $$('#iquick .chip', m.el).forEach(b => b.onclick = () => { next.value = b.dataset.n ? addDays(today(), +b.dataset.n) : ''; });
+  // نفس شرط المتابعة العادية: لا موعد متابعة جديد ولا تأجيل إلا بعد مكالمة اليوم من هاتف رجل البيع (Delta Connect)
+  let gate = instCallGate(c);
+  const drawGate = () => {
+    [next, ntime, ...$$('#iquick .chip', m.el)].forEach(x => { x.disabled = !!gate; });
+    const pb = $('#ipr [data-p="طلب تأجيل"]', m.el);
+    if (pb) { pb.disabled = !!gate; if (gate && payRes === 'طلب تأجيل') { payRes = ''; pb.classList.remove('on'); drawPay(); } }
+    if (gate) next.value = i.followDate || '';
+    $('#igate', m.el).innerHTML = gate ? `<div class="demo-banner mt">⚠ ${esc(gate.state === 'none' ? t('لم يرصد تطبيق Delta Connect أي رنّ أو اتصال مع هذا العميل اليوم، لذلك لا يمكن تحديد موعد متابعة القسط القادمة أو تأجيله الآن. يمكنك حفظ الملاحظة، وإذا انتهت المكالمة للتو فاضغط «تحقق من المكالمة».') : callGateText(gate))} <button type="button" class="btn sm" id="igRe">🔄 ${t('تحقق من المكالمة')}</button></div>` : '';
+    const re = $('#igRe', m.el);
+    if (re) re.onclick = async () => { re.disabled = true; await refreshCalls(true); gate = instCallGate(c); if (!gate) next.value = addDays(today(), 3); drawGate(); if (!gate) toast(t('تم رصد المكالمة، ويمكنك تحديد موعد المتابعة'), 'ok'); };
+  };
+  drawGate();
+  if (gate) refreshCalls(true).then(() => { if (document.body.contains(m.el)) { gate = instCallGate(c); if (!gate) next.value = addDays(today(), 3); drawGate(); } });
   $('#isave', m.el).onclick = () => {
     stopMic();
     const text = txt.value.trim(), pr = outcome === 'تم الرد' ? payRes : '';
+    if (gate && pr === 'طلب تأجيل') { toast(t('لا يمكن تأجيل القسط قبل رصد مكالمة اليوم مع العميل'), 'err'); return; }
+    if (gate) { next.value = i.followDate || ''; ntime.value = i.followTime || ''; }
     if (outcome === 'تم الرد' && !text) { toast(t('سجّل المتابعة صوتيًا أو اكتب ملخص المكالمة'), 'err'); return; }
     if (pr === 'طلب تأجيل' && !(post.value > today())) { toast(t('حدد تاريخ الاستحقاق الجديد'), 'err'); return; }
     const line = [tv(outcome), pr && tv(pr), text].filter(Boolean).join(' · ');
@@ -8992,7 +9020,7 @@ function openInstFollowup(o, i, onChange) {
     audit('followup', 'customer', c.id, 'متابعة قسط: {name}', { name: c.name }, [{ field: 'المتابعة', from: '', to: line }, ...changes]);
     saveDB();
     m.close();
-    toast(t('تم تسجيل متابعة القسط'), 'ok');
+    toast(gate ? t('سُجّلت الملاحظة، وبقي موعد المتابعة كما هو حتى تتصل بالعميل') : t('تم تسجيل متابعة القسط'), gate ? 'info' : 'ok');
     onChange ? onChange() : route();
   };
 }
