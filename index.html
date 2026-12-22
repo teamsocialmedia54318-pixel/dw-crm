@@ -2190,6 +2190,8 @@ Object.assign(EN, { 'سدّد العميل {name} القسط بالكامل': '{
 
 Object.assign(EN, { 'لم يرصد تطبيق Delta Connect أي رنّ أو اتصال مع هذا العميل اليوم، لذلك لا يمكن تسجيل متابعة القسط. اتصل بالعميل أولًا من هاتفك المفعّل عليه تطبيق Delta Connect، وإذا انتهت المكالمة للتو فاضغط «تحقق من المكالمة».': 'Delta Connect has not detected any ring or call with this customer today, so the installment follow-up cannot be saved. Call the customer first from your phone with Delta Connect, and if the call just ended press Check the call.', 'لا يمكن تسجيل المتابعة: لم يُرصد أي اتصال مع العميل اليوم': 'Cannot save: no call with the customer was detected today', 'اتصل بالعميل أولًا من هاتفك المفعّل عليه تطبيق Delta Connect': 'Call the customer first from your phone with Delta Connect' });
 
+Object.assign(EN, { 'لم يرصد تطبيق Delta Connect أي رنّ أو اتصال مع هذا العميل اليوم، لذلك لا يمكن تسجيل المتابعة. اتصل بالعميل أولًا من هاتفك المفعّل عليه تطبيق Delta Connect، وإذا انتهت المكالمة للتو فانتظر قليلًا أو اضغط «تحقق من المكالمة».': 'Delta Connect has not detected any ring or call with this customer today, so the follow-up cannot be saved. Call the customer first from your phone with Delta Connect; if the call just ended, wait a moment or press Check the call.' });
+
 </script>
 <script>
 // قارئ وكاتب xlsx من غير مكتبات خارجية، عشان النظام يشتغل بدون إنترنت
@@ -7160,9 +7162,10 @@ function openFollowup(customerId, opt = {}) {
   const c = custById(customerId);
   if (!c) return;
   // عملاء مصر المطلوب متابعتهم اليوم: تُجلب المكالمات أولًا، ولا تُفتح المتابعة دون أي اتصال اليوم (إلا بعد بدء مكالمة من النظام)
-  if (!opt.locked && opt.phase !== 'after' && callGate(c)) {
+  // كل متابعة لعميل مصري (بيعية أو ما بعد البيع) تشترط اتصالًا اليوم يرصده تطبيق Delta Connect
+  if (!opt.locked && instCallGate(c)) {
     refreshCalls(true).then(() => {
-      const g = callGate(c);
+      const g = instCallGate(c);
       if (g?.state === 'none') {
         const m = openModal({ title: t('لم يتم الاتصال بالعميل'), body: `<div class="demo-banner">⚠ ${esc(callGateText(g))}</div>`, footer: `${can('customers.view_phones') ? `<button class="btn primary call" id="gCall">📞 ${t('اتصال الآن')}</button>` : ''}<button class="btn" id="gNo">${t('رجوع')}</button>` });
         $('#gNo', m.el).onclick = m.close;
@@ -7207,28 +7210,34 @@ function openFollowupForm(customerId, { locked, onDone, phase } = {}) {
     };
   }
   // قفل الموعد الجديد حتى تُرصد مكالمة كافية اليوم، مع زر لإعادة الفحص بعد انتهاء المكالمة
-  let gate = phase === 'after' ? null : callGate(c);
+  let gate = instCallGate(c), poll = 0;
   const drawGate = () => {
     const box = $('#gateBox', m.el);
     [next, ntime, ...$$('#quick .chip', m.el)].forEach(x => { if (x) x.disabled = !!gate; });
-    box.innerHTML = gate ? `<div class="demo-banner mt">⚠ ${esc(gate.state === 'none' ? t('لم يرصد تطبيق Delta Connect أي رنّ أو اتصال مع هذا العميل اليوم، لذلك لا يمكن تحديد موعد المتابعة القادمة الآن. يمكنك حفظ الملاحظة، وإذا انتهت المكالمة للتو فاضغط «تحقق من المكالمة».') : callGateText(gate))} <button type="button" class="btn sm" id="gRe">🔄 ${t('تحقق من المكالمة')}</button></div>` : '';
+    // لا يوجد أي اتصال اليوم: لا يُحفظ شيء إطلاقًا حتى يُرصد الاتصال
+    const sv = $('#save', m.el); sv.disabled = gate?.state === 'none'; sv.title = sv.disabled ? t('اتصل بالعميل أولًا من هاتفك المفعّل عليه تطبيق Delta Connect') : '';
+    box.innerHTML = gate ? `<div class="demo-banner mt">⚠ ${esc(gate.state === 'none' ? t('لم يرصد تطبيق Delta Connect أي رنّ أو اتصال مع هذا العميل اليوم، لذلك لا يمكن تسجيل المتابعة. اتصل بالعميل أولًا من هاتفك المفعّل عليه تطبيق Delta Connect، وإذا انتهت المكالمة للتو فانتظر قليلًا أو اضغط «تحقق من المكالمة».') : callGateText(gate))} <button type="button" class="btn sm" id="gRe">🔄 ${t('تحقق من المكالمة')}</button></div>` : '';
     const re = $('#gRe', m.el);
-    if (re) re.onclick = async () => { re.disabled = true; await refreshCalls(true); gate = callGate(c); drawGate(); if (!gate) toast(t('تم رصد المكالمة، ويمكنك تحديد موعد المتابعة'), 'ok'); };
+    if (re) re.onclick = async () => { re.disabled = true; await refreshCalls(true); gate = instCallGate(c); drawGate(); if (!gate) toast(t('تم رصد المكالمة، ويمكنك تحديد موعد المتابعة'), 'ok'); };
   };
   drawGate();
-  if (gate) refreshCalls(true).then(() => { if (document.body.contains(m.el)) { gate = callGate(c); drawGate(); } });
+  if (gate) refreshCalls(true).then(() => { if (document.body.contains(m.el)) { gate = instCallGate(c); drawGate(); } });
+  // أثناء المكالمة أو بعدها مباشرة: يُعاد الفحص كل 20 ثانية حتى يرفع التطبيق المكالمة
+  if (gate) poll = setInterval(async () => { if (!document.body.contains(m.el) || !gate) { clearInterval(poll); return; } await refreshCalls(true); if (!document.body.contains(m.el)) return; const was = gate; gate = instCallGate(c); if (JSON.stringify(was) !== JSON.stringify(gate)) drawGate(); }, 20000);
   const stopMic = bindMic(m.el, { mic: '#mic', status: '#ms', input: '#txt', onVoice: () => { viaVoice = true; } });
   $$('#oc .chip', m.el).forEach(b => b.onclick = () => {
     outcome = b.dataset.o;
     $$('#oc .chip', m.el).forEach(x => x.classList.toggle('on', x === b));
-    if (['لم يرد', 'مشغول', 'غير متاح / مغلق', 'خارج الخدمة'].includes(outcome)) next.value = addDays(today(), 1);
-    if (['رقم خطأ', 'غير مهتم'].includes(outcome)) next.value = '';
+    if (!gate && ['لم يرد', 'مشغول', 'غير متاح / مغلق', 'خارج الخدمة'].includes(outcome)) next.value = addDays(today(), 1);
+    if (!gate && ['رقم خطأ', 'غير مهتم'].includes(outcome)) next.value = '';
   });
   $$('#quick .chip', m.el).forEach(b => b.onclick = () => { next.value = b.dataset.n ? addDays(today(), +b.dataset.n) : ''; });
   $('#save', m.el).onclick = () => {
     stopMic();
     const text = txt.value.trim();
     const free = fuFree(c);
+    if (gate?.state === 'none') { toast(t('لا يمكن تسجيل المتابعة: لم يُرصد أي اتصال مع العميل اليوم'), 'err'); return; }
+    clearInterval(poll);
     if (!free && outcome === 'تم الرد' && !text) { toast(t('سجّل المتابعة صوتيًا أو اكتب ملخص المكالمة'), 'err'); return; }
     if (!free && !gate && !next.value && !['رقم خطأ', 'غير مهتم', 'تم البيع'].includes(outcome) && !confirm(t('هل تريد إغلاق العميل دون متابعة قادمة؟'))) return;
     const stageSel = $('#stg', m.el).value;
