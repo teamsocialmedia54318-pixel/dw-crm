@@ -2754,7 +2754,10 @@ function refreshCalls(force) {
   if (CALLS.loading) return CALLS.loading;
   CALLS.loading = (async () => {
     try {
-      const res = await cloudFetch('callsget', `&since=${CALLS.at || 0}`, false, null, localStorage.getItem(CLOUD_KEY_STORE) || '');
+      // تداخل في الطلب: مكالمة رُفعت أثناء طلب سابق قد لا تصل فيه، فيُعاد طلب آخر 15 دقيقة كل مرة (والمكرر يُتجاهل بالمعرّف)،
+      // وزر «تحقق من المكالمة» يعيد طلب آخر 6 ساعات فيلتقط أي مكالمة فاتت
+      const since = CALLS.at ? Math.max(0, CALLS.at - (force ? 6 * 3600000 : 15 * 60000)) : 0;
+      const res = await cloudFetch('callsget', `&since=${since}`, false, null, localStorage.getItem(CLOUD_KEY_STORE) || '');
       const out = await res.json();
       if (!out.ok) { CALLS.failedAt = Date.now(); return 0; }
       const ids = new Set(CALLS.items.map(c => c.id));
