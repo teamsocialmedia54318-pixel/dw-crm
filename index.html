@@ -2192,6 +2192,7 @@ Object.assign(EN, { 'لم يرصد تطبيق Delta Connect أي رنّ أو ا�
 
 Object.assign(EN, { 'لم يرصد تطبيق Delta Connect أي رنّ أو اتصال مع هذا العميل اليوم، لذلك لا يمكن تسجيل المتابعة. اتصل بالعميل أولًا من هاتفك المفعّل عليه تطبيق Delta Connect، وإذا انتهت المكالمة للتو فانتظر قليلًا أو اضغط «تحقق من المكالمة».': 'Delta Connect has not detected any ring or call with this customer today, so the follow-up cannot be saved. Call the customer first from your phone with Delta Connect; if the call just ended, wait a moment or press Check the call.' });
 
+Object.assign(EN, { 'ملاحظة جهة الاتصال على الهاتف': 'Phone contact note', 'أُضيف {n} عميل من جهات اتصال الهاتف (Delta Connect)': '{n} customers added from phone contacts (Delta Connect)' });
 </script>
 <script>
 // قارئ وكاتب xlsx من غير مكتبات خارجية، عشان النظام يشتغل بدون إنترنت
@@ -2764,6 +2765,8 @@ function refreshCalls(force) {
       CALLS.fetchedAt = Date.now();
       try { localStorage.setItem(CALLS_STORE, JSON.stringify({ items: CALLS.items, at: CALLS.at })); } catch {}
       CALLS.failedAt = 0;
+      // عملاء وملاحظات من جهات اتصال هواتف الموظفين (Delta Connect)
+      if ((out.adds || []).length && typeof applyPhoneAdds === 'function') try { applyPhoneAdds(out.adds); } catch (err) { console.error(err); }
       return fresh.length;
     } catch { CALLS.failedAt = Date.now(); return 0; } finally { CALLS.loading = null; }
   })();
@@ -7757,7 +7760,7 @@ function perfRows(from, to) {
     const s = callStats(calls);
     const missedOpen = calls.filter(x => x.t === 'missed' && !callbackOf(x, byNum.get(x.n) || [])).length;
     const noAnswer = calls.filter(x => x.t === 'out' && !x.d).length;
-    const fus = DB.followups.filter(f => f.userId === u.id && inRange(Date.parse(f.at)));
+    const fus = DB.followups.filter(f => f.userId === u.id && !f.phoneNote && inRange(Date.parse(f.at)));
     const verified = fus.filter(f => { const c = custById(f.customerId); return c && followupCall(c, f).state === 'verified'; }).length;
     const createdA = DB.audit.filter(a => a.userId === u.id && a.action === 'create' && a.entity === 'customer' && inRange(Date.parse(a.at)));
     const mine = liveCustomers().filter(c => c.ownerId === u.id && c.followupDate);
@@ -7794,7 +7797,7 @@ function instReminders() {
       const start = new Date(`${addDays(i.due, -REMIND_DAYS)}T00:00:00`).getTime(), end = new Date(`${i.due}T23:59:59`).getTime();
       const contacts = [
         ...CALLS.items.filter(x => reps.includes(x.userId) && keys.has(x.n) && x.at >= start && x.at <= end && (x.t === 'out' || callAnswered(x))).map(x => ({ at: x.at, by: x.userId, via: x.t === 'out' && !x.d ? 'try' : 'call' })),
-        ...DB.followups.filter(f => f.customerId === c.id && reps.includes(f.userId)).map(f => ({ at: Date.parse(f.at), by: f.userId, via: 'fu' })).filter(f => f.at >= start && f.at <= end),
+        ...DB.followups.filter(f => f.customerId === c.id && !f.phoneNote && reps.includes(f.userId)).map(f => ({ at: Date.parse(f.at), by: f.userId, via: 'fu' })).filter(f => f.at >= start && f.at <= end),
       ].sort((a, b) => a.at - b.at);
       const done = contacts.find(x => x.via !== 'try');
       const paid = instRemain(i) <= 0;
@@ -17296,9 +17299,13 @@ function route() {
   const [, path = 'today', sub] = location.hash.split('/');
   // رابط من تطبيق كاشف المتصلين: #/find/رقم يفتح ملف العميل، أو نموذج عميل جديد بالرقم إذا لم يكن مسجلًا
   if (path === 'find') {
+    // #/find/رقم/اسم: الاسم (اختياري) من جهة الاتصال على الهاتف يُكتب في نموذج العميل الجديد
+    const [, , , nm = ''] = location.hash.split('/');
     history.replaceState(null, '', '#/today');
     route();
-    openByPhone(decodeURIComponent(sub || ''));
+    let name = '';
+    try { name = decodeURIComponent(nm); } catch {}
+    openByPhone(decodeURIComponent(sub || ''), name);
     return;
   }
   // رابط من إشعار التحويل: #/customer/رقم يفتح ملف العميل ويعلّم الإشعار كمقروء
@@ -17334,6 +17341,8 @@ function route() {
   // تذكير الأقساط (قبلها بأسبوع، ويوم الاستحقاق، ولو اتأخرت) مرة في اليوم
   if (typeof runInstallmentReminders === 'function') try { runInstallmentReminders(); } catch (err) { console.error(err); }
   updateNotices();
+  // مكالمات Delta Connect وعملاء جهات الاتصال المرفوعة من الهواتف (مرة كل دقيقتين على الأكثر)
+  refreshCalls();
   if (window.mountAssistant) mountAssistant();
   if (!pushRefreshed && pushSupported() && Notification.permission === 'granted') { pushRefreshed = true; enablePush(false).catch(() => {}); }
 }
@@ -17423,7 +17432,7 @@ setInterval(() => { if (ME) updateNotices(); }, 3000);
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'dw-notice' && window.checkNewerData) checkNewerData(); });
 
 window.addEventListener('hashchange', route);
-function openByPhone(num) {
+function openByPhone(num, name = '') {
   const n = String(num || '').trim();
   if (!n) return;
   const c = findDuplicate([n]);
@@ -17432,7 +17441,35 @@ function openByPhone(num) {
   if (!can('customers.create')) { toast(t('هذا الرقم غير مسجل في النظام'), 'err'); return; }
   // الرقم الذي يبدأ بمفتاح دولة غير مصر يُسجَّل عميلًا بالخارج
   const intl = /^(\+|00)/.test(n) && !/^(\+|00)20/.test(n);
-  openWizard(intl ? 'intl' : 'egypt', { phone1: n, country: intl ? countryFromPhone(n)?.name || '' : '' });
+  openWizard(intl ? 'intl' : 'egypt', { phone1: n, country: intl ? countryFromPhone(n)?.name || '' : '', ...(name ? { name: String(name).trim().slice(0, 120) } : {}) });
+}
+// عملاء اختارهم الموظف من جهات اتصال هاتفه في Delta Connect، وملاحظات جهات اتصال عملاء مسجلين.
+// يسجّلها أي جهاز CRM مفتوح باسم الموظف، بمعرّف ثابت لكل عنصر فلا تتكرر حتى لو سجّلها جهازان معًا،
+// والرقم المسجل من قبل يُتجاهل بنفس قاعدة منع التكرار
+function applyPhoneAdds(list) {
+  if (!ME || !Array.isArray(list)) return;
+  let made = 0, changed = false;
+  list.forEach(x => {
+    if (x.k === 'cust') {
+      const id = `pa${x.id}`;
+      if (custById(id) || !x.phone || findDuplicate([x.phone]) || !userById(x.userId)) return;
+      const n = String(x.phone), intl = /^(\+|00)/.test(n) && !/^(\+|00)20/.test(n);
+      const at = new Date(x.up || Date.now()).toISOString();
+      const c = createCustomer({ id, name: String(x.name || n).slice(0, 120), phone1: n, market: intl ? 'intl' : 'egypt', country: intl ? countryFromPhone(n)?.name || '' : '', ownerId: x.userId, contactDate: today(), followupDate: addDays(today(), 3), fromPhone: { by: x.userId, at } }, { silent: true, noSave: true });
+      c.stageHistory = [{ stageId: c.stageId, at, userId: x.userId, note: '' }];
+      if (x.note) DB.followups.unshift({ id: `pf${x.id}`, customerId: c.id, userId: x.userId, at, text: `📇 ${t('ملاحظة جهة الاتصال على الهاتف')}: ${x.note}`, outcome: 'ملاحظة', nextDate: c.followupDate, viaVoice: false, stageId: c.stageId, imported: true, phoneNote: true });
+      made++; changed = true;
+    } else if (x.k === 'note') {
+      const c = custById(x.cid), fid = `pn${x.id}`;
+      if (!c || DB.followups.some(f => f.id === fid || (f.customerId === c.id && f.phoneNote && f.text.endsWith(x.note)))) return;
+      DB.followups.unshift({ id: fid, customerId: c.id, userId: x.userId, at: new Date(x.up || Date.now()).toISOString(), text: `📇 ${t('ملاحظة جهة الاتصال على الهاتف')}: ${x.note}`, outcome: 'ملاحظة', nextDate: c.followupDate || '', viaVoice: false, stageId: c.stageId, imported: true, phoneNote: true });
+      changed = true;
+    }
+  });
+  if (!changed) return;
+  saveDB();
+  if (made) toast(t('أُضيف {n} عميل من جهات اتصال الهاتف (Delta Connect)', { n: made }), 'ok');
+  viewDirty = true;
 }
 // تنزيل تطبيق كاشف المتصلين من Drive الشركة عبر خدمة جوجل
 async function downloadCallerApp(btn, which) {
