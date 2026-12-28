@@ -1116,6 +1116,14 @@ button.pill.rc-dd:hover,button.pill.rc-dd:focus-visible{filter:brightness(.95);o
 .mp-map{direction:ltr;height:62vh;min-height:320px;border-radius:12px;overflow:hidden;border:1px solid var(--line,#e3e8ef);background:#eef3f7}
 .mp-map .empty{padding-top:120px;text-align:center}
 .mp-vert{background:#fff;border:3px solid #1d4ed8;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.mp-mid{background:rgba(255,255,255,.85);border:2px solid #d93025;border-radius:50%;cursor:copy}
+.rm-search{direction:rtl;width:270px;max-width:calc(100vw - 120px);background:#fff;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.25);padding:6px}
+.rm-search .inp{width:100%;margin:0}
+.rm-sr{max-height:260px;overflow:auto;margin-top:4px}
+.rm-sr button{display:block;width:100%;text-align:start;background:none;border:0;border-radius:6px;padding:6px;cursor:pointer;font:inherit;color:inherit}
+.rm-sr button:hover,.rm-sr button:focus{background:#eef6fb}
+.rm-sr small{display:block;color:#64748b;font-size:11px}
+.rm-sr .muted{padding:6px;font-size:12px}
 .tbl tfoot tr.tot th{background:#eef4fa;font-weight:800}
 
 </style>
@@ -2106,6 +2114,9 @@ Object.assign(EN, {
   'تراجع': 'Undo', 'مسح': 'Clear', 'خريطة': 'Map', 'قمر صناعي': 'Satellite', 'عدد الأركان: {n}': 'Corners: {n}', 'حدد ثلاثة أركان على الأقل': 'Set at least three corners', 'اضغط على المكان على الخريطة أولًا': 'Click the place on the map first',
   'لم يُعثر على المكان. جرّب اسمًا آخر أو لينك خرائط جوجل': 'Place not found. Try another name or a Google Maps link', 'تعذر تحميل الخريطة. تأكد من الاتصال بالإنترنت ثم أعد المحاولة': 'Could not load the map. Check the connection and try again',
   'موقع المنطقة {c}': 'Location of {c}', 'حدود المنطقة {c}': 'Border of {c}', 'حُفظت حدود المنطقة': 'Area border saved', 'رسم حدود المنطقة': 'Draw area border', 'تعديل حدود المنطقة': 'Edit area border', 'تعديل موقع المنطقة': 'Edit area location', 'الإجمالي': 'Total',
+  'إزالة الحدود المرسومة': 'Remove drawn border', 'ستُزال الحدود المرسومة يدويًا للمنطقة {c}، وتعود حدودها التلقائية.': 'The hand-drawn border of {c} will be removed and its automatic border will return.',
+  'لإضافة ركن بين ركنين اضغط على النقطة الصغيرة بينهما، ولحذف ركن اضغط عليه مرتين.': 'To add a corner between two corners, click the small dot between them; double-click a corner to delete it.', 'إضافة ركن': 'Add corner',
+  'ابحث عن منطقة رئيسية أو فرعية': 'Search for a main or sub area', 'اضغط Enter للبحث عن المكان على الخريطة': 'Press Enter to search for the place on the map',
   'زميل تواصل مع عميلك': 'A colleague contacted your customer', 'مكالمة واردة من العميل': 'Incoming call from the customer', 'مكالمة صادرة للعميل': 'Outgoing call to the customer', 'تواصل مع عميلك {name}، يرجى التواصل مع العميل': 'contacted your customer {name}; please follow up with the customer',
   'ما تم مع العميل': 'What was done with the customer', 'تم التواصل مع العميل': 'Contacted the customer', 'تمت زيارة العميل': 'Visited the customer', 'موعد الزيارة أو المكالمة': 'Visit or call date', 'موعد المكالمة': 'Call date', 'موعد المتابعة القادمة': 'Next follow-up date',
   'اكتب ما تم مع العميل': 'Write what was done with the customer', 'اختر «تم التواصل مع العميل» أو «تمت زيارة العميل» واكتب ما تم قبل الحفظ': 'Choose "Contacted the customer" or "Visited the customer" and write what was done before saving',
@@ -14502,7 +14513,10 @@ async function mountCustomerMap(box, custs) {
 // العملاء حسب ما يُسمح لكل شخص برؤيته: رجل البيع عملاؤه، والإدارة ومسؤول الفريق يختارون الكل أو شخصًا محددًا
 const subPins = () => DB.settings?.subPins || {};
 const customSubs = () => DB.settings?.customSubs || [];
-const subPoint = code => { const x = customSubs().find(s => s.code === code) || subPins()[code]; return x?.lat ? [x.lat, x.lng] : geoCenter(code); };
+// حدود المنطقة الفرعية المرسومة يدويًا بالضغط على أركانها: {code: [[lat, lng], ...]}
+const subShapes = () => DB.settings?.subShapes || {};
+const shapeMid = s => s?.length >= 3 ? [+(s.reduce((a, p) => a + p[0], 0) / s.length).toFixed(5), +(s.reduce((a, p) => a + p[1], 0) / s.length).toFixed(5)] : null;
+const subPoint = code => { const x = customSubs().find(s => s.code === code) || subPins()[code]; return x?.lat ? [x.lat, x.lng] : shapeMid(subShapes()[code]) || geoCenter(code); };
 const subRegionOf = code => REGIONS.find(r => r.items.some(i => i.code === code));
 const subItemOf = code => subRegionOf(code)?.items.find(i => i.code === code);
 const codePoint = code => regionByCode(code) ? regionPoint(code) : subPoint(code) || regionPoint(subRegionOf(code)?.code);
@@ -14536,6 +14550,40 @@ async function mountRegionMap(box, onChanged) {
   const map = L.map(mapEl, { scrollWheelZoom: false }).setView([28.3, 30.8], 6);
   mapBase(L, map);
   const mainLayer = L.layerGroup().addTo(map), subLayer = L.layerGroup(), custLayer = L.layerGroup().addTo(map), focusLayer = L.layerGroup().addTo(map);
+  // بحث فوق الخريطة باسم المنطقة الرئيسية أو الفرعية أو كودها، وإن لم توجد منطقة بالاسم يُبحث عن المكان نفسه على الخريطة
+  const sc = L.control({ position: 'topright' });
+  sc.onAdd = () => {
+    const d = L.DomUtil.create('div', 'rm-search');
+    d.innerHTML = `<input class="inp sm" id="rmMapQ" placeholder="${t('ابحث عن منطقة رئيسية أو فرعية')}" aria-label="${t('ابحث عن منطقة رئيسية أو فرعية')}" autocomplete="off"><div class="rm-sr" hidden></div>`;
+    L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
+    return d;
+  };
+  sc.addTo(map);
+  const sBox = sc.getContainer(), sInp = $('#rmMapQ', sBox), sRes = $('.rm-sr', sBox);
+  const sNorm = s => normAr(String(s || '')).toLowerCase();
+  const sHits = q => {
+    const n = sNorm(q);
+    if (!n) return [];
+    const all = REGIONS.flatMap(r => [{ code: r.code, name: codeTitle(r.code), up: '' }, ...r.items.map(i => ({ code: i.code, name: i.name, up: codeTitle(r.code) }))]);
+    return all.filter(x => sNorm(`${x.code} ${x.name} ${x.up}`).includes(n)).sort((a, b) => (sNorm(a.name).startsWith(n) ? 0 : 1) - (sNorm(b.name).startsWith(n) ? 0 : 1)).slice(0, 8);
+  };
+  const sPick = code => { sRes.hidden = true; sInp.blur(); showCode(code); };
+  sInp.oninput = () => {
+    const hs = sHits(sInp.value.trim());
+    sRes.innerHTML = hs.map(x => `<button type="button" data-sc="${esc(x.code)}"><span class="code-tag">${esc(x.code)}</span> <b>${esc(x.name)}</b>${x.up ? `<small>${esc(x.up)}</small>` : ''}</button>`).join('') || (sInp.value.trim() ? `<div class="muted">${t('اضغط Enter للبحث عن المكان على الخريطة')}</div>` : '');
+    sRes.hidden = !sRes.innerHTML;
+    $$('[data-sc]', sRes).forEach(b => b.onclick = () => sPick(b.dataset.sc));
+  };
+  sInp.onkeydown = async e => {
+    if (e.key === 'Escape') { sRes.hidden = true; return; }
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const q = sInp.value.trim(), hs = sHits(q);
+    if (hs.length) { sPick(hs[0].code); return; }
+    if (!q) return;
+    const hit = await osmSearch(q, null);
+    if (hit) { sRes.hidden = true; map.setView([hit.lat, hit.lng], 12); } else toast(t('لم يُعثر على المكان. جرّب اسمًا آخر أو لينك خرائط جوجل'), 'err');
+  };
   let custs = rmCusts(), cur = '', focusMain = '';
   const geoBusy = new Set();
   const editOk = canEditRegions();
@@ -14574,25 +14622,29 @@ async function mountRegionMap(box, onChanged) {
     const main = !!regionByCode(code), r = main ? regionByCode(code) : subRegionOf(code), p = codePoint(code);
     if (!r) return;
     const s = codeStats(code, custs);
-    // حدود المنطقة الرئيسية بالأزرق: المرسومة يدويًا، وإلا تلقائيًا حول مناطقها الفرعية ومزارع عملائها
+    // حدود المنطقة الرئيسية: المرسومة يدويًا، وإلا الحقيقية من الخريطة، وإلا تلقائيًا حول مناطقها الفرعية ومزارع عملائها
     focusLayer.clearLayers();
     if (focusMain !== r.code) { focusMain = r.code; draw(); }
-    const shape = regionShape(r.code, custs), drawn = !!regionShapes()[r.code];
+    const shape = regionShape(r.code, custs), drawn = !!regionShapes()[r.code], subDrawn = !main && !!subShapes()[code];
     let fitted = false;
+    // حدود المنطقة الرئيسية بخط منقّط أحمر وأبيض (كما في خرائط جوجل)، والحدود التقريبية بخط أخف
     if (shape) {
-      const poly = L.polygon(shape, { color: '#1d4ed8', weight: 2.5, fillColor: '#3b82f6', fillOpacity: main ? .16 : .08, dashArray: drawn ? null : '7 5', interactive: false }).addTo(focusLayer);
+      const real = drawn || !!regionGeo()[r.code]?.p?.length;
+      L.polygon(shape, { color: '#fff', weight: 5, opacity: real ? .9 : .5, fill: false, interactive: false }).addTo(focusLayer);
+      const poly = L.polygon(shape, { color: '#d93025', weight: 2.5, opacity: real ? 1 : .6, dashArray: '6 6', fillColor: '#d93025', fillOpacity: main ? .06 : .03, interactive: false }).addTo(focusLayer);
       if (main) { map.fitBounds(poly.getBounds(), { padding: [24, 24], maxZoom: 12 }); fitted = true; }
     }
-    if (p && !fitted) map.setView(p, main ? 10 : 13);
-    // مساحة كل منطقة فرعية داخل حدود المنطقة الرئيسية (الجزء الأقرب لموقعها)، بلون مميز، والمختارة أوضح
+    if (p && !fitted && !subDrawn) map.setView(p, main ? 10 : 13);
+    // مساحة كل منطقة فرعية: المرسومة يدويًا بحدودها، وغيرها الجزء الأقرب لموقعها داخل حدود المنطقة الرئيسية، بلون مميز، والمختارة أوضح
     const cells = shape ? subCells(shape, r.items.map(it => ({ code: it.code, c: subPoint(it.code) })).filter(x => x.c)) : {};
+    const areaOf = c => subShapes()[c] || cells[c];
     r.items.forEach((it, k) => {
-      const cell = cells[it.code];
+      const cell = areaOf(it.code);
       if (!cell) return;
-      const on = it.code === code, col = GEO_COLORS[k % GEO_COLORS.length];
-      L.polygon(cell, { color: col, weight: on ? 3 : 1.2, fillColor: col, fillOpacity: on ? .35 : .13 }).bindTooltip(it.name, { sticky: true }).addTo(focusLayer).on('click', () => showCode(it.code));
+      const on = it.code === code, col = GEO_COLORS[k % GEO_COLORS.length], own = !!subShapes()[it.code];
+      L.polygon(cell, { color: col, weight: on ? 3 : own ? 2 : 1.2, dashArray: own ? '5 4' : null, fillColor: col, fillOpacity: on ? .35 : .13 }).bindTooltip(it.name, { sticky: true }).addTo(focusLayer).on('click', () => showCode(it.code));
     });
-    if (!main && cells[code] && !fitted) { map.fitBounds(L.polygon(cells[code]).getBounds(), { padding: [30, 30], maxZoom: 13 }); fitted = true; }
+    if (!main && areaOf(code) && !fitted) { map.fitBounds(L.polygon(areaOf(code)).getBounds(), { padding: [30, 30], maxZoom: 14 }); fitted = true; }
     // المناطق الفرعية داخل الرئيسية تظهر بأسمائها وعدد عملائها ومبيعاتها مهما كان التقريب
     r.items.forEach(it => {
       const sp = subPoint(it.code);
@@ -14609,7 +14661,7 @@ async function mountRegionMap(box, onChanged) {
       ${!main && !exactSub ? `<div class="muted" style="font-size:12px">${t('لم يُحدَّد موقع هذه المنطقة بعد، ويظهر مكان منطقتها الرئيسية')}</div>` : ''}
       <div class="muted" id="rmGeo" style="font-size:12px"></div>
       <div class="rm-kpis"><div><span>${t('العملاء')}</span><b>${s.list.length}</b></div><div><span>${t('اشتروا')}</span><b>${listBtn(s.buyers, 'buyers')}</b></div><div><span>${t('المبيعات')}</span><b>${money(s.value)}</b><small>${t('{n} طلبية', { n: s.orders })}</small></div><div><span>${t('المهام التسويقية')}</span><b>${s.effs.length}</b></div></div>
-      ${editOk ? `<div class="chips mt"><button type="button" class="btn sm" id="rmLoc">📍 ${t(main || exactSub ? 'تعديل موقع المنطقة' : 'تحديد موقع المنطقة')}</button>${main ? `<button type="button" class="btn sm" id="rmShape">✏️ ${t(drawn ? 'تعديل حدود المنطقة' : 'رسم حدود المنطقة')}</button><button type="button" class="btn sm" id="rmGeoRe">↻ ${t('تحديث الحدود من الخريطة')}</button>` : ''}${!main && subItemOf(code)?.added && !DB.customers.some(c => c.subCode === code) ? `<button type="button" class="btn sm danger" id="rmDelSub">${t('حذف المنطقة')}</button>` : ''}</div>` : ''}
+      ${editOk ? `<div class="chips mt"><button type="button" class="btn sm" id="rmLoc">📍 ${t(main || exactSub ? 'تعديل موقع المنطقة' : 'تحديد موقع المنطقة')}</button><button type="button" class="btn sm" id="rmShape">✏️ ${t((main ? drawn : subDrawn) ? 'تعديل حدود المنطقة' : 'رسم حدود المنطقة')}</button>${(main ? drawn : subDrawn) ? `<button type="button" class="btn sm" id="rmShapeDel">${t('إزالة الحدود المرسومة')}</button>` : ''}${main ? `<button type="button" class="btn sm" id="rmGeoRe">↻ ${t('تحديث الحدود من الخريطة')}</button>` : ''}${!main && subItemOf(code)?.added && !DB.customers.some(c => c.subCode === code) ? `<button type="button" class="btn sm danger" id="rmDelSub">${t('حذف المنطقة')}</button>` : ''}</div>` : ''}
       ${s.effs.length ? `<div class="section-bar">${t('المهام التسويقية')}</div><div class="cp-list">${s.effs.map(e => `<button type="button" class="cp-item" data-eff="${e.id}"><b>${esc(e.title)}</b><span class="muted">${esc(effortWhen(e))}</span>${effortStatusPill(e)}</button>`).join('')}</div>` : ''}
       ${subs.length ? `<div class="section-bar">${t('المناطق الفرعية ({n})', { n: subs.length })}</div><div class="tbl-wrap"><table class="tbl rm-subs"><thead><tr><th>${t('المنطقة')}</th><th>${t('العملاء')}</th><th>${t('اشتروا')}</th><th>${t('المبيعات')}</th></tr></thead><tbody>${subs.map(([i, x]) => `<tr class="click" data-code="${esc(i.code)}"><td><span class="code-tag">${esc(i.code)}</span> ${esc(i.name)}${subPoint(i.code) ? ' 📍' : ''}</td><td>${x.list.length}</td><td>${x.buyers.length}</td><td>${x.value ? money(x.value) : '—'}</td></tr>`).join('')}</tbody><tfoot><tr><th>${t('الإجمالي')}</th><th>${subs.reduce((n, [, x]) => n + x.list.length, 0)}</th><th>${subs.reduce((n, [, x]) => n + x.buyers.length, 0)}</th><th>${money(subs.reduce((n, [, x]) => n + x.value, 0))}</th></tr></tfoot></table></div>` : ''}
       <div class="section-bar">${t('العملاء ({n})', { n: s.list.length })}</div>
@@ -14620,10 +14672,16 @@ async function mountRegionMap(box, onChanged) {
     $$('[data-eff]', panel).forEach(b => b.onclick = () => openEffort(b.dataset.eff, () => {}));
     $$('[data-dd]', panel).forEach(b => b.onclick = () => custDrill(`${codeTitle(code)}: ${t('اشتروا')}`, s.buyers));
     const loc = $('#rmLoc', panel); if (loc) loc.onclick = () => openCodeLocation(code, () => { draw(); showCode(code); onChanged?.(); });
-    const shp = $('#rmShape', panel); if (shp) shp.onclick = () => openRegionShape(code, custs, () => { draw(); showCode(code); });
+    const shp = $('#rmShape', panel); if (shp) shp.onclick = () => (main ? openRegionShape : openSubShape)(code, custs, () => { draw(); showCode(code); onChanged?.(); });
+    const shd = $('#rmShapeDel', panel); if (shd) shd.onclick = () => confirmBox(t('إزالة الحدود المرسومة'), t('ستُزال الحدود المرسومة يدويًا للمنطقة {c}، وتعود حدودها التلقائية.', { c: esc(code) }), () => {
+      if (main) { const s = { ...regionShapes() }; delete s[code]; DB.settings.regionShapes = s; }
+      else { const s = { ...subShapes() }; delete s[code]; DB.settings.subShapes = s; }
+      audit('settings', 'settings', null, 'إزالة حدود منطقة مرسومة: {c}', { c: code });
+      saveDB(); draw(); showCode(code); onChanged?.();
+    }, t('إزالة'));
     const gre = $('#rmGeoRe', panel); if (gre) gre.onclick = () => { clearRegionGeo(r); geoBusy.delete(r.code); showCode(code); };
     // أول فتح للمنطقة الرئيسية: تُجلب الحدود الناقصة من الخريطة ثم يُعاد الرسم
-    const missing = [r.code, ...r.items.map(i => i.code)].filter(c => !regionGeo()[c]).length;
+    const missing = (geoMainMissing(r) ? 1 : 0) + r.items.filter(i => !regionGeo()[i.code]).length;
     if (missing && !geoBusy.has(r.code)) {
       geoBusy.add(r.code);
       const note = n => { const el = $('#rmGeo', panel); if (el) el.textContent = n; };
@@ -14754,33 +14812,39 @@ function geoRings(gj) {
   const polys = gj.type === 'Polygon' ? [gj.coordinates] : gj.type === 'MultiPolygon' ? gj.coordinates : [];
   return polys.map(p => (p[0] || []).map(([ln, la]) => [+la.toFixed(4), +ln.toFixed(4)])).filter(r => r.length >= 3).sort((a, b) => b.length - a.length).slice(0, 1);
 }
-async function osmArea(q, box, poly) {
+// admin: تُقبل الحدود الإدارية الرسمية فقط (مركز أو مدينة)، لا حدود قرية أو بلدة بالاسم نفسه
+// fine: حدود أدق (أركان أكثر) لحدود المناطق الرئيسية
+async function osmArea(q, box, poly, admin, fine) {
   const vb = box ? `&viewbox=${box[1]},${box[0]},${box[3]},${box[2]}&bounded=1` : '';
   try {
-    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&countrycodes=eg&accept-language=ar${poly ? '&polygon_geojson=1&polygon_threshold=0.002' : ''}&q=${encodeURIComponent(q)}${vb}`);
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=eg&accept-language=ar${poly ? `&polygon_geojson=1&polygon_threshold=${fine ? '0.0007' : '0.002'}` : ''}&q=${encodeURIComponent(q)}${vb}`);
     const j = r.ok ? await r.json() : [];
-    return poly ? j.find(x => /Polygon/.test(x.geojson?.type || '')) || null : j[0] || null;
+    return poly ? j.find(x => /Polygon/.test(x.geojson?.type || '') && (!admin || (x.category === 'boundary' && x.type === 'administrative'))) || null : j[0] || null;
   } catch { return null; }
 }
 const geoBox = ring => { const la = ring.map(x => x[0]), ln = ring.map(x => x[1]); return [Math.max(...la) + .03, Math.min(...ln) - .03, Math.min(...la) - .03, Math.max(...ln) + .03]; };
 const geoSleep = ms => new Promise(r => setTimeout(r, ms));
 // يجلب الناقص من حدود المنطقة الرئيسية ومواقع مناطقها الفرعية (طلب كل ثانية تقريبًا حسب شروط الخدمة المجانية)
+// المنطقة الرئيسية التي هي مركز أو مدينة داخل محافظة: تُجلب حدود المركز أو المدينة الحقيقية (v: 2).
+// ما حُفظ قبل ذلك يُعاد جلبه مرة واحدة بحدود أدق، وإن تعذر الجلب تبقى الحدود السابقة
+const geoMainName = r => r.main === 'المناطق الرئيسية' ? '' : /(^|\s)(مركز|مدينة)\s/.test(r.main) ? geoClean(r.main) : '';
+const geoMainMissing = r => { const g = regionGeo()[r.code]; return !g || (!g.v && (g.t === 'osm' || !!geoMainName(r))); };
 async function fetchRegionGeo(r, onStep, alive = () => true) {
   const got = {}, have = regionGeo();
   const govWide = r.main === 'المناطق الرئيسية' && /^محافظة\s/.test(r.gov);
-  const gov = geoClean(r.gov);
+  const gov = geoClean(r.gov), part = govWide ? '' : geoMainName(r);
   const todo = r.items.filter(i => !have[i.code]);
-  const needMain = !have[r.code];
+  const needMain = geoMainMissing(r);
   if (!todo.length && !needMain) return 0;
   let done = 0, box = have[r.code]?.p?.[0] ? geoBox(have[r.code].p[0]) : null;
   const total = todo.length + (needMain ? 1 : 0);
   if (needMain) {
-    const x = govWide ? await osmArea(`محافظة ${gov}`, null, true) : null;
+    const x = govWide ? await osmArea(`محافظة ${gov}`, null, true, false, true) : part ? await osmArea(`${part}، ${gov}`, null, true, true, true) : null;
     const rings = x ? geoRings(x.geojson) : [];
-    got[r.code] = rings.length ? { p: rings, t: 'osm', at: Date.now() } : { t: 'none', at: Date.now() };
+    got[r.code] = rings.length ? { p: rings, t: 'osm', v: 2, at: Date.now() } : have[r.code]?.p ? { ...have[r.code], v: 2 } : { t: 'none', v: 2, at: Date.now() };
     if (rings.length) box = geoBox(rings[0]);
     onStep?.(++done, total);
-    if (govWide) await geoSleep(1100);
+    if (govWide || part) await geoSleep(1100);
   }
   for (const it of todo) {
     if (!alive()) break;
@@ -14833,13 +14897,14 @@ function subCells(bound, sites) {
 }const GEO_COLORS = ['#0ea5e9', '#22c55e', '#f59e0b', '#a855f7', '#ef4444', '#14b8a6', '#eab308', '#ec4899', '#6366f1', '#84cc16'];
 // ------- اختيار مكان من الخريطة: نقطة واحدة، أو أركان حدود منطقة -------
 // يمكن التقريب والبعد، والبحث باسم المكان، ولصق لينك خرائط جوجل، والتبديل لصورة القمر الصناعي
-function openMapPicker({ title, point, shape, center, poly }) {
+// guide: حدود المنطقة الرئيسية تظهر خلف الرسم للاسترشاد عند رسم حدود منطقة فرعية
+function openMapPicker({ title, point, shape, center, poly, guide }) {
   return new Promise(resolve => {
     let done = false, L = null, map = null, pt = point ? [...point] : null, verts = (shape || []).map(x => [...x]);
     const m = openModal({
       title, wide: true,
       body: `<div class="row-card" style="gap:6px;flex-wrap:wrap"><input class="inp grow" id="mpQ" placeholder="${t('ابحث باسم المكان، أو الصق لينك خرائط جوجل أو الإحداثيات')}"><button type="button" class="btn" id="mpGo">${t('بحث')}</button></div>
-        <div class="muted" style="margin:6px 0;font-size:13px">${t(poly ? 'اضغط على أركان المنطقة واحدًا بعد الآخر حول حدودها، ويمكن سحب أي ركن لتعديله. قرّب الخريطة للدقة.' : 'قرّب الخريطة واضغط على المكان الصحيح بالضبط، ويمكن سحب الدبوس لتعديله.')}</div>
+        <div class="muted" style="margin:6px 0;font-size:13px">${t(poly ? 'اضغط على أركان المنطقة واحدًا بعد الآخر حول حدودها، ويمكن سحب أي ركن لتعديله. قرّب الخريطة للدقة.' : 'قرّب الخريطة واضغط على المكان الصحيح بالضبط، ويمكن سحب الدبوس لتعديله.')}${poly ? ` ${t('لإضافة ركن بين ركنين اضغط على النقطة الصغيرة بينهما، ولحذف ركن اضغط عليه مرتين.')}` : ''}</div>
         <div class="mp-map" id="mpMap"><div class="empty">${t('جارٍ تحميل الخريطة...')}</div></div><div class="muted" id="mpXY" dir="ltr" style="margin-top:4px;font-size:12px"></div>`,
       footer: `${poly ? `<button type="button" class="btn" id="mpUndo">${t('تراجع')}</button><button type="button" class="btn" id="mpClr">${t('مسح')}</button>` : ''}<button type="button" class="btn primary" id="mpOk">${t('حفظ')}</button>`,
       onClose: () => { if (!done) { done = true; resolve(null); } },
@@ -14851,11 +14916,27 @@ function openMapPicker({ title, point, shape, center, poly }) {
       if (mk) mk.setLatLng(pt); else { mk = L.marker(pt, { draggable: true, icon: pinIcon('#1d4ed8', true) }).addTo(map); mk.on('dragend', () => { const ll = mk.getLatLng(); pt = [+ll.lat.toFixed(5), +ll.lng.toFixed(5)]; xy(); }); }
       xy();
     };
+    // الحدود بخط منقّط أحمر وأبيض، والأركان نقاط تُسحب، وبين كل ركنين نقطة صغيرة لإضافة ركن جديد
+    let plw = null;
     const drawPoly = () => {
       vLayer.clearLayers();
       if (pl) { map.removeLayer(pl); pl = null; }
-      if (verts.length >= 2) pl = L.polygon(verts, { color: '#1d4ed8', weight: 2.5, fillColor: '#3b82f6', fillOpacity: .18 }).addTo(map);
-      verts.forEach((v, i) => { const h = L.marker(v, { draggable: true, icon: L.divIcon({ className: 'mp-vert', iconSize: [14, 14] }) }).addTo(vLayer); h.on('drag', () => { const ll = h.getLatLng(); verts[i] = [+ll.lat.toFixed(5), +ll.lng.toFixed(5)]; if (pl) pl.setLatLngs(verts); }); });
+      if (plw) { map.removeLayer(plw); plw = null; }
+      if (verts.length >= 2) {
+        plw = L.polygon(verts, { color: '#fff', weight: 5, fill: false, interactive: false }).addTo(map);
+        pl = L.polygon(verts, { color: '#d93025', weight: 2.5, dashArray: '6 6', fillColor: '#d93025', fillOpacity: .12, interactive: false }).addTo(map);
+      }
+      verts.forEach((v, i) => {
+        const h = L.marker(v, { draggable: true, icon: L.divIcon({ className: 'mp-vert', iconSize: [14, 14] }) }).addTo(vLayer);
+        h.on('drag', () => { const ll = h.getLatLng(); verts[i] = [+ll.lat.toFixed(5), +ll.lng.toFixed(5)]; if (pl) { pl.setLatLngs(verts); plw.setLatLngs(verts); } });
+        h.on('dragend', drawPoly);
+        h.on('dblclick', e => { L.DomEvent.stop(e); verts.splice(i, 1); drawPoly(); });
+        h.on('click', e => L.DomEvent.stop(e));
+      });
+      if (verts.length >= 3) verts.forEach((v, i) => {
+        const w = verts[(i + 1) % verts.length], mid = [+((v[0] + w[0]) / 2).toFixed(5), +((v[1] + w[1]) / 2).toFixed(5)];
+        L.marker(mid, { icon: L.divIcon({ className: 'mp-mid', iconSize: [10, 10] }), title: t('إضافة ركن') }).addTo(vLayer).on('click', e => { L.DomEvent.stop(e); verts.splice(i + 1, 0, mid); drawPoly(); });
+      });
       xy();
     };
     loadLeaflet().then(lib => {
@@ -14865,13 +14946,18 @@ function openMapPicker({ title, point, shape, center, poly }) {
       el.innerHTML = '';
       map = L.map(el, { scrollWheelZoom: true });
       mapBase(L, map);
+      if (guide?.length >= 3) L.polygon(guide, { color: '#1d4ed8', weight: 2, dashArray: '4 6', fill: false, interactive: false }).addTo(map);
       vLayer = L.layerGroup().addTo(map);
+      map.doubleClickZoom.disable();
       if (poly && verts.length >= 3) { drawPoly(); map.fitBounds(L.polygon(verts).getBounds(), { padding: [20, 20] }); }
       else if (pt) { map.setView(pt, 14); setPt(pt); }
       else if (center) map.setView(center, poly ? 11 : 12);
       else map.setView([28.3, 30.8], 6);
       if (poly) drawPoly();
-      map.on('click', e => { if (poly) { verts.push([+e.latlng.lat.toFixed(5), +e.latlng.lng.toFixed(5)]); drawPoly(); } else setPt([e.latlng.lat, e.latlng.lng]); });
+      // الضغط قرب ركن موجود لا يضيف ركنًا جديدًا، والضغط المزدوج عليه يحذفه
+      const nearVert = e => { const p = map.latLngToContainerPoint(e.latlng); return verts.findIndex(v => map.latLngToContainerPoint(v).distanceTo(p) < 12); };
+      map.on('click', e => { if (poly) { if (nearVert(e) >= 0) return; verts.push([+e.latlng.lat.toFixed(5), +e.latlng.lng.toFixed(5)]); drawPoly(); } else setPt([e.latlng.lat, e.latlng.lng]); });
+      map.on('dblclick', e => { if (!poly) return; const i = nearVert(e); if (i >= 0) { verts.splice(i, 1); drawPoly(); } });
       setTimeout(() => map.invalidateSize(), 200);
     }).catch(() => { $('#mpMap', m.el).innerHTML = `<div class="empty">${t('تعذر تحميل الخريطة. تأكد من الاتصال بالإنترنت ثم أعد المحاولة')}</div>`; });
     const go = async () => {
@@ -14916,12 +15002,25 @@ async function openCodeLocation(code, done) {
   saveDB(); toast(t('حُفظ موقع المنطقة'), 'ok'); done?.();
 }
 // رسم حدود المنطقة الرئيسية بالضغط على أركانها
+// تقليل أركان الحدود الحقيقية الكثيرة (من الخريطة) إلى عدد يسهل تعديله يدويًا
+const thinRing = (ring, max = 120) => { if (!ring || ring.length <= max) return ring; const step = ring.length / max; return Array.from({ length: max }, (_, k) => ring[Math.floor(k * step)]); };
 async function openRegionShape(code, custs, done) {
-  const cur = regionShapes()[code];
+  // التعديل يبدأ من الحدود المرسومة، وإلا من الحدود الحقيقية من الخريطة إن وُجدت
+  const cur = regionShapes()[code] || thinRing(regionGeo()[code]?.p?.[0]);
   const v = await openMapPicker({ title: t('حدود المنطقة {c}', { c: `${code} · ${codeTitle(code)}` }), poly: true, shape: cur || null, center: regionPoint(code) });
   if (!v) return;
   DB.settings.regionShapes = { ...regionShapes(), [code]: v };
   audit('settings', 'settings', null, 'رسم حدود منطقة رئيسية: {c}', { c: code });
+  saveDB(); toast(t('حُفظت حدود المنطقة'), 'ok'); done?.();
+}
+// رسم حدود منطقة فرعية بالضغط على أركانها، وحدود منطقتها الرئيسية ظاهرة للاسترشاد
+async function openSubShape(code, custs, done) {
+  const r = subRegionOf(code);
+  if (!r) return;
+  const v = await openMapPicker({ title: t('حدود المنطقة {c}', { c: `${code} · ${codeTitle(code)}` }), poly: true, shape: subShapes()[code] || null, center: subPoint(code) || regionPoint(r.code), guide: regionShape(r.code, custs) });
+  if (!v) return;
+  DB.settings.subShapes = { ...subShapes(), [code]: v };
+  audit('settings', 'settings', null, 'رسم حدود منطقة فرعية: {c}', { c: code });
   saveDB(); toast(t('حُفظت حدود المنطقة'), 'ok'); done?.();
 }
 
