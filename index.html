@@ -14434,7 +14434,7 @@ async function mountCustomerMap(box, custs) {
   try { L = await loadLeaflet(); } catch { mapEl.innerHTML = `<div class="empty">${t('تعذر تحميل الخريطة. تأكد من الاتصال بالإنترنت ثم أعد فتح الصفحة')}</div>`; return; }
   if (!document.body.contains(mapEl)) return;
   mapEl.innerHTML = '';
-  const map = L.map(mapEl, { scrollWheelZoom: false }).setView([28.3, 30.8], 6);
+  const map = L.map(mapEl, MAP_SMOOTH).setView([28.3, 30.8], 6);
   mapBase(L, map);
   const layers = {};
   Object.keys(MAP_KINDS).forEach(k => { layers[k] = L.layerGroup().addTo(map); });
@@ -14547,7 +14547,7 @@ async function mountRegionMap(box, onChanged) {
   try { L = await loadLeaflet(); } catch { mapEl.innerHTML = `<div class="empty">${t('تعذر تحميل الخريطة. تأكد من الاتصال بالإنترنت ثم أعد فتح الصفحة')}</div>`; return; }
   if (!document.body.contains(mapEl)) return;
   mapEl.innerHTML = '';
-  const map = L.map(mapEl, { scrollWheelZoom: false }).setView([28.3, 30.8], 6);
+  const map = L.map(mapEl, MAP_SMOOTH).setView([28.3, 30.8], 6);
   mapBase(L, map);
   const mainLayer = L.layerGroup().addTo(map), subLayer = L.layerGroup(), custLayer = L.layerGroup().addTo(map), focusLayer = L.layerGroup().addTo(map);
   // بحث فوق الخريطة باسم المنطقة الرئيسية أو الفرعية أو كودها، وإن لم توجد منطقة بالاسم يُبحث عن المكان نفسه على الخريطة
@@ -14721,6 +14721,8 @@ async function mountRegionMap(box, onChanged) {
   box.__rmShow = showCode;
 }
 
+// تكبير وتصغير سلس بعجلة الماوس على اللاب توب (خطوات صغيرة بدل القفز مستوى كاملًا)، مع السحب والحركة بالماوس
+const MAP_SMOOTH = { scrollWheelZoom: true, zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 110, wheelDebounceTime: 25, inertia: true, zoomAnimation: true, fadeAnimation: true, markerZoomAnimation: true };
 // خلفية الخرائط: صور القمر الصناعي (المزارع والأراضي) مع أسماء المدن والقرى والطرق، ويمكن التبديل للخريطة العادية
 function mapBase(L, map) {
   const esri = p => `https://server.arcgisonline.com/ArcGIS/rest/services/${p}/MapServer/tile/{z}/{y}/{x}`;
@@ -14944,7 +14946,7 @@ function openMapPicker({ title, point, shape, center, poly, guide }) {
       const el = $('#mpMap', m.el);
       if (!el || done) return;
       el.innerHTML = '';
-      map = L.map(el, { scrollWheelZoom: true });
+      map = L.map(el, MAP_SMOOTH);
       mapBase(L, map);
       if (guide?.length >= 3) L.polygon(guide, { color: '#1d4ed8', weight: 2, dashArray: '4 6', fill: false, interactive: false }).addTo(map);
       vLayer = L.layerGroup().addTo(map);
