@@ -1999,6 +1999,10 @@ Object.assign(EN, {
   'شحن': 'Shipping',
   'تسليم مخازن': 'Warehouse pickup',
   // المأموريات والصلاحيات الجديدة
+  'اختر السائق': 'Choose the driver', 'تُضاف أسماء السائقين وتُحذف من الإعدادات ← القوائم': 'Drivers are added and removed from Settings → Lists', 'السائقون (المأموريات)': 'Drivers (missions)',
+  'وورد': 'Word', 'أرسل مأمورية {d} واتساب': 'Sent the mission of {d} by WhatsApp', 'تقرير وورد لمأمورية {d}': 'Word report for the mission of {d}', 'ملاحظة ختامية': 'Closing note',
+  'تقرير مأمورية': 'Mission report', 'بيانات المأمورية': 'Mission details', 'البيان': 'Item', 'مرتبط بـ': 'Linked to',
+  'تقرير وورد للفترة': 'Word report for the period', 'مراجعة المأموريات': 'Missions review', 'لا توجد مأموريات في هذه الفترة': 'No missions in this period', 'ملخص الفترة': 'Period summary', 'أيام الميدان': 'Field days',
   'الحضور والمأموريات': 'Attendance and missions', 'تسجيل المأموريات الميدانية': 'Record field missions', 'عرض مأموريات كل الموظفين وتقريرها الشهري': 'View all staff missions and the monthly report', 'اعتماد الأذونات والإجازات وعرض حضور الفريق وتصحيحه': 'Approve permissions and leave, view and correct team attendance',
   'المأموريات': 'Missions', 'مأمورية': 'Mission', 'مأمورية جديدة': 'New mission', 'مأمورياتي المفتوحة': 'My open missions', 'لا تملك صلاحية المأموريات': 'You do not have access to missions', 'لا توجد مأموريات في هذا الشهر': 'No missions this month',
   'المأمورية يوم عمل ميداني: وقت التحرك والسائق والسيارة، ومهام لعميل أو أكثر تُفتح منها نماذجها وتُحفظ في أقسامها، ونهاية اليوم وقت الوصول وعداد السيارة': 'A mission is a field work day: departure time, driver and car, tasks for one or more customers that open their own forms and are saved in their sections, and at the end of the day the arrival time and car odometer',
@@ -4809,7 +4813,8 @@ function migrateDB(db) {
   const v20 = migrateV20(db);
   const v21 = migrateV21(db);
   const v22 = migrateV22(db);
-  return v22 || v21 || v20 || v2 || v3 || v4 || v5 || v6 || v7 || v8 || v9 || v10 || v11 || v12 || v13 || v14 || v15 || v16 || v17 || v18 || v19;
+  const v23 = migrateV23(db);
+  return v23 || v22 || v21 || v20 || v2 || v3 || v4 || v5 || v6 || v7 || v8 || v9 || v10 || v11 || v12 || v13 || v14 || v15 || v16 || v17 || v18 || v19;
 }
 // الإصدار 20 (2026-12-15): بطلب الإدارة تُفتح لحساب م. منة الجوهري كل الصلاحيات (الإعدادات والمستخدمون والصلاحيات والفرق)،
 // وفريق د. محمود جمعة لا يرى مسؤوله تواصل أعضائه، والمتابعة المربوطة بالمكالمة تُستثنى منها حسابات م. شريف
@@ -4827,6 +4832,15 @@ function migrateV22(db) {
   db.attendance = db.attendance || [];
   db.leaves = db.leaves || [];
   db.missions = db.missions || [];
+  return true;
+}
+// الإصدار 23 (2026-12-30): قائمة السائقين للمأموريات، تُعدَّل من الإعدادات ← القوائم
+const MISSION_DRIVERS = ['الحاج يحيى', 'الشيخ وحيد'];
+function migrateV23(db) {
+  if ((db.version || 1) >= 23) return false;
+  db.version = 23;
+  const L = db.lists = db.lists || {};
+  L.driver = [...new Set([...(L.driver || []), ...MISSION_DRIVERS])];
   return true;
 }
 function migrateV21(db) {
@@ -11897,9 +11911,10 @@ function drawLists(sb, redraw) {
   DB.lists.customerCategory = DB.lists.customerCategory || [...CUSTOMER_CATEGORIES];
   DB.lists.removeReason = DB.lists.removeReason || [...REMOVE_REASONS];
   DB.lists.effortType = DB.lists.effortType || [...EFFORT_TYPES];
+  DB.lists.driver = DB.lists.driver || [...MISSION_DRIVERS];
   const used = new Set(liveCustomers().flatMap(c => c.crops));
   const removable = c => !used.has(c.name) && !Object.keys(c.plant).length && !Object.keys(c.harvest).length;
-  sb.innerHTML = `<div class="cols2">${editor('customerCategory', 'تصنيفات العملاء')}${editor('source', 'مصادر المعرفة')}${editor('distributorType', 'تصنيفات الموزعين')}${editor('irrigation', 'أنواع الري')}${editor('waterSource', 'مصادر المياه')}${editor('ticketType', 'أنواع طلبات الدعم')}${editor('removeReason', 'أسباب استبعاد العملاء')}${editor('effortType', 'أنواع الجهود التسويقية')}</div>
+  sb.innerHTML = `<div class="cols2">${editor('customerCategory', 'تصنيفات العملاء')}${editor('source', 'مصادر المعرفة')}${editor('distributorType', 'تصنيفات الموزعين')}${editor('irrigation', 'أنواع الري')}${editor('waterSource', 'مصادر المياه')}${editor('ticketType', 'أنواع طلبات الدعم')}${editor('removeReason', 'أسباب استبعاد العملاء')}${editor('effortType', 'أنواع الجهود التسويقية')}${editor('driver', 'السائقون (المأموريات)')}</div>
   <div class="card mt"><h3>${t('المحاصيل وأشجار الفاكهة')}</h3><p class="muted" style="margin-top:0">${t('كل محصول يُسجَّل وحده. يمكن حذف المحصول غير المستخدم الذي لا توجد له مواعيد زراعة أو حصاد')}</p>
   ${groupCrops(DB.crops.map(c => c.name)).map(([g, names]) => `<div class="field"><label>${esc(t(g))} <span class="muted">(${names.length})</span></label><div class="chips">${names.map(n => { const c = DB.crops.find(x => x.name === n); return removable(c) ? `<button class="chip" data-del-crop="${esc(n)}" aria-label="${t('حذف')} ${esc(tv(n))}">${esc(tv(n))} <span class="x">×</span></button>` : `<span class="chip">${esc(tv(n))}</span>`; }).join('')}</div></div>`).join('')}
   <div class="filters mt"><input class="inp" id="ncrop" placeholder="${t('اسم المحصول')}"><select class="inp" id="ncg" aria-label="${t('التصنيف')}">${opts(CROP_GROUPS.map(g => [g[0], t(g[0])]), CROP_GROUPS[0][0])}</select><button class="btn sm" id="addCrop">${t('إضافة')}</button></div></div>`;
@@ -16387,7 +16402,12 @@ const missionKm = m => m.kmEnd && m.kmStart && +m.kmEnd >= +m.kmStart ? +m.kmEnd
 const missionTaskName = k => k.type === 'custom' || (k.type === 'marketing' && k.name) ? k.name || t(MISSION_TASKS[k.type].l) : t(MISSION_TASKS[k.type]?.l || k.type);
 const missionPill = m => `<span class="pill ${m.status === 'closed' ? 'p-green' : m.date < today() ? 'p-orange' : 'p-blue'}">${t(m.status === 'closed' ? 'انتهت' : m.date < today() ? 'لم تُغلق' : 'جارية')}</span>`;
 const kv = (k, v) => `<div><div class="k">${t(k)}</div><div class="val">${v}</div></div>`;
-const missionState = { month: '', user: '' };
+const missionState = { month: '', from: '', to: '', user: '' };
+// الفترة: شهر (افتراضيًا الشهر الحالي) أو من تاريخ إلى تاريخ
+const missionRange = () => !!(missionState.from || missionState.to);
+const missionInPeriod = d => missionRange() ? (!missionState.from || d >= missionState.from) && (!missionState.to || d <= missionState.to) : String(d).slice(0, 7) === missionState.month;
+const missionPeriodLabel = () => missionRange() ? t('من {a} إلى {b}', { a: missionState.from ? fmtDate(missionState.from) : '…', b: missionState.to ? fmtDate(missionState.to) : '…' }) : monthLabel(missionState.month);
+const missionPeriodKey = () => missionRange() ? `${missionState.from || ''}_${missionState.to || ''}` : missionState.month;
 const nowHM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const missionLog = (m, text) => { m.log = [...(m.log || []), { at: nowStamp(), by: ME.id, text }]; };
 const micField = (id, label, val = '', req) => `<div class="field"><label>${t(label)}${req ? ' <span class="req">*</span>' : ''}</label><div class="mic-box mic-inline"><button type="button" class="mic" id="${id}Mic" aria-label="${t('تسجيل صوتي')}">🎙</button><div class="mic-status" id="${id}St"></div></div><textarea class="inp" id="${id}" rows="2">${esc(val)}</textarea></div>`;
@@ -16400,21 +16420,24 @@ function viewMissions(root, sub) {
   if (sub) { const m = missions().find(x => x.id === decodeURIComponent(sub)); if (m && missionVisible(m)) openMission(m.id, () => { location.hash = '#/missions'; }); }
   const all = missions().filter(missionVisible);
   const others = [...new Set(all.map(m => m.userId))].filter(id => id !== ME.id);
-  const list = all.filter(m => m.date.slice(0, 7) === st.month && (!st.user || m.userId === st.user)).sort((a, b) => b.date.localeCompare(a.date) || String(b.start).localeCompare(String(a.start)));
+  const list = all.filter(m => missionInPeriod(m.date) && (!st.user || m.userId === st.user)).sort((a, b) => b.date.localeCompare(a.date) || String(b.start).localeCompare(String(a.start)));
   const tasks = list.flatMap(m => m.tasks || []);
   const open = all.filter(m => m.userId === ME.id && m.status !== 'closed').sort((a, b) => b.date.localeCompare(a.date));
-  root.innerHTML = `<div class="page-head"><h1>${t('المأموريات')}</h1><span class="spacer"></span>${canCreateMission() ? `<button class="btn primary" id="msNew">＋ ${t('مأمورية جديدة')}</button>` : ''}<button class="btn" id="msDoc">⬇ ${t('تقرير وورد الشهري')}</button>
+  root.innerHTML = `<div class="page-head"><h1>${t('المأموريات')}</h1><span class="spacer"></span>${canCreateMission() ? `<button class="btn primary" id="msNew">＋ ${t('مأمورية جديدة')}</button>` : ''}<button class="btn" id="msDoc">⬇ ${t('تقرير وورد للفترة')}</button>
     <div class="hint">${t('المأمورية يوم عمل ميداني: وقت التحرك والسائق والسيارة، ومهام لعميل أو أكثر تُفتح منها نماذجها وتُحفظ في أقسامها، ونهاية اليوم وقت الوصول وعداد السيارة')}</div></div>
     ${open.length ? `<div class="section-bar">${t('مأمورياتي المفتوحة')}</div>${open.map(m => `<div class="card click row-card" data-ms="${m.id}"><div class="grow"><b>${fmtDate(m.date)} · ${t('تحرك {t}', { t: m.start || '—' })}</b> ${missionPill(m)}<div class="muted">${esc([m.driver, m.car].filter(Boolean).join(' · '))}</div></div><div class="kpi-mini"><b>${(m.tasks || []).filter(k => k.done).length}</b> / ${(m.tasks || []).length}<div class="muted" style="font-size:12px">${t('مهام')}</div></div></div>`).join('')}` : ''}
-    <div class="filters"><label class="muted" for="msMonth">${t('الشهر')}</label><input class="inp" type="month" id="msMonth" value="${st.month}" style="width:auto">${others.length ? `<select class="inp" id="msUser" style="width:auto"><option value="">${t('كل الموظفين')}</option>${[ME.id, ...others].map(id => `<option value="${id}" ${st.user === id ? 'selected' : ''}>${esc(userName(id))}</option>`).join('')}</select>` : ''}</div>
+    <div class="section-bar">${t('مراجعة المأموريات')} · ${esc(missionPeriodLabel())}</div><div class="filters"><button class="chip ${!missionRange() && st.month === today().slice(0, 7) ? 'on' : ''}" data-msp="cur">${t('هذا الشهر')}</button><button class="chip ${!missionRange() && st.month === addMonths(today().slice(0, 7) + '-15', -1).slice(0, 7) ? 'on' : ''}" data-msp="prev">${t('الشهر الماضي')}</button><label class="muted" for="msMonth">${t('الشهر')}</label><input class="inp" type="month" id="msMonth" value="${missionRange() ? '' : st.month}" style="width:auto"><label class="muted">${t('من')}</label><input class="inp" type="date" id="msFrom" value="${st.from}" style="width:auto"><label class="muted">${t('إلى')}</label><input class="inp" type="date" id="msTo" value="${st.to}" style="width:auto">${others.length ? `<select class="inp" id="msUser" style="width:auto"><option value="">${t('كل الموظفين')}</option>${[ME.id, ...others].map(id => `<option value="${id}" ${st.user === id ? 'selected' : ''}>${esc(userName(id))}</option>`).join('')}</select>` : ''}</div>
     <div class="kpis"><div class="kpi"><div class="l">${t('المأموريات')}</div><div class="v">${list.length}</div><div class="d">${t('انتهت: {n}', { n: list.filter(m => m.status === 'closed').length })}</div></div>
       <div class="kpi ok"><div class="l">${t('المهام المنفذة')}</div><div class="v">${tasks.filter(k => k.done).length} / ${tasks.length}</div><div class="d">${t('غير مخططة: {n}', { n: tasks.filter(k => k.unplanned).length })}</div></div>
       <div class="kpi"><div class="l">${t('العملاء')}</div><div class="v">${new Set(tasks.map(k => k.customerId).filter(Boolean)).size}</div></div>
       <div class="kpi"><div class="l">${t('الكيلومترات')}</div><div class="v">${list.reduce((s, m) => s + missionKm(m), 0).toLocaleString('en-US')}</div></div></div>
-    ${list.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('التاريخ')}</th><th>${t('الموظف')}</th><th>${t('التحرك ← الوصول')}</th><th>${t('السائق والسيارة')}</th><th>${t('المهام')}</th><th>${t('العملاء')}</th><th>${t('كم')}</th><th>${t('الحالة')}</th></tr></thead><tbody>${list.map(m => `<tr class="click" data-ms="${m.id}"><td>${fmtDate(m.date)}</td><td><b>${esc(userName(m.userId))}</b></td><td>${esc(m.start || '—')} ← ${esc(m.back || '—')}</td><td>${esc([m.driver, m.car].filter(Boolean).join(' · ') || '—')}</td><td>${esc([...new Set((m.tasks || []).map(missionTaskName))].join('، ') || '—')} <span class="muted">(${(m.tasks || []).filter(k => k.done).length}/${(m.tasks || []).length})</span></td><td>${new Set((m.tasks || []).map(k => k.customerId).filter(Boolean)).size}</td><td>${missionKm(m) || '—'}</td><td>${missionPill(m)}</td></tr>`).join('')}</tbody></table></div>` : `<div class="card empty">${t('لا توجد مأموريات في هذا الشهر')}</div>`}`;
+    ${list.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('التاريخ')}</th><th>${t('الموظف')}</th><th>${t('التحرك ← الوصول')}</th><th>${t('السائق والسيارة')}</th><th>${t('المهام')}</th><th>${t('العملاء')}</th><th>${t('كم')}</th><th>${t('الحالة')}</th></tr></thead><tbody>${list.map(m => `<tr class="click" data-ms="${m.id}"><td>${fmtDate(m.date)}</td><td><b>${esc(userName(m.userId))}</b></td><td>${esc(m.start || '—')} ← ${esc(m.back || '—')}</td><td>${esc([m.driver, m.car].filter(Boolean).join(' · ') || '—')}</td><td>${esc([...new Set((m.tasks || []).map(missionTaskName))].join('، ') || '—')} <span class="muted">(${(m.tasks || []).filter(k => k.done).length}/${(m.tasks || []).length})</span></td><td>${new Set((m.tasks || []).map(k => k.customerId).filter(Boolean)).size}</td><td>${missionKm(m) || '—'}</td><td>${missionPill(m)}</td></tr>`).join('')}</tbody></table></div>` : `<div class="card empty">${t('لا توجد مأموريات في هذه الفترة')}</div>`}${missionsByUserHtml(list)}`;
   const nb = $('#msNew', root); if (nb) nb.onclick = () => openMissionForm(null, id => openMission(id, redraw));
   $('#msDoc', root).onclick = () => missionsDocx(list);
-  $('#msMonth', root).onchange = e => { st.month = e.target.value || today().slice(0, 7); redraw(); };
+  $('#msMonth', root).onchange = e => { st.month = e.target.value || today().slice(0, 7); st.from = st.to = ''; redraw(); };
+  $('#msFrom', root).onchange = e => { st.from = e.target.value; redraw(); };
+  $('#msTo', root).onchange = e => { st.to = e.target.value; redraw(); };
+  $$('[data-msp]', root).forEach(b => b.onclick = () => { st.from = st.to = ''; st.month = b.dataset.msp === 'prev' ? addMonths(today().slice(0, 7) + '-15', -1).slice(0, 7) : today().slice(0, 7); redraw(); });
   const us = $('#msUser', root); if (us) us.onchange = () => { st.user = us.value; redraw(); };
   $$('[data-ms]', root).forEach(el => el.onclick = () => openMission(el.dataset.ms, redraw));
 }
@@ -16422,10 +16445,10 @@ function viewMissions(root, sub) {
 // بيانات المأمورية: جديدة أو تعديل
 function openMissionForm(id, onDone) {
   const m0 = id ? missions().find(x => x.id === id) : null;
-  const cars = [...new Set(missions().map(x => x.car).filter(Boolean))], drivers = [...new Set(missions().map(x => x.driver).filter(Boolean))];
+  const cars = [...new Set(missions().map(x => x.car).filter(Boolean))];
   const md = openModal({ title: t(m0 ? 'تعديل بيانات المأمورية' : 'مأمورية جديدة'), body: `<div class="grid2"><div class="field"><label>${t('التاريخ')}</label><input class="inp" type="date" id="msD" value="${m0?.date || today()}"></div>
       <div class="field"><label>${t('وقت التحرك')}</label><input class="inp" type="time" id="msS" value="${m0?.start || nowHM()}"></div>
-      <div class="field"><label>${t('اسم السائق')}</label><input class="inp" id="msDr" list="msDrL" value="${esc(m0?.driver || '')}"><datalist id="msDrL">${drivers.map(x => `<option value="${esc(x)}">`).join('')}</datalist></div>
+      <div class="field"><label>${t('اسم السائق')}</label><select class="inp" id="msDr">${opts([...new Set([...(DB.lists.driver || MISSION_DRIVERS), ...(m0?.driver ? [m0.driver] : [])])].map(x => [x, x]), m0?.driver || '', t('اختر السائق'))}</select><small class="muted">${t('تُضاف أسماء السائقين وتُحذف من الإعدادات ← القوائم')}</small></div>
       <div class="field"><label>${t('نوع السيارة')}</label><input class="inp" id="msCar" list="msCarL" value="${esc(m0?.car || '')}" placeholder="${t('مثال: نصف نقل، ملاكي')}"><datalist id="msCarL">${cars.map(x => `<option value="${esc(x)}">`).join('')}</datalist></div>
       <div class="field"><label>${t('عداد السيارة عند التحرك (اختياري)')}</label><input class="inp" type="number" min="0" id="msK0" value="${esc(m0?.kmStart || '')}"></div></div>
     ${m0 ? '' : `<small class="muted">${t('بعد الحفظ تُضاف مهام المأمورية، ويمكن إضافة مهام أخرى أثناء الطريق')}</small>`}`,
@@ -16474,7 +16497,9 @@ function openMission(id, onDone) {
       <div class="section-bar">${t('المهام الأولية')} (${prim.length})</div>${prim.map(taskRow).join('') || `<div class="muted">—</div>`}
       <div class="section-bar">${t('المهام الإضافية')} (${extra.length})</div>${extra.map(taskRow).join('') || `<div class="muted">—</div>`}
       ${(m.log || []).length ? `<details class="mt"><summary>${t('سجل المأمورية')} (${m.log.length})</summary><div class="muted">${m.log.map(l => `${fmtDT(l.at)} · ${esc(userName(l.by))}: ${esc(l.text)}`).join('<br>')}</div></details>` : ''}`,
-    footer: ed ? `${m.status !== 'closed' ? `<button class="btn primary" id="mAdd">＋ ${t('مهمة')}</button><button class="btn" id="mEnd">🏁 ${t('إنهاء المأمورية')}</button>` : ''}<button class="btn" id="mEdit">${t('تعديل البيانات')}</button>` : '' });
+    footer: `${ed ? `${m.status !== 'closed' ? `<button class="btn primary" id="mAdd">＋ ${t('مهمة')}</button><button class="btn" id="mEnd">🏁 ${t('إنهاء المأمورية')}</button>` : ''}<button class="btn" id="mEdit">${t('تعديل البيانات')}</button>` : ''}<button class="btn" id="mWa">💬 ${t('واتساب')}</button><button class="btn" id="mDoc">⬇ ${t('وورد')}</button>` });
+  $('#mWa', md.el).onclick = () => { shareWhatsAppText(missionText(m)); audit('export', 'mission', m.id, 'أرسل مأمورية {d} واتساب', { d: fmtDate(m.date) }); };
+  $('#mDoc', md.el).onclick = () => missionDocx(m);
   const byId = kid => tasks.find(k => k.id === kid);
   $('#mAdd', md.el) && ($('#mAdd', md.el).onclick = () => { md.close(); openMissionTask(m, () => openMission(id, onDone)); });
   $('#mEnd', md.el) && ($('#mEnd', md.el).onclick = () => { md.close(); closeMission(m, () => openMission(id, onDone)); });
@@ -16596,27 +16621,54 @@ function closeMission(m, onDone) {
   };
 }
 
+// بيانات مأمورية واحدة كرسالة واتساب: البيانات الأساسية وكل مهمة بعميلها وحالتها وملاحظتها
+function missionText(m) {
+  const head = [`*${t('مأمورية')} ${fmtDate(m.date)}* · ${userName(m.userId)}`, `${t('وقت التحرك')}: ${m.start || '—'}`, m.driver ? `${t('اسم السائق')}: ${m.driver}` : '', m.car ? `${t('نوع السيارة')}: ${m.car}` : '',
+    m.status === 'closed' ? `${t('الوصول إلى الشركة')}: ${m.back || '—'}${missionKm(m) ? ` · ${t('المسافة')}: ${missionKm(m)} ${t('كم')}` : ''}` : `${t('الحالة')}: ${t('جارية')}`].filter(Boolean);
+  const tasks = (m.tasks || []).map((k, i) => { const c = custById(k.customerId), o = k.orderId ? DB.orders.find(x => x.id === k.orderId) : null;
+    return [`${i + 1}. ${missionTaskName(k)}${k.unplanned ? ` (${t('غير مخططة')})` : ''} · ${k.done ? `✅ ${t('تم التنفيذ')}` : `⏳ ${t('لم تُنفذ')}`}`, c ? `   ${t('العميل')}: ${c.name} (${c.code || ''}) · ${custLocation(c)}` : '', o ? `   ${t('الطلبية')}: ${o.no}` : '', k.note ? `   ${t('ملاحظة')}: ${k.note}` : ''].filter(Boolean).join('\n'); });
+  return [...head, '', `*${t('المهام')}* (${(m.tasks || []).filter(k => k.done).length}/${(m.tasks || []).length})`, ...(tasks.length ? tasks : ['—']), ...(m.endNote ? ['', `${t('ملاحظة ختامية')}: ${m.endNote}`] : [])].join('\n');
+}
+async function missionDocx(m) {
+  const rows = (m.tasks || []).map(k => { const c = custById(k.customerId), o = k.orderId ? DB.orders.find(x => x.id === k.orderId) : null; return [missionTaskName(k) + (k.unplanned ? ` (${t('غير مخططة')})` : ''), c ? `${c.name} · ${custLocation(c)}` : '', o?.no || (k.linkId ? t(MISSION_LINKS[k.linkKind]) : ''), t(k.done ? 'تم التنفيذ' : 'لم تُنفذ'), k.note || '']; });
+  const sections = [
+    { heading: t('بيانات المأمورية'), table: { head: [t('البيان'), t('القيمة')], rows: [[t('الموظف'), userName(m.userId)], [t('التاريخ'), fmtDate(m.date)], [t('وقت التحرك'), m.start || ''], [t('اسم السائق'), m.driver || ''], [t('نوع السيارة'), m.car || ''], [t('عداد التحرك'), m.kmStart || ''], [t('الوصول إلى الشركة'), m.back || ''], [t('عداد الوصول'), m.kmEnd || ''], [t('المسافة'), missionKm(m) ? `${missionKm(m)} ${t('كم')}` : ''], [t('الحالة'), t(m.status === 'closed' ? 'انتهت' : 'جارية')]].filter(r => r[1] !== '') } },
+    { heading: `${t('المهام')} (${(m.tasks || []).filter(k => k.done).length}/${(m.tasks || []).length})`, table: { head: [t('المهمة'), t('العميل'), t('مرتبط بـ'), t('الحالة'), t('ملاحظة')], rows } },
+    ...(m.endNote ? [{ heading: t('ملاحظة ختامية'), text: m.endNote }] : []),
+  ];
+  const blob = await buildReportDocx({ title: t('تقرير مأمورية'), subtitle: `${userName(m.userId)} · ${fmtDate(m.date)}`, sections });
+  downloadBlob(blob, `${t('تقرير مأمورية')} - ${userName(m.userId)} - ${m.date}.docx`);
+  audit('export', 'mission', m.id, 'تقرير وورد لمأمورية {d}', { d: fmtDate(m.date) });
+  toast(t('تم إنشاء التقرير'), 'ok');
+}
 // تقرير وورد شهري بهوية دلتا ووتر لكل المأموريات المعروضة (الشهر والموظف المختاران)
 async function missionsDocx(list) {
-  if (!list.length) { toast(t('لا توجد مأموريات في هذا الشهر'), 'err'); return; }
+  if (!list.length) { toast(t('لا توجد مأموريات في هذه الفترة'), 'err'); return; }
   const st = missionState, tasks = list.flatMap(m => (m.tasks || []).map(k => ({ m, k })));
   const users = [...new Set(list.map(m => m.userId))];
   const scope = st.user ? userName(st.user) : users.length === 1 ? userName(users[0]) : t('كل الموظفين');
   const byType = Object.keys(MISSION_TASKS).map(ty => { const x = tasks.filter(r => r.k.type === ty); return [t(MISSION_TASKS[ty].l), x.length, x.filter(r => r.k.done).length, x.filter(r => r.k.unplanned).length]; }).filter(r => r[1]);
   const sections = [
-    { heading: t('ملخص الشهر'), kpis: [[t('المأموريات'), list.length], [t('المهام المنفذة'), `${tasks.filter(r => r.k.done).length}/${tasks.length}`], [t('العملاء'), new Set(tasks.map(r => r.k.customerId).filter(Boolean)).size], [t('الكيلومترات'), list.reduce((s, m) => s + missionKm(m), 0)]] },
+    { heading: t('ملخص الفترة'), kpis: [[t('المأموريات'), list.length], [t('المهام المنفذة'), `${tasks.filter(r => r.k.done).length}/${tasks.length}`], [t('العملاء'), new Set(tasks.map(r => r.k.customerId).filter(Boolean)).size], [t('الكيلومترات'), list.reduce((s, m) => s + missionKm(m), 0)]] },
     ...(users.length > 1 ? [{ heading: t('المأموريات حسب الموظف'), chart: { horizontal: true, rows: users.map(u => [userName(u), list.filter(m => m.userId === u).length]) },
       table: { head: [t('الموظف'), t('المأموريات'), t('المهام'), t('المنفذة'), t('كم')], rows: users.map(u => { const ms = list.filter(m => m.userId === u), ks = ms.flatMap(m => m.tasks || []); return [userName(u), ms.length, ks.length, ks.filter(k => k.done).length, ms.reduce((s, m) => s + missionKm(m), 0)]; }) } }] : []),
     { heading: t('المهام حسب النوع'), table: { head: [t('النوع'), t('العدد'), t('المنفذة'), t('غير مخططة')], rows: byType } },
     { heading: t('المأموريات'), table: { head: [t('التاريخ'), t('الموظف'), t('التحرك'), t('الوصول'), t('السائق'), t('السيارة'), t('كم'), t('المهام')], rows: list.slice().sort((a, b) => a.date.localeCompare(b.date)).map(m => [fmtDate(m.date), userName(m.userId), m.start || '', m.back || '', m.driver || '', m.car || '', missionKm(m) || '', `${(m.tasks || []).filter(k => k.done).length}/${(m.tasks || []).length}`]) } },
     { heading: t('تفاصيل المهام'), table: { head: [t('التاريخ'), t('الموظف'), t('المهمة'), t('العميل'), t('الحالة'), t('ملاحظة')], rows: tasks.sort((a, b) => a.m.date.localeCompare(b.m.date)).map(({ m, k }) => [fmtDate(m.date), userName(m.userId), missionTaskName(k) + (k.unplanned ? ` (${t('غير مخططة')})` : ''), custById(k.customerId)?.name || '', t(k.done ? 'تم التنفيذ' : 'لم تُنفذ'), k.note || '']) } },
   ];
-  const blob = await buildReportDocx({ title: t('تقرير المأموريات الشهري'), subtitle: `${scope} · ${monthLabel(st.month)}`, sections });
-  downloadBlob(blob, `${t('تقرير المأموريات')} - ${scope} - ${st.month}.docx`);
-  audit('export', 'mission', null, 'تقرير وورد للمأموريات: {s} {m}', { s: scope, m: st.month });
+  const blob = await buildReportDocx({ title: t('تقرير المأموريات'), subtitle: `${scope} · ${missionPeriodLabel()}`, sections });
+  downloadBlob(blob, `${t('تقرير المأموريات')} - ${scope} - ${missionPeriodKey()}.docx`);
+  audit('export', 'mission', null, 'تقرير وورد للمأموريات: {s} {m}', { s: scope, m: missionPeriodLabel() });
   toast(t('تم إنشاء التقرير'), 'ok');
 }
 
+// مراجعة الفترة حسب الموظف (لمن يرى مأموريات غيره): عدد المأموريات والأيام والمهام والعملاء والكيلومترات
+function missionsByUserHtml(list) {
+  const users = [...new Set(list.map(m => m.userId))];
+  if (users.length < 2 && !canSeeAllMissions()) return '';
+  if (!users.length) return '';
+  return `<div class="section-bar">${t('المأموريات حسب الموظف')}</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('الموظف')}</th><th>${t('المأموريات')}</th><th>${t('أيام الميدان')}</th><th>${t('المهام المنفذة')}</th><th>${t('غير مخططة')}</th><th>${t('العملاء')}</th><th>${t('الكيلومترات')}</th></tr></thead><tbody>${users.map(u => { const ms = list.filter(m => m.userId === u), ks = ms.flatMap(m => m.tasks || []); return `<tr><td><b>${esc(userName(u))}</b></td><td>${ms.length}</td><td>${new Set(ms.map(m => m.date)).size}</td><td>${ks.filter(k => k.done).length} / ${ks.length}</td><td>${ks.filter(k => k.unplanned).length}</td><td>${new Set(ks.map(k => k.customerId).filter(Boolean)).size}</td><td>${ms.reduce((s, m) => s + missionKm(m), 0).toLocaleString('en-US')}</td></tr>`; }).join('')}</tbody></table></div>`;
+}
 </script>
 <script>
 // ------- "Dropy": المساعد الخاص بدلتا ووتر داخل الـ CRM -------
