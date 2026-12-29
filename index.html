@@ -1987,6 +1987,15 @@ Object.assign(EN, {
   'مستلزمات تركيب': 'Installation supplies',
   'توريد': 'Direct delivery',
   'شحن': 'Shipping',
+  'تسليم مخازن': 'Warehouse pickup',
+  'ضريبة (اختياري)': 'Tax (optional)',
+  'الضريبة': 'Tax',
+  'نسبة الضريبة %': 'Tax rate %',
+  'على السعر الأصلي': 'On the list price',
+  'بعد الخصم': 'After discount',
+  'إنقاص': 'Decrease',
+  'زيادة': 'Increase',
+  'حسب مكان المزرعة لا رقم الهاتف: إذا كانت المزرعة في مصر فاختر «محلي» حتى لو كان الرقم دوليًا، ويُكتب الرقم الدولي بمفتاح الدولة (مثل +966)': 'Based on where the farm is, not the phone number: if the farm is in Egypt choose "Local" even with an international number, and write that number with its country code (such as +966)',
   'طريقة التسليم': 'Delivery method',
   'اسم شركة الشحن (اختياري)': 'Shipping company (optional)',
   'مصاريف (تركيب أو مستلزمات)': 'Extra charges (installation or supplies)',
@@ -2790,6 +2799,9 @@ function refreshCalls(force) {
 function egPhoneWarn(v) {
   let d = String(v || '').replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\D/g, '');
   if (!d) return '';
+  // رقم بمفتاح دولة غير مصر (يبدأ بـ + أو 00): عميل مزرعته في مصر ورقمه أجنبي، فلا يُطبَّق عليه طول الموبايل المصري
+  const raw = String(v || '').replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/[\s\-().]/g, '');
+  if (/^(\+|00)/.test(raw) && !/^(\+|00)20/.test(raw)) return '';
   if (d.startsWith('0020')) d = '0' + d.slice(4); else if (d.startsWith('20') && d.length > 11) d = '0' + d.slice(2);
   if (d.length < 11) return t('الرقم ناقص: {n} أرقام فقط، ورقم الموبايل المصري 11 رقمًا يبدأ بـ 01', { n: d.length });
   if (d.length > 11) return t('الرقم زائد: {n} رقمًا، ورقم الموبايل المصري 11 رقمًا فقط يبدأ بـ 01', { n: d.length });
@@ -3785,7 +3797,8 @@ function watersFields(list) {
   return { waters, waterSource: [...new Set(waters.map(w => w.source).filter(Boolean))].join(' + '), salinity };
 }
 function devicesFields(list) {
-  const devices = (list || []).filter(x => x.type).map(x => ({ type: x.type, size: x.size || '', qty: Math.max(1, parseInt(x.qty, 10) || 1) }));
+  // mk: قائمة أسعار الجهاز (مصر أو الخارج) عندما يختار رجل البيع لعميل دولي سعرًا من قائمة مصر
+  const devices = (list || []).filter(x => x.type).map(x => ({ type: x.type, size: x.size || '', qty: Math.max(1, parseInt(x.qty, 10) || 1), ...(x.mk === 'egypt' || x.mk === 'intl' ? { mk: x.mk } : {}) }));
   return { devices, deviceType: devices[0]?.type || '', deviceSize: devices[0]?.size || '' };
 }
 const waterText = list => list.map(w => [tv(w.source), w.salinity].filter(Boolean).join(': ')).join('، ');
@@ -4151,9 +4164,13 @@ const fx = o => o.currency === 'USD' ? (DB.settings.usdRate || 1) : 1;
 const EXTRA_KINDS = { freight: 'ناولون', install: 'تركيب', supplies: 'مستلزمات تركيب' };
 const orderExtras = o => (o?.extras || []).filter(x => EXTRA_KINDS[x.k]);
 const extrasTotal = o => orderExtras(o).reduce((s, x) => s + (+x.price || 0), 0);
-const orderDevicesTotal = o => Math.max(0, (+o.total || 0) - extrasTotal(o));
+// الضريبة الاختيارية: نسبة تُحسب على السعر الأصلي للأجهزة أو بعد الخصم، وتُضاف إلى المطلوب ولا تدخل في قيمة المبيعات
+const TAX_BASES = { gross: 'على السعر الأصلي', net: 'بعد الخصم' };
+const orderTax = o => Math.max(0, +o?.tax?.amount || 0);
+const taxText = o => orderTax(o) ? `${+o.tax.pct}% ${t(TAX_BASES[o.tax.on] || TAX_BASES.net)}` : '';
+const orderDevicesTotal = o => Math.max(0, (+o.total || 0) - extrasTotal(o) - orderTax(o));
 const extrasText = o => orderExtras(o).map(x => `${t(EXTRA_KINDS[x.k])}${x.note ?` (${x.note})` : ''}${+x.price ? `: ${money(x.price)}` : ''}`).join(' + ');
-const DELIVERY_MODES = { supply: 'توريد', ship: 'شحن' };
+const DELIVERY_MODES = { supply: 'توريد', ship: 'شحن', warehouse: 'تسليم مخازن' };
 const deliveryText = o => o?.delivery?.mode ? `${t(DELIVERY_MODES[o.delivery.mode])}${o.delivery.company ? ` · ${o.delivery.company}` : ''}` : '';
 const orderValue = o => orderDevicesTotal(o) * fx(o);
 // المحصّل: النقدي كله، أو المقدم + المسدد من كل قسط (الكلي والجزئي)
@@ -6215,22 +6232,28 @@ const exhibitionError = (source, name) => source === EXHIBITION && !String(name 
 const viaId = (via, source) => via.newName ? findOrCreateDistributor(via.newName, source) : via.id || '';
 // الأجهزة حسب سوق العميل: داخل مصر بالجنيه وخارجها بالدولار، مع السعر الحالي من قائمة الأسعار
 // قائمة واحدة بكل جهاز (المقاس + الموديل) مجمّعة حسب المقاس، بالسعر الحالي من قائمة الأسعار
+// العميل الدولي (رقمه أو مكانه خارج مصر) تظهر له أسعار مصر أيضًا كمجموعة ثانية، لأن مزرعته قد تكون في مصر.
+// كل جهاز يُحفظ بقائمة أسعاره (mk)، لأن الموديل نفسه قد يوجد في القائمتين بسعرين مختلفين
+const devMarket = (d, x) => x.mk === 'intl' || x.mk === 'egypt' ? x.mk : (d.market || 'egypt');
 function deviceOptions(d, x = { type: d.deviceType, size: d.deviceSize }) {
-  const list = productsFor(d.domainId, d.market || 'egypt').sort(productSort);
-  const cur = x.type ? `${x.type}||${x.size || ''}` : '';
-  const groups = [];
-  list.forEach(p => {
-    const g = MODEL_RX.test(p.type) ? tv(p.size) : t('أجهزة أخرى');
-    let grp = groups.find(x => x[0] === g);
-    if (!grp) groups.push(grp = [g, []]);
-    grp[1].push(p);
-  });
+  const own = d.market || 'egypt', markets = own === 'intl' ? ['intl', 'egypt'] : ['egypt'];
+  const cur = x.type ? `${x.type}||${x.size || ''}||${devMarket(d, x)}` : '';
   let found = false;
-  const html = groups.map(([g, ps]) => `<optgroup label="${esc(g)}">${ps.map(p => {
-    const v = `${p.type}||${p.size}`;
-    if (v === cur) found = true;
-    return `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(productLabel(p))} · ${money(p.price)} ${curName(productCurrency(p))}</option>`;
-  }).join('')}</optgroup>`).join('');
+  const html = markets.map(mk => {
+    const list = productsFor(d.domainId, mk).sort(productSort), groups = [];
+    list.forEach(p => {
+      const g = MODEL_RX.test(p.type) ? tv(p.size) : t('أجهزة أخرى');
+      let grp = groups.find(y => y[0] === g);
+      if (!grp) groups.push(grp = [g, []]);
+      grp[1].push(p);
+    });
+    const pre = markets.length > 1 ? `${t(PRODUCT_MARKETS[mk])} · ` : '';
+    return groups.map(([g, ps]) => `<optgroup label="${esc(pre + g)}">${ps.map(p => {
+      const v = `${p.type}||${p.size}||${mk}`;
+      if (v === cur) found = true;
+      return `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(productLabel(p))} · ${money(p.price)} ${curName(productCurrency(p))}</option>`;
+    }).join('')}</optgroup>`).join('');
+  }).join('');
   // الجهاز المسجل سابقًا يبقى ظاهرًا حتى لو أُوقف، فلا يُمسح عند حفظ التعديل
   const old = cur && !found ? `<option value="${esc(cur)}" selected>${esc(deviceName(x.type, x.size))}</option>` : '';
   return `<option value="">${t('اختر')}</option>${old}${html}`;
@@ -6257,8 +6280,8 @@ function bindDevice(root, d) {
 }
 // إجمالي سعر الأجهزة المطلوبة (من قائمة الأسعار الحالية) لحساب المتبقي بعد المقدم في جدول الأقساط
 function devicesTotal(root, d) {
-  const list = productsFor(d.domainId, d.market || 'egypt');
-  return readDevices(root).reduce((s, x) => { const p = list.find(p => p.type === x.type && p.size === x.size); return s + (p ? +p.price || 0 : 0) * Math.max(1, +x.qty || 1); }, 0);
+  const cur = (d.market || 'egypt') === 'intl' ? 'USD' : 'EGP';
+  return readDevices(root).reduce((s, x) => { const p = productsFor(d.domainId, devMarket(d, x)).find(p => p.type === x.type && p.size === x.size); return s + (p ? productPrice(p, cur) : 0) * Math.max(1, +x.qty || 1); }, 0);
 }
 // جدول أقساط العميل في نموذج التعديل: يظهر عند اختيار "تقسيط"، بعدد الأقساط وتاريخ كل قسط ومبلغه (نفس محرر جدول الطلبية)
 function bindCustPlan(root, c) {
@@ -6295,8 +6318,8 @@ function bindCustPlan(root, c) {
   };
 }
 const readDevices = root => $$('#drows .multi-row', root).map(r => {
-  const [type = '', size = ''] = ($('[data-dv]', r).value || '').split('||');
-  return { type, size, qty: $('[data-dq]', r).value };
+  const [type = '', size = '', mk = ''] = ($('[data-dv]', r).value || '').split('||');
+  return { type, size, qty: $('[data-dq]', r).value, ...(mk ? { mk } : {}) };
 }).filter(x => x.type);
 // مصادر المياه: أكثر من مصدر للعميل (مثل بئر وصرف زراعي)، ولكل مصدر درجة ملوحته، ويمكن تكرار المصدر نفسه (بئر أول وبئر ثانٍ)
 const waterOpts = cur => `${optsT(DB.lists.waterSource || [], cur, t('اختر مصدر المياه'))}${cur && !(DB.lists.waterSource || []).includes(cur) ? `<option value="${esc(cur)}" selected>${esc(tv(cur))}</option>` : ''}`;
@@ -6507,7 +6530,7 @@ function openWizard(market = 'egypt', preset = {}, opts = {}) {
         <div class="field"><label>${t('رقم الهاتف 2')}</label><input class="inp" dir="ltr" data-f="phone2" id="ph2" value="${esc(d.phone2)}"><small id="ph2m"></small></div>
         ${emailInputs(d)}
         ${activeDomains().length > 1 ? `<div class="field"><label>${t('المجال')}</label><select class="inp" data-f="domainId">${opts(activeDomains().map(x => [x.id, label(x)]), d.domainId)}</select></div>` : ''}</div>
-        <div class="field"><label>${t('مكان العميل')}</label><div class="chips"><button type="button" class="chip ${d.market === 'egypt' ? 'on' : ''}" data-mk="egypt">${t('محلي')}</button><button type="button" class="chip ${d.market === 'intl' ? 'on' : ''}" data-mk="intl">${t('دولي')}</button></div></div>
+        <div class="field"><label>${t('مكان العميل')}</label><div class="chips"><button type="button" class="chip ${d.market === 'egypt' ? 'on' : ''}" data-mk="egypt">${t('محلي')}</button><button type="button" class="chip ${d.market === 'intl' ? 'on' : ''}" data-mk="intl">${t('دولي')}</button></div><small class="muted">${t('حسب مكان المزرعة لا رقم الهاتف: إذا كانت المزرعة في مصر فاختر «محلي» حتى لو كان الرقم دوليًا، ويُكتب الرقم الدولي بمفتاح الدولة (مثل +966)')}</small></div>
         ${categoryChips(d)}
         <div class="grid2">${customFieldInputs('basic', d)}</div>`,
       () => d.market === 'egypt'
@@ -8062,12 +8085,14 @@ function openOrderForm(customerId) {
   const customers = visibleCustomers().sort((a, b) => a.name.localeCompare(b.name, 'ar'));
   const items = [{ productId: '', qty: 1, price: 0 }];
   const preset = customerId ? custById(customerId) : null;
-  const presetCur = preset?.market === 'intl' ? 'USD' : 'EGP';
+  // عميل دولي اختار له رجل البيع أسعار مصر (مزرعته في مصر): تبدأ الطلبية بالجنيه
+  const presetDevs = preset ? custDevices(preset) : [];
+  const presetCur = preset?.market === 'intl' && !(presetDevs.length && presetDevs.every(dv => dv.mk === 'egypt')) ? 'USD' : 'EGP';
   // الطلب يبدأ بكل الأجهزة المطلوبة في ملف العميل وأعدادها
   if (preset) {
-    const wanted = custDevices(preset).map(dv => {
+    const wanted = presetDevs.map(dv => {
       const same = x => x.type === dv.type && x.size === dv.size;
-      const p = productsFor(null, preset.market).find(same) || activeProducts().find(same);
+      const p = productsFor(null, dv.mk || preset.market).find(same) || activeProducts().find(same);
       return p ? { productId: p.id, qty: dv.qty || 1, price: productPrice(p, presetCur) } : null;
     }).filter(Boolean);
     if (wanted.length) items.splice(0, items.length, ...wanted);
@@ -8082,7 +8107,7 @@ function openOrderForm(customerId) {
     body: `<div class="grid2"><div class="field"><label>${t('العميل')} <span class="req">*</span></label><input class="inp" id="oc" list="ocl" value="${preset ? esc(`${preset.name} | ${preset.code}`) : ''}" placeholder="${t('اكتب اسم العميل')}"><datalist id="ocl">${customers.map(c => `<option value="${esc(`${c.name} | ${c.code}`)}">`).join('')}</datalist></div><div class="field"><label>${t('تاريخ الطلب')}</label><input class="inp" type="date" id="od" value="${today()}"></div><div class="field"><label>${t('عن طريق الموزع')}</label><select class="inp" id="odist">${opts(DB.distributors.filter(d => d.active !== false || d.id === preset?.viaDistributorId).map(d => [d.id, `${d.name}${d.type ? ` (${tv(d.type)})` : ''}`]), preset ? preset.viaDistributorId || territoryPartners(preset)[0]?.id || '' : '', t('بدون موزع'))}</select></div></div>
     <div id="its"></div><button class="btn sm" id="addIt">+ ${t('جهاز آخر')}</button>
     <div class="grid3 mt"><div class="field"><label>${t('العملة')}</label><select class="inp" id="cur">${optsT([['EGP', 'جنيه مصري'], ['USD', 'دولار']], presetCur)}</select></div><div class="field"><label>${t('الخصم')}</label><div style="display:flex;gap:6px"><input class="inp" type="number" min="0" step="any" id="disc" value="0" style="flex:1;min-width:0"><select class="inp" id="dkind" style="width:auto" aria-label="${t('نوع الخصم')}"><option value="amt">${t('مبلغ')}</option><option value="pct">%</option></select></div><small class="muted" id="dinfo"></small></div><div class="field"><label>${t('الإجمالي')}</label><div class="kpi" style="padding:5px 10px"><div class="v" id="tot" style="font-size:18px">0</div></div></div></div>
-    ${orderExtrasFields()}
+    ${taxFields()}${orderExtrasFields()}
     <div class="field"><label>${t('طريقة الدفع')}</label><div class="chips" id="pt"></div><small class="muted" id="ptIntl" hidden>${t('عملاء الخارج سداد نقدي فقط، بدون تقسيط أو مقدم')}</small></div><div id="payBox"></div>
     <div class="section-bar mt">${t('بيانات التوريد والشحن')}</div>
     ${deliveryFields()}
@@ -8099,8 +8124,9 @@ function openOrderForm(customerId) {
   // الخصم مبلغ أو نسبة من قيمة الأجهزة، ويتطرح تلقائيًا من الإجمالي
   const gross = () => items.reduce((s, i) => s + (+i.qty || 0) * (+i.price || 0), 0);
   const discAmount = () => { const v = Math.max(0, +$('#disc', m.el).value || 0); return Math.round($('#dkind', m.el).value === 'pct' ? gross() * Math.min(100, v) / 100 : Math.min(v, gross())); };
-  // الإجمالي = الأجهزة بعد الخصم + المصاريف الإضافية (الخصم على الأجهزة فقط)
-  const total = () => Math.max(0, gross() - discAmount()) + extrasSumOf(readOrderExtras(m.el));
+  // الإجمالي = الأجهزة بعد الخصم + الضريبة (إن وُجدت) + المصاريف الإضافية (الخصم على الأجهزة فقط)
+  const taxNow = () => readTax(m.el, gross(), discAmount());
+  const total = () => Math.max(0, gross() - discAmount()) + (taxNow()?.amount || 0) + extrasSumOf(readOrderExtras(m.el));
   // عميل الخارج: نقدي فقط
   const selCust = () => { const code = ($('#oc', m.el).value.split('|')[1] || '').trim(); return customers.find(x => x.code === code) || null; };
   const drawPayChips = () => {
@@ -8125,7 +8151,9 @@ function openOrderForm(customerId) {
     if (!box || payType !== 'deposit') return;
     box.innerHTML = `<div class="muted">${t('جدول السداد:')}</div><div class="chips">${schedule().map(i => `<span class="pill p-gray">${fmtDate(i.due)}: ${money(i.amount)}</span>`).join('')}</div>`;
   };
+  let showTax = () => {};
   const upd = () => {
+    showTax();
     $('#tot', m.el).textContent = money(total());
     const da = discAmount(), g = gross();
     $('#dinfo', m.el).textContent = da ? `= ${money(da)} (${g ? Math.round(da / g * 1000) / 10 : 0}%)` : '';
@@ -8168,6 +8196,7 @@ function openOrderForm(customerId) {
   $('#disc', m.el).oninput = upd;
   $('#dkind', m.el).onchange = upd;
   bindOrderExtras(m.el, upd);
+  showTax = bindTax(m.el, upd, () => ({ gross: gross(), discount: discAmount() })) || showTax;
   bindDelivery(m.el);
   $('#oc', m.el).addEventListener('change', () => { drawPayChips(); drawPay(); });
   $('#cur', m.el).onchange = () => {
@@ -8201,6 +8230,7 @@ function openOrderForm(customerId) {
       payHistory: [{ payType, deposit, at: nowStamp(), by: ME.id }],
       ...(guar ? { guarantee: guar.value } : {}),
       delivery: readDelivery(m.el), extras: readOrderExtras(m.el),
+      ...(taxNow() ? { tax: taxNow() } : {}),
     });
     if (guar) c.payGuarantee = guar.value;
     if (shareWith && !o.shareIds.includes(shareWith)) o.shareIds.push(shareWith);
@@ -8248,7 +8278,7 @@ function openOrder(id, onChange) {
       ${deliveryText(o) ? kv('طريقة التسليم', esc(deliveryText(o))) : ''}${o.deliveryDate ? kv('تاريخ التوريد', fmtDate(o.deliveryDate)) : ''}${o.receiver ? kv('المستلم', `${esc(o.receiver.name || '')} · ${phoneLink(o.receiver.phone)}<br><span class="muted">${esc(o.receiver.address || '')}</span>`) : ''}
       ${o.shareWith ? kv('مشترك مع', `${esc(userName(o.shareWith))}${o.sharePct ? ` · ${o.sharePct}%` : ''}`) : ''}</div>
     ${o.notes ? `<div class="mt"><b>${t('ملاحظات')}:</b> ${esc(o.notes)}</div>` : ''}
-    <table class="tbl mt"><thead><tr><th>${t('الجهاز')}</th><th>${t('المقاس')}</th><th>${t('الكمية')}</th><th>${t('السعر')}</th><th>${t('الإجمالي')}</th></tr></thead><tbody>${o.items.map(i => `<tr><td>${esc(deviceName(i.type, i.size))}</td><td>${esc(tv(i.size))}</td><td>${i.qty}</td><td>${money(i.price)}</td><td>${money(i.qty * i.price)}</td></tr>`).join('')}${o.discount ? `<tr><td colspan="4">${t('الخصم')}</td><td>- ${money(o.discount)}</td></tr>` : ''}${orderExtras(o).map(x => `<tr><td colspan="4">${t(EXTRA_KINDS[x.k])}${x.note ? ` <span class="muted">(${esc(x.note)})</span>` : ''}</td><td>${+x.price ? money(x.price) : `<span class="muted">${t('بدون سعر')}</span>`}</td></tr>`).join('')}<tr><td colspan="4"><b>${t('الإجمالي')}</b></td><td><b>${money(o.total)} ${cur}</b></td></tr></tbody></table>
+    <table class="tbl mt"><thead><tr><th>${t('الجهاز')}</th><th>${t('المقاس')}</th><th>${t('الكمية')}</th><th>${t('السعر')}</th><th>${t('الإجمالي')}</th></tr></thead><tbody>${o.items.map(i => `<tr><td>${esc(deviceName(i.type, i.size))}</td><td>${esc(tv(i.size))}</td><td>${i.qty}</td><td>${money(i.price)}</td><td>${money(i.qty * i.price)}</td></tr>`).join('')}${o.discount ? `<tr><td colspan="4">${t('الخصم')}</td><td>- ${money(o.discount)}</td></tr>` : ''}${orderTax(o) ? `<tr><td colspan="4">${t('الضريبة')} <span class="muted">(${esc(taxText(o))})</span></td><td>+ ${money(orderTax(o))}</td></tr>` : ''}${orderExtras(o).map(x => `<tr><td colspan="4">${t(EXTRA_KINDS[x.k])}${x.note ? ` <span class="muted">(${esc(x.note)})</span>` : ''}</td><td>${+x.price ? money(x.price) : `<span class="muted">${t('بدون سعر')}</span>`}</td></tr>`).join('')}<tr><td colspan="4"><b>${t('الإجمالي')}</b></td><td><b>${money(o.total)} ${cur}</b></td></tr></tbody></table>
     ${o.installments.length ? `<h4 class="mt">${t('جدول السداد')} <small class="muted">${t('اضغط على أي قسط لتفاصيله وسجلاته')}</small></h4><div class="tbl-wrap"><table class="tbl mt"><thead><tr><th>${t('الاستحقاق')}</th><th>${t('المبلغ')}</th><th>${t('المسدد')}</th><th>${t('المتبقي')}</th><th>${t('الحالة')}</th><th>${t('أيام التأخير')}</th></tr></thead><tbody>${o.installments.map(i => { const ld = instLateDays(i); return `<tr class="inst-row click" data-inst="${i.id}"><td>${fmtDate(i.due)}${i.originalDue && i.originalDue !== i.due ? `<div class="muted">${t('الأصلي')}: ${fmtDate(i.originalDue)}</div>` : ''}</td><td>${money(i.amount)}</td><td>${money(instPaid(i))}</td><td><b>${money(instRemain(i))}</b></td><td>${instPill(i)}${(i.notes || []).length ? ` <span class="pill p-gray sm">💬 ${i.notes.length}</span>` : ''}</td><td>${ld.cur ? `<span class="pill p-red sm">${ld.cur}</span>` : ''}${ld.orig > ld.cur ? ` <span class="muted">(${t('من الأصلي')} ${ld.orig})</span>` : ''}</td></tr>`; }).join('')}</tbody></table></div>` : ''}
     ${(() => { const cr = orderCredit(o); return o.installments.length ? `<div class="fin-sum"><div><div class="l">${t('إجمالي البيع الآجل')}</div><div class="v">${money(cr.credit)} ${cur}</div></div><div><div class="l">${t('المحصّل من الأقساط')}</div><div class="v">${money(cr.paid)} ${cur}</div></div><div><div class="l">${t('المتبقي')}</div><div class="v">${money(cr.remain)} ${cur}</div></div><div class="${cr.late ? 'bad' : ''}"><div class="l">${t('المتأخرات')}</div><div class="v">${money(cr.late)} ${cur}</div></div></div>` : ''; })()}
     <div class="muted mt">${t('المحصّل {a} {c} من {b} {c}', { a: money(orderCollected(o)), b: money(o.total), c: cur })}</div>
@@ -8327,6 +8357,36 @@ function readOrderExtras(root) {
   });
 }
 const extrasSumOf = list => list.reduce((s, x) => s + (+x.price || 0), 0);
+// ------- الضريبة (اختيارية): نسبة بعدّاد +/−، تُحسب على السعر الأصلي للأجهزة أو بعد الخصم، وتُضاف إلى الإجمالي -------
+function taxFields(o = {}) {
+  const tx = orderTax(o) ? o.tax : null;
+  return `<div class="field"><label class="chk"><input type="checkbox" id="otxOn" ${tx ? 'checked' : ''}> <b>${t('ضريبة (اختياري)')}</b></label>
+    <div id="otxBox" class="ox-box" ${tx ? '' : 'hidden'}><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <div style="display:flex;gap:4px;align-items:center"><button type="button" class="btn sm" data-txs="-1" aria-label="${t('إنقاص')}">−</button><input class="inp" type="number" min="0" max="100" step="any" id="otxP" value="${tx ? +tx.pct : 14}" aria-label="${t('نسبة الضريبة %')}" style="width:76px;text-align:center"><button type="button" class="btn sm" data-txs="1" aria-label="${t('زيادة')}">+</button><b>%</b></div>
+      <div class="chips">${Object.entries(TAX_BASES).map(([k, l]) => `<button type="button" class="chip ${(tx?.on || 'net') === k ? 'on' : ''}" data-txb="${k}">${t(l)}</button>`).join('')}</div>
+      <b id="otxA"></b></div>
+    <small class="muted">${t('تُضاف قيمتها إلى المطلوب من العميل وإلى الأقساط والتحصيل، ولا تدخل في قيمة المبيعات ولا في عمولة الموزع')}</small></div></div>`;
+}
+// base(): قيمة الأجهزة قبل الخصم وقيمة الخصم، لحساب مبلغ الضريبة وعرضه
+function readTax(root, gross, discount) {
+  if (!$('#otxOn', root)?.checked) return null;
+  const pct = Math.min(100, Math.max(0, +$('#otxP', root).value || 0));
+  const on = $('[data-txb].on', root)?.dataset.txb || 'net';
+  const amount = Math.round((on === 'gross' ? gross : Math.max(0, gross - discount)) * pct / 100);
+  return pct > 0 && amount > 0 ? { pct, on, amount } : null;
+}
+function bindTax(root, onChange, base) {
+  const on = $('#otxOn', root), box = $('#otxBox', root), inp = $('#otxP', root);
+  if (!on) return;
+  const show = () => { const b = base(), tx = readTax(root, b.gross, b.discount); $('#otxA', root).textContent = tx ? `= ${money(tx.amount)}` : ''; };
+  const ch = () => { show(); onChange(); };
+  on.onchange = () => { box.hidden = !on.checked; ch(); };
+  inp.oninput = ch;
+  $$('[data-txs]', box).forEach(b => b.onclick = () => { inp.value = Math.min(100, Math.max(0, Math.round(((+inp.value || 0) + +b.dataset.txs) * 100) / 100)); ch(); });
+  $$('[data-txb]', box).forEach(b => b.onclick = () => { $$('[data-txb]', box).forEach(x => x.classList.toggle('on', x === b)); ch(); });
+  show();
+  return show;
+}
 // ------- التحصيلات والمتأخرات: كل عميل عليه أقساط مفتوحة، ومتابعة تحصيلها -------
 // رجل البيع يرى أقساط عملائه (طلبياته، أو العملاء المسؤول عنهم أو يتابع سدادهم)، والإدارة والحسابات ترى الكل
 const COLL_TABS = [['late', 'متأخر'], ['follow', 'متابعته اليوم'], ['today', 'مستحق اليوم'], ['week', 'خلال 7 أيام'], ['open', 'كل الأقساط المفتوحة']];
@@ -8591,7 +8651,7 @@ function orderSheetRaw(o) {
     deliver: o.deliveryDate ? `${AR_DAYS[new Date(`${o.deliveryDate}T12:00:00`).getDay()]} ${dmy(o.deliveryDate)}` : '',
     rep: userName(o.repId), date: dmy(o.date),
     customer: [['اسم العميل', c.name], ['رقم التليفون', intlPhoneText(c.phone1)], ['عنوان المزرعة', custAddress(c)], ['كود المنطقة', c.subCode || c.govCode || (c.market === 'intl' ? c.country : '')], ['مصدر معرفة العميل', tv(c.source)]],
-    money: [['الجهاز المطلوب', o.items.map(i => `${deviceName(i.type, i.size)}${+i.qty > 1 ? ` × ${i.qty}` : ''}`).join(' + ')], ...(orderExtras(o).length ? [['مصاريف إضافية', `${extrasText(o)} (${money(extrasTotal(o))} ${cur})`]] : []), ['قيمة الجهاز بالسعر الرسمي', `${money(official)} ${cur}`], ['قيمة الخصم الممنوح', `${money(discount)} ${cur}`], ['نسبة الخصم', `${pct}% ${t('تقريبًا')}`], ['المبلغ المطلوب', `${money(o.total)} ${cur}`], ['العمولة واسم الموزع', dist ? `${o.commissionPct ? `${o.commissionPct}% - ` : ''}${dist.name}` : o.commissionPct ? `${o.commissionPct}% (${t('بدون موزع')})` : '—'], ['طريقة السداد', pay], ...(o.guarantee?.type ? [['ضمان التقسيط', guaranteeText(o.guarantee)]] : [])],
+    money: [['الجهاز المطلوب', o.items.map(i => `${deviceName(i.type, i.size)}${+i.qty > 1 ? ` × ${i.qty}` : ''}`).join(' + ')], ...(orderExtras(o).length ? [['مصاريف إضافية', `${extrasText(o)} (${money(extrasTotal(o))} ${cur})`]] : []), ['قيمة الجهاز بالسعر الرسمي', `${money(official)} ${cur}`], ['قيمة الخصم الممنوح', `${money(discount)} ${cur}`], ['نسبة الخصم', `${pct}% ${t('تقريبًا')}`], ...(orderTax(o) ? [['الضريبة', `${taxText(o)}: ${money(orderTax(o))} ${cur}`]] : []), ['المبلغ المطلوب', `${money(o.total)} ${cur}`], ['العمولة واسم الموزع', dist ? `${o.commissionPct ? `${o.commissionPct}% - ` : ''}${dist.name}` : o.commissionPct ? `${o.commissionPct}% (${t('بدون موزع')})` : '—'], ['طريقة السداد', pay], ...(o.guarantee?.type ? [['ضمان التقسيط', guaranteeText(o.guarantee)]] : [])],
     ship: [...(deliveryText(o) ? [['طريقة التسليم', deliveryText(o)]] : []), ['اسم المستلم للجهاز', o.receiver?.name || c.name], ['رقم تليفون المستلم', intlPhoneText(o.receiver?.phone || c.phone1)], ['عنوان التسليم', o.receiver?.address || custAddress(c)]],
     tech: [['درجة ملوحة المياه', c.salinity || '—'], ['درجة ملوحة التربة', c.soilSalinity || '—'], ['نوع الزراعة وحالتها', [crops, c.farmState].filter(Boolean).join(' - ') || '—'], ['المساحة', c.area ? `${c.area} ${t('فدان')}` : '—'], ['نوع الري', tv(c.irrigation) || '—']],
     notes: [o.notes, share].filter(Boolean).join(' · '),
@@ -10569,13 +10629,21 @@ function openOrderEdit(o, onDone) {
     body: `<div class="grid2"><div class="field"><label>${t('تاريخ الطلب')}</label><input class="inp" type="date" id="od" value="${o.date}"></div><div class="field"><label>${t('عن طريق الموزع')}</label><select class="inp" id="odist">${opts(DB.distributors.map(d => [d.id, d.name]), o.distributorId || '', t('بدون موزع'))}</select></div></div>
     ${items.map((it, i) => `<div class="grid3" style="grid-template-columns:minmax(0,3fr) minmax(0,1fr) minmax(0,1.3fr)"><div class="field"><label>${t('الجهاز')}</label><select class="inp" data-i="${i}" data-k="productId">${opts(DB.products.map(p => [p.id, `${tv(p.type)} - ${tv(p.size)}`]), it.productId, `${tv(it.type)} ${tv(it.size)}`)}</select></div><div class="field"><label>${t('الكمية')}</label><input class="inp" type="number" min="1" data-i="${i}" data-k="qty" value="${it.qty}"></div><div class="field"><label>${t('سعر الوحدة')}</label><input class="inp" type="number" min="0" data-i="${i}" data-k="price" value="${it.price}"></div></div>`).join('')}
     <div class="grid2"><div class="field"><label>${t('الخصم')}</label><div style="display:flex;gap:6px"><input class="inp" type="number" min="0" step="any" id="disc" value="${o.discount || 0}" style="flex:1;min-width:0"><select class="inp" id="dkind" style="width:auto" aria-label="${t('نوع الخصم')}"><option value="amt">${t('مبلغ')}</option><option value="pct">%</option></select></div></div>${isIntlOrder(o) ? '<div></div>' : `<div class="field"><label>${t('قيمة المقدم')}</label><input class="inp" type="number" min="0" id="dep" value="${o.deposit || 0}"></div>`}</div>
-    ${orderExtrasFields(o)}${deliveryFields(o)}
+    ${taxFields(o)}${orderExtrasFields(o)}${deliveryFields(o)}
     ${o.installments.length ? `<h4>${t('جدول السداد')}</h4>${o.installments.map((x, i) => `<div class="grid2"><div class="field"><label>${t('الاستحقاق')}</label><input class="inp" type="date" value="${x.due}" disabled title="${t('يُعدَّل تاريخ الاستحقاق من «تعديل جدول الأقساط» أو «تأجيل القسط»، وتبقى التواريخ السابقة محفوظة')}"></div><div class="field"><label>${t('المبلغ')}</label><input class="inp" type="number" min="0" data-ins="${i}" data-k="amount" value="${x.amount}" ${x.paid ? 'disabled' : ''}></div></div>`).join('')}` : ''}${o.payType !== 'cash' ? `<div id="oeGu">${guaranteeField(o.guarantee)}</div>` : ''}`,
     footer: `<button class="btn primary" id="sv">${t('حفظ التعديلات')}</button>`,
   });
   const gb = $('#oeGu', m.el);
   if (gb) bindGuarantee(gb, gu);
   bindOrderExtras(m.el, () => {});
+  // مبلغ الضريبة المعروض يُحسب من الأجهزة والخصم كما هما في النموذج الآن
+  const formBase = () => {
+    const g = $$('[data-i][data-k="qty"]', m.el).reduce((s, el) => s + (+el.value || 0) * (+$(`[data-i="${el.dataset.i}"][data-k="price"]`, m.el).value || 0), 0);
+    const dv = Math.max(0, +$('#disc', m.el).value || 0);
+    return { gross: g, discount: Math.round($('#dkind', m.el).value === 'pct' ? g * Math.min(100, dv) / 100 : Math.min(dv, g)) };
+  };
+  const showTax = bindTax(m.el, () => {}, formBase);
+  if (showTax) $$('#disc, #dkind, [data-i]', m.el).forEach(el => el.addEventListener('input', showTax));
   bindDelivery(m.el);
   $('#sv', m.el).onclick = () => {
     const changes = [];
@@ -10594,8 +10662,10 @@ function openOrderEdit(o, onDone) {
     const discount = Math.round($('#dkind', m.el).value === 'pct' ? gross * Math.min(100, dv) / 100 : Math.min(dv, gross));
     // الطلبية القديمة بلا طريقة تسليم تبقى كما هي ما لم يُختر «شحن»
     const extras = readOrderExtras(m.el), dlv = readDelivery(m.el), delivery = !o.delivery && dlv.mode === 'supply' ? o.delivery : dlv;
-    const total = Math.max(0, gross - discount) + extrasSumOf(extras);
+    const tax = readTax(m.el, gross, discount);
+    const total = Math.max(0, gross - discount) + (tax?.amount || 0) + extrasSumOf(extras);
     note('التاريخ', o.date, $('#od', m.el).value);
+    note('الضريبة', taxText(o) ? `${taxText(o)}: ${money(orderTax(o))}` : '', tax ? `${taxText({ tax })}: ${money(tax.amount)}` : '');
     note('المصاريف الإضافية', extrasText(o), extrasText({ extras }));
     note('طريقة التسليم', deliveryText(o), deliveryText({ delivery }));
     note('الموزع', DB.distributors.find(d => d.id === o.distributorId)?.name || '', DB.distributors.find(d => d.id === $('#odist', m.el).value)?.name || '');
@@ -10610,6 +10680,7 @@ function openOrderEdit(o, onDone) {
     });
     if (guar) { note('ضمان التقسيط', guaranteeText(o.guarantee), guaranteeText(guar.value)); o.guarantee = guar.value; }
     Object.assign(o, { date: $('#od', m.el).value || o.date, distributorId: $('#odist', m.el).value, items, discount, total, extras, delivery, deposit: +($('#dep', m.el)?.value ?? o.deposit) || 0 });
+    if (tax) o.tax = tax; else delete o.tax;
     if (changes.length) {
       audit('update', 'order', o.id, 'تعديل الطلب {no}', { no: o.no }, changes);
       // تعديل الحسابات بيتسجل في سجل الطلبية بالقديم والجديد، وبيوصل عنه إشعار لرجل البيع والإدارة
