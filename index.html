@@ -1999,6 +1999,9 @@ Object.assign(EN, {
   'شحن': 'Shipping',
   'تسليم مخازن': 'Warehouse pickup',
   // المأموريات والصلاحيات الجديدة
+  'عرض حضور كل الموظفين وتقاريرهم (دون اعتماد أو تصحيح)': 'View all staff attendance and reports (no approval or correction)', 'تقرير الحضور': 'Attendance report', 'أو يوم معين': 'or a specific day', 'الشهر كله': 'whole month',
+  'ملخص الحضور': 'Attendance summary', 'أيام الحضور: {a} · ساعات العمل: {b} · أذونات: {c} · أيام إجازة: {d}': 'Days present: {a} · Work hours: {b} · Permissions: {c} · Leave days: {d}', 'تقرير الحضور والانصراف': 'Attendance report', 'تقرير وورد للحضور: {s} {m}': 'Attendance Word report: {s} {m}',
+  'فني التركيب (اختياري)': 'Installation technician (optional)', 'الاستشاري الزراعي (اختياري)': 'Agricultural consultant (optional)', 'فني التركيب': 'Installation technician', 'اكتب الاسم': 'Type the name', 'الاستشاري الزراعي': 'Agricultural consultant',
   'القائم بالمأمورية': 'Mission lead', 'المرافقون (اختياري)': 'Companions (optional)', 'المرافقون': 'Companions', 'أسندتها': 'assigned by me', 'أسندها': 'Assigned by',
   'اسمك يظهر تلقائيًا، ويمكن إسناد المأمورية لزميل فيصله إشعار': 'Your name is filled in automatically; you can assign the mission to a colleague, who gets a notification', 'أُسندت إلى {u}': 'assigned to {u}',
   'المبلغ المحصَّل (اختياري)': 'Amount collected (optional)', 'المحصَّل': 'Collected', 'يُسجَّل التنفيذ على العميل ويصل إشعار لمن أسند المأمورية': 'The completion is recorded on the customer and whoever assigned the mission is notified',
@@ -3386,7 +3389,7 @@ const PERM_GROUPS = [
   ['ما بعد البيع', [['aftersales.view', 'عرض متابعات ما بعد البيع'], ['aftersales.work', 'تسجيل متابعات ما بعد البيع']]],
   ['الدعم الفني', [['support.view', 'عرض طلبات الدعم الفني'], ['support.create', 'إنشاء طلبات الدعم الفني'], ['support.manage', 'إسناد طلبات الدعم وتحديثها']]],
   ['الموزعون', [['distributors.view', 'عرض الموزعين'], ['distributors.manage', 'إضافة الموزعين وتعديلهم']]],
-  ['الحضور والمأموريات', [['missions.create', 'تسجيل المأموريات الميدانية'], ['missions.view_all', 'عرض مأموريات كل الموظفين وتقريرها الشهري'], ['attendance.approve', 'اعتماد الأذونات والإجازات وعرض حضور الفريق وتصحيحه']]],
+  ['الحضور والمأموريات', [['missions.create', 'تسجيل المأموريات الميدانية'], ['missions.view_all', 'عرض مأموريات كل الموظفين وتقريرها الشهري'], ['attendance.view_all', 'عرض حضور كل الموظفين وتقاريرهم (دون اعتماد أو تصحيح)'], ['attendance.approve', 'اعتماد الأذونات والإجازات وعرض حضور الفريق وتصحيحه']]],
   ['التقارير والتصدير', [['export.lists', 'تصدير القوائم المعروضة'], ['analytics.own', 'عرض تحليل الأداء الشخصي'], ['analytics.team', 'عرض تحليل أداء الفريق'], ['analytics.export_own', 'تصدير التحليل الشخصي'], ['analytics.export_team', 'تصدير تحليل الفريق'], ['export.all', 'تصدير أي بيانات دون تصريح'], ['export.grant', 'منح تصاريح التصدير']]],
   ['الإعدادات', [['catalog.manage', 'إدارة المجالات والمنتجات والأسعار'], ['stages.manage', 'إدارة مراحل البيع'], ['fields.manage', 'إدارة الحقول المخصصة والقوائم'], ['crops.manage', 'تعديل جدول المحاصيل'], ['settings.general', 'الإعدادات العامة']]],
   ['الإدارة', [['activity.view', 'عرض سجل نشاط الفريق'], ['users.create', 'تسجيل مستخدمين جدد'], ['users.manage', 'إدارة المستخدمين'], ['roles.manage', 'إدارة الأدوار والصلاحيات'], ['data.backup', 'النسخ الاحتياطي والاسترجاع'], ['data.reset', 'مسح البيانات']]],
@@ -3401,7 +3404,7 @@ const BASE_PERMS = ['export.lists', 'distributors.view'];
 const OWNER_GRANTS = ['users.create', 'users.manage', 'roles.manage'];
 // صلاحية الحسابات لمدير الحسابات وحده (أ. علي حسن)، فلا تُعطى لمدير المبيعات تلقائيًا
 // اعتماد الأذونات والإجازات للإدارة وحدها (بطلب الإدارة)، وتُمنح لغيرها من صفحة الصلاحيات
-const MANAGER_PERMS = () => ALL_PERMS.filter(p => p !== 'users.create' && p !== 'finance.manage' && p !== 'attendance.approve');
+const MANAGER_PERMS = () => ALL_PERMS.filter(p => p !== 'users.create' && p !== 'finance.manage' && p !== 'attendance.approve' && p !== 'attendance.view_all');
 const defaultRoles = () => [
   { id: 'owner', name: 'إدارة الشركة', perms: ALL_PERMS, system: true },
   { id: 'manager', name: 'مدير المبيعات', perms: MANAGER_PERMS(), system: true },
@@ -3411,7 +3414,7 @@ const defaultRoles = () => [
 ].map(r => r.id === 'owner' || r.id === 'manager' ? r : { ...r, perms: [...new Set([...r.perms, ...BASE_PERMS])] });
 // مدير الحسابات: ملوش عملاء ومش بيتسند له عملاء ولا بيضيف أو يعدّل عملاء أو يسجل متابعات بيع.
 // بيشوف كل العملاء وأرقامهم وكل الطلبيات (علشان الحسابات)، ومعاه صلاحية الحسابات والتحليلات والتصدير
-const ACCOUNTS_PERMS = ['customers.view_all', 'customers.view_phones', 'orders.view_all', 'finance.manage', 'analytics.team', 'analytics.export_team', 'export.all', 'export.lists', 'distributors.view'];
+const ACCOUNTS_PERMS = ['customers.view_all', 'customers.view_phones', 'orders.view_all', 'finance.manage', 'analytics.team', 'analytics.export_team', 'export.all', 'export.lists', 'distributors.view', 'attendance.view_all', 'missions.view_all'];
 const extraRoles = () => [
   { id: 'accounts', name: 'مدير الحسابات', perms: ACCOUNTS_PERMS, system: false },
   { id: 'marketing', name: 'مدير التسويق', perms: ['customers.view_all', 'customers.view_phones', 'customers.create', 'customers.edit', 'customers.import', 'customers.assign', 'customers.share', 'followups.add', 'stages.move', 'orders.view_all', 'aftersales.view', 'support.view', 'calendar.team', 'analytics.own', 'analytics.team', 'analytics.export_own', 'analytics.export_team', 'export.all', 'distributors.manage', 'missions.create'], system: false },
@@ -4824,7 +4827,8 @@ function migrateDB(db) {
   const v21 = migrateV21(db);
   const v22 = migrateV22(db);
   const v23 = migrateV23(db);
-  return v23 || v22 || v21 || v20 || v2 || v3 || v4 || v5 || v6 || v7 || v8 || v9 || v10 || v11 || v12 || v13 || v14 || v15 || v16 || v17 || v18 || v19;
+  const v24 = migrateV24(db);
+  return v24 || v23 || v22 || v21 || v20 || v2 || v3 || v4 || v5 || v6 || v7 || v8 || v9 || v10 || v11 || v12 || v13 || v14 || v15 || v16 || v17 || v18 || v19;
 }
 // الإصدار 20 (2026-12-15): بطلب الإدارة تُفتح لحساب م. منة الجوهري كل الصلاحيات (الإعدادات والمستخدمون والصلاحيات والفرق)،
 // وفريق د. محمود جمعة لا يرى مسؤوله تواصل أعضائه، والمتابعة المربوطة بالمكالمة تُستثنى منها حسابات م. شريف
@@ -4851,6 +4855,14 @@ function migrateV23(db) {
   db.version = 23;
   const L = db.lists = db.lists || {};
   L.driver = [...new Set([...(L.driver || []), ...MISSION_DRIVERS])];
+  return true;
+}
+// الإصدار 24 (2026-12-30): مدير الحسابات (أ. علي) يرى حضور الجميع ومأمورياتهم وتقاريرها، دون اعتماد الأذونات أو تصحيح الحضور
+function migrateV24(db) {
+  if ((db.version || 1) >= 24) return false;
+  db.version = 24;
+  const r = (db.roles || []).find(x => x.id === 'accounts');
+  if (r) r.perms = [...new Set([...(r.perms || []), 'attendance.view_all', 'missions.view_all'])];
   return true;
 }
 function migrateV21(db) {
@@ -16160,7 +16172,12 @@ const LEAVE_STATUS = { pending: 'بانتظار موافقة الإدارة', ok
 const ATT_PLACES = { office: 'من مقر الشركة', home: 'عمل من المنزل' };
 const canApproveLeaves = () => can('attendance.approve');
 const attStaff = () => DB.users.filter(u => u.active && u.role !== 'owner').sort((a, b) => a.name.localeCompare(b.name, 'ar'));
-const attState = { tab: 'me', month: '', user: '' };
+const attState = { tab: 'me', month: '', day: '', user: '' };
+// عرض حضور الجميع وتقاريرهم: لمن يعتمد الأذونات، أو لمن معه صلاحية العرض فقط (دون تصحيح أو اعتماد)
+const canSeeTeamAtt = () => canApproveLeaves() || can('attendance.view_all');
+// الفترة: يوم معين إن اختير، وإلا الشهر
+const attInPeriod = d => attState.day ? d === attState.day : String(d).slice(0, 7) === attState.month;
+const attPeriodLabel = () => attState.day ? `${dayName(attState.day)} ${fmtDate(attState.day)}` : monthLabel(attState.month);
 const attRec = (userId, date) => attDays().find(r => r.userId === userId && r.date === date);
 const hm = s => { if (!s) return ''; const d = new Date(s); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const attMinutes = r => r?.inAt && r?.outAt ? Math.max(0, Math.round((new Date(r.outAt) - new Date(r.inAt)) / 60000)) : 0;
@@ -16178,12 +16195,12 @@ function viewAttendance(root, sub) {
   const st = attState;
   st.month = st.month || today().slice(0, 7);
   if (sub === 'req' && canApproveLeaves()) st.tab = 'req';
-  if (st.tab !== 'me' && !canApproveLeaves()) st.tab = 'me';
+  if ((st.tab === 'req' && !canApproveLeaves()) || (st.tab === 'team' && !canSeeTeamAtt())) st.tab = 'me';
   const pend = pendingLeaves().length;
-  const tabs = [['me', 'سجلي'], ['team', 'الفريق'], ['req', 'طلبات الأذونات والإجازات']];
+  const tabs = [['me', 'سجلي'], ['team', 'الفريق'], ...(canApproveLeaves() ? [['req', 'طلبات الأذونات والإجازات']] : [])];
   root.innerHTML = `<div class="page-head"><h1>${t('الحضور والانصراف والأذونات')}</h1><span class="spacer"></span><button class="btn" id="attPerm">＋ ${t('طلب إذن')}</button><button class="btn" id="attLeave">＋ ${t('طلب إجازة')}</button>
     <div class="hint">${t('يُسجَّل الحضور والانصراف بوقت الجهاز لحظة الضغط. الأذونات والإجازات تعتمدها الإدارة، ويصلك إشعار بقرارها')}</div></div>
-    ${canApproveLeaves() ? `<div class="tabs">${tabs.map(([k, l]) => `<button class="tab ${st.tab === k ? 'on' : ''}" data-tab="${k}">${t(l)}${k === 'req' && pend ? ` <span class="pill p-orange">${pend}</span>` : ''}</button>`).join('')}</div>` : ''}
+    ${canSeeTeamAtt() ? `<div class="tabs">${tabs.map(([k, l]) => `<button class="tab ${st.tab === k ? 'on' : ''}" data-tab="${k}">${t(l)}${k === 'req' && pend ? ` <span class="pill p-orange">${pend}</span>` : ''}</button>`).join('')}</div>` : ''}
     ${st.tab === 'team' ? attTeamHtml() : st.tab === 'req' ? attReqHtml() : attMeHtml()}`;
   const redraw = () => viewAttendance(root);
   $('#attPerm', root).onclick = () => openLeaveForm('perm', redraw);
@@ -16196,7 +16213,7 @@ const attMonthFilter = (extra = '') => `<div class="filters"><label class="muted
 function attDayTable(rows, mgmt) {
   const td = today();
   if (!rows.length) return `<div class="card empty">${t('لا توجد أيام مسجلة في هذا الشهر')}</div>`;
-  return `<div class="tbl-wrap"><table class="tbl"><thead><tr>${mgmt ? `<th>${t('الموظف')}</th>` : ''}<th>${t('التاريخ')}</th><th>${t('الحضور')}</th><th>${t('الانصراف')}</th><th>${t('مدة العمل')}</th><th>${t('المكان')}</th>${mgmt ? '<th></th>' : ''}</tr></thead><tbody>${rows.map(r => `<tr>${mgmt ? `<td><b>${esc(userName(r.userId))}</b></td>` : ''}<td>${fmtDate(r.date)} <span class="muted">${esc(dayName(r.date))}</span></td><td>${hm(r.inAt) || '—'}</td><td>${r.outAt ? hm(r.outAt) : r.date < td ? `<span class="pill p-red">${t('لم يُسجَّل')}</span>` : '—'}</td><td>${durText(attMinutes(r))}</td><td>${r.place === 'home' ? `<span class="pill p-blue">${placeText(r)}</span>` : placeText(r)}${(r.log || []).length ? ` <span class="muted" title="${esc(r.log.map(l => `${fmtDT(l.at)} ${userName(l.by)}: ${l.text}`).join('\n'))}">✎ ${t('عُدّل')}</span>` : ''}</td>${mgmt ? `<td><button class="btn sm" data-attedit="${r.userId}|${r.date}">${t('تصحيح')}</button></td>` : ''}</tr>`).join('')}</tbody></table></div>`;
+  return `<div class="tbl-wrap"><table class="tbl"><thead><tr>${mgmt ? `<th>${t('الموظف')}</th>` : ''}<th>${t('التاريخ')}</th><th>${t('الحضور')}</th><th>${t('الانصراف')}</th><th>${t('مدة العمل')}</th><th>${t('المكان')}</th>${mgmt && canApproveLeaves() ? '<th></th>' : ''}</tr></thead><tbody>${rows.map(r => `<tr>${mgmt ? `<td><b>${esc(userName(r.userId))}</b></td>` : ''}<td>${fmtDate(r.date)} <span class="muted">${esc(dayName(r.date))}</span></td><td>${hm(r.inAt) || '—'}</td><td>${r.outAt ? hm(r.outAt) : r.date < td ? `<span class="pill p-red">${t('لم يُسجَّل')}</span>` : '—'}</td><td>${durText(attMinutes(r))}</td><td>${r.place === 'home' ? `<span class="pill p-blue">${placeText(r)}</span>` : placeText(r)}${(r.log || []).length ? ` <span class="muted" title="${esc(r.log.map(l => `${fmtDT(l.at)} ${userName(l.by)}: ${l.text}`).join('\n'))}">✎ ${t('عُدّل')}</span>` : ''}</td>${mgmt && canApproveLeaves() ? `<td><button class="btn sm" data-attedit="${r.userId}|${r.date}">${t('تصحيح')}</button></td>` : ''}</tr>`).join('')}</tbody></table></div>`;
 }
 const dayName = d => { try { return new Date(d + 'T12:00:00').toLocaleDateString(LANG === 'en' ? 'en-GB' : 'ar-EG', { weekday: 'long' }); } catch { return ''; } };
 function attLeaveTable(list, mgmt) {
@@ -16229,6 +16246,32 @@ function attMonthSum(userId, ym) {
   reqs.filter(q => q.kind === 'leave').forEach(q => { for (let d = q.date; d <= leaveEnd(q); d = addDays(d, 1)) if (d.slice(0, 7) === ym) leaveDays++; });
   return { present: days.length, home: days.filter(r => r.place === 'home').length, minutes: days.reduce((s, r) => s + attMinutes(r), 0), noOut: days.filter(r => !r.outAt && r.date < today()).length, perms: reqs.filter(q => q.kind === 'perm' && q.date.slice(0, 7) === ym).length, leaveDays };
 }
+// ملخص الفترة المختارة (شهر أو يوم) لموظف
+function attPeriodSum(userId) {
+  const days = attDays().filter(r => r.userId === userId && attInPeriod(r.date));
+  const reqs = leaveReqs().filter(q => q.userId === userId && q.status === 'ok');
+  let leaveDays = 0;
+  reqs.filter(q => q.kind === 'leave').forEach(q => { for (let d = q.date; d <= leaveEnd(q); d = addDays(d, 1)) if (attInPeriod(d)) leaveDays++; });
+  return { days, present: days.length, home: days.filter(r => r.place === 'home').length, minutes: days.reduce((s, r) => s + attMinutes(r), 0), noOut: days.filter(r => !r.outAt && r.date < today()).length,
+    permList: reqs.filter(q => q.kind === 'perm' && attInPeriod(q.date)), perms: reqs.filter(q => q.kind === 'perm' && attInPeriod(q.date)).length, leaveList: reqs.filter(q => q.kind === 'leave' && [...Array(Math.max(1, +q.days || 1)).keys()].some(i => attInPeriod(addDays(q.date, i)))), leaveDays };
+}
+// تقرير وورد للفترة: ملخص كل موظف، ثم أيام كل موظف وأذوناته وإجازاته
+async function attDocx() {
+  const users = attState.user ? attStaff().filter(u => u.id === attState.user) : attStaff();
+  const sums = users.map(u => ({ u, s: attPeriodSum(u.id) }));
+  const sections = [
+    { heading: t('ملخص الحضور'), table: { head: [t('الموظف'), t('أيام الحضور'), t('منها من المنزل'), t('ساعات العمل'), t('أيام بلا انصراف'), t('الأذونات'), t('أيام الإجازة')], rows: sums.map(({ u, s }) => [u.name, s.present, s.home, durText(s.minutes), s.noOut, s.perms, s.leaveDays]) } },
+    ...sums.filter(({ s }) => s.present || s.perms || s.leaveDays).map(({ u, s }) => ({ heading: u.name, text: t('أيام الحضور: {a} · ساعات العمل: {b} · أذونات: {c} · أيام إجازة: {d}', { a: s.present, b: durText(s.minutes), c: s.perms, d: s.leaveDays }),
+      table: { head: [t('التاريخ'), t('اليوم'), t('الحضور'), t('الانصراف'), t('مدة العمل'), t('المكان'), t('ملاحظة')], rows: [
+        ...s.days.slice().sort((a, b) => a.date.localeCompare(b.date)).map(r => [fmtDate(r.date), dayName(r.date), hm(r.inAt) || '—', hm(r.outAt) || (r.date < today() ? t('لم يُسجَّل') : '—'), durText(attMinutes(r)), placeText(r), (r.log || []).map(l => l.text).join(' | ')]),
+        ...[...s.permList, ...s.leaveList].map(q => [fmtDate(q.date), dayName(q.date), t(LEAVE_KINDS[q.kind]), '', '', '', leaveWhen(q) + (q.reason ? ` · ${q.reason}` : '')])] } })),
+  ];
+  const scope = users.length === 1 ? users[0].name : t('كل الموظفين');
+  const blob = await buildReportDocx({ title: t('تقرير الحضور والانصراف'), subtitle: `${scope} · ${attPeriodLabel()}`, sections });
+  downloadBlob(blob, `${t('تقرير الحضور والانصراف')} - ${scope} - ${attState.day || attState.month}.docx`);
+  audit('export', 'attendance', null, 'تقرير وورد للحضور: {s} {m}', { s: scope, m: attPeriodLabel() });
+  toast(t('تم إنشاء التقرير'), 'ok');
+}
 function attTeamHtml() {
   const td = today(), st = attState, staff = attStaff();
   const state = u => {
@@ -16241,16 +16284,16 @@ function attTeamHtml() {
   const rows = staff.map(u => ({ u, s: state(u) }));
   const cnt = k => rows.filter(x => k.includes(x.s.k)).length;
   const users = st.user ? staff.filter(u => u.id === st.user) : staff;
-  const recs = attDays().filter(r => r.date.slice(0, 7) === st.month && users.some(u => u.id === r.userId)).sort((a, b) => b.date.localeCompare(a.date) || userName(a.userId).localeCompare(userName(b.userId), 'ar'));
+  const recs = attDays().filter(r => attInPeriod(r.date) && users.some(u => u.id === r.userId)).sort((a, b) => b.date.localeCompare(a.date) || userName(a.userId).localeCompare(userName(b.userId), 'ar'));
   return `<div class="kpis"><div class="kpi ok"><div class="l">${t('حاضرون الآن')}</div><div class="v">${cnt(['in', 'home'])}</div><div class="d">${t('منهم من المنزل: {n}', { n: cnt(['home']) })}</div></div>
       <div class="kpi"><div class="l">${t('انصرفوا')}</div><div class="v">${cnt(['out'])}</div></div>
       <div class="kpi"><div class="l">${t('في إذن أو إجازة')}</div><div class="v">${cnt(['leave'])}</div></div>
       <div class="kpi bad"><div class="l">${t('لم يسجلوا الحضور')}</div><div class="v">${cnt(['none'])}</div></div></div>
     <div class="section-bar">${t('الفريق اليوم')} · ${fmtDate(td)}</div>
-    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('الموظف')}</th><th>${t('الحالة')}</th><th></th></tr></thead><tbody>${rows.map(({ u, s }) => `<tr><td><b>${esc(u.name)}</b> <span class="muted">${esc(roleName(u))}</span></td><td>${s.html}</td><td><button class="btn sm" data-attedit="${u.id}|${td}">${t('تصحيح')}</button></td></tr>`).join('')}</tbody></table></div>
-    <div class="section-bar">${t('ملخص الشهر')}</div>
-    ${attMonthFilter(`<select class="inp" id="attUser" style="width:auto"><option value="">${t('كل الموظفين')}</option>${staff.map(u => `<option value="${u.id}" ${st.user === u.id ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select>${canExport() ? `<button class="btn sm" id="attExport">⬇ ${t('تصدير إكسيل')}</button>` : ''}`)}
-    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('الموظف')}</th><th>${t('أيام الحضور')}</th><th>${t('منها من المنزل')}</th><th>${t('ساعات العمل')}</th><th>${t('أيام بلا انصراف')}</th><th>${t('الأذونات')}</th><th>${t('أيام الإجازة')}</th></tr></thead><tbody>${users.map(u => { const s = attMonthSum(u.id, st.month); return `<tr><td><b>${esc(u.name)}</b></td><td>${s.present}</td><td>${s.home}</td><td>${durText(s.minutes)}</td><td>${s.noOut ? `<span class="pill p-red">${s.noOut}</span>` : 0}</td><td>${s.perms}</td><td>${s.leaveDays}</td></tr>`; }).join('')}</tbody></table></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('الموظف')}</th><th>${t('الحالة')}</th><th></th></tr></thead><tbody>${rows.map(({ u, s }) => `<tr><td><b>${esc(u.name)}</b> <span class="muted">${esc(roleName(u))}</span></td><td>${s.html}</td><td>${canApproveLeaves() ? `<button class="btn sm" data-attedit="${u.id}|${td}">${t('تصحيح')}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
+    <div class="section-bar">${t('تقرير الحضور')} · ${esc(attPeriodLabel())}</div>
+    ${attMonthFilter(`<label class="muted" for="attDay">${t('أو يوم معين')}</label><input class="inp" type="date" id="attDay" value="${st.day}" style="width:auto">${st.day ? `<button class="btn sm" id="attDayX">× ${t('الشهر كله')}</button>` : ''}<select class="inp" id="attUser" style="width:auto"><option value="">${t('كل الموظفين')}</option>${staff.map(u => `<option value="${u.id}" ${st.user === u.id ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select><button class="btn sm" id="attDoc">⬇ ${t('تقرير وورد')}</button>${canExport() ? `<button class="btn sm" id="attExport">⬇ ${t('تصدير إكسيل')}</button>` : ''}`)}
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('الموظف')}</th><th>${t('أيام الحضور')}</th><th>${t('منها من المنزل')}</th><th>${t('ساعات العمل')}</th><th>${t('أيام بلا انصراف')}</th><th>${t('الأذونات')}</th><th>${t('أيام الإجازة')}</th></tr></thead><tbody>${users.map(u => { const s = attPeriodSum(u.id); return `<tr><td><b>${esc(u.name)}</b></td><td>${s.present}</td><td>${s.home}</td><td>${durText(s.minutes)}</td><td>${s.noOut ? `<span class="pill p-red">${s.noOut}</span>` : 0}</td><td>${s.perms}</td><td>${s.leaveDays}</td></tr>`; }).join('')}</tbody></table></div>
     <div class="section-bar">${t('سجل الأيام')}</div>${attDayTable(recs, true)}`;
 }
 function attReqHtml() {
@@ -16283,7 +16326,13 @@ function bindAttendance(root, redraw) {
     redraw();
   }, t('تسجيل الانصراف'));
   const mo = $('#attMonth', root);
-  if (mo) mo.onchange = () => { attState.month = mo.value || today().slice(0, 7); redraw(); };
+  if (mo) mo.onchange = () => { attState.month = mo.value || today().slice(0, 7); attState.day = ''; redraw(); };
+  const dy = $('#attDay', root);
+  if (dy) dy.onchange = () => { attState.day = dy.value; if (dy.value) attState.month = dy.value.slice(0, 7); redraw(); };
+  const dx = $('#attDayX', root);
+  if (dx) dx.onclick = () => { attState.day = ''; redraw(); };
+  const dc = $('#attDoc', root);
+  if (dc) dc.onclick = () => attDocx();
   const us = $('#attUser', root);
   if (us) us.onchange = () => { attState.user = us.value; redraw(); };
   $$('[data-attedit]', root).forEach(b => b.onclick = () => { const [u, d] = b.dataset.attedit.split('|'); openAttEdit(u, d, redraw); });
@@ -16305,8 +16354,8 @@ function bindAttendance(root, redraw) {
   const ex = $('#attExport', root);
   if (ex) ex.onclick = () => {
     const users = attState.user ? [attState.user] : attStaff().map(u => u.id);
-    const recs = attDays().filter(r => r.date.slice(0, 7) === attState.month && users.includes(r.userId)).sort((a, b) => a.date.localeCompare(b.date));
-    exportSheet(`${t('الحضور والانصراف')} ${attState.month}`, [[t('الموظف'), t('التاريخ'), t('اليوم'), t('الحضور'), t('الانصراف'), t('مدة العمل'), t('المكان'), t('التصحيحات')],
+    const recs = attDays().filter(r => attInPeriod(r.date) && users.includes(r.userId)).sort((a, b) => a.date.localeCompare(b.date));
+    exportSheet(`${t('الحضور والانصراف')} ${attState.day || attState.month}`, [[t('الموظف'), t('التاريخ'), t('اليوم'), t('الحضور'), t('الانصراف'), t('مدة العمل'), t('المكان'), t('التصحيحات')],
       ...recs.map(r => [userName(r.userId), fmtDate(r.date), dayName(r.date), hm(r.inAt), hm(r.outAt), durText(attMinutes(r)), placeText(r), (r.log || []).map(l => `${userName(l.by)}: ${l.text}`).join(' | ')])]);
   };
 }
@@ -16415,7 +16464,9 @@ const missionCrew = m => [m.userId, ...(m.companions || [])];
 // إشعار من المأمورية يفتح المأمورية نفسها
 const missionNotify = (to, kind, m, text) => addNotice(to, kind, [], text, { id: m.id, name: fmtDate(m.date) }, { msDate: m.date });
 const canSeeMissions = () => !!ME && (canCreateMission() || canSeeAllMissions() || isTeamLeader());
-const missionEditable = m => canSeeAllMissions() || (missionMine(m) && m.status !== 'closed');
+// القائم بالمأمورية والمرافقون ومن أسندها يعدّلون وينفذون المهام حتى بعد إنهائها، والإدارة دائمًا
+// من يرى مأموريات الجميع للمراجعة فقط (مثل مدير الحسابات) لا يعدّلها إلا إن كان يسجل مأموريات أيضًا
+const missionEditable = m => (canSeeAllMissions() && canCreateMission()) || missionMine(m);
 const missionKm = m => m.kmEnd && m.kmStart && +m.kmEnd >= +m.kmStart ? +m.kmEnd - +m.kmStart : 0;
 const missionTaskName = k => k.type === 'custom' || (k.type === 'marketing' && k.name) ? k.name || t(MISSION_TASKS[k.type].l) : t(MISSION_TASKS[k.type]?.l || k.type);
 const missionPill = m => `<span class="pill ${m.status === 'closed' ? 'p-green' : m.date < today() ? 'p-orange' : 'p-blue'}">${t(m.status === 'closed' ? 'انتهت' : m.date < today() ? 'لم تُغلق' : 'جارية')}</span>`;
@@ -16475,6 +16526,8 @@ function openMissionForm(id, onDone) {
       <div class="field"><label>${t('وقت التحرك')}</label><input class="inp" type="time" id="msS" value="${m0?.start || nowHM()}"></div>
       <div class="field"><label>${t('اسم السائق')}</label><select class="inp" id="msDr">${opts([...new Set([...(DB.lists.driver || MISSION_DRIVERS), ...(m0?.driver ? [m0.driver] : [])])].map(x => [x, x]), m0?.driver || '', t('اختر السائق'))}</select><small class="muted">${t('تُضاف أسماء السائقين وتُحذف من الإعدادات ← القوائم')}</small></div>
       <div class="field"><label>${t('نوع السيارة')}</label><input class="inp" id="msCar" list="msCarL" value="${esc(m0?.car || '')}" placeholder="${t('مثال: نصف نقل، ملاكي')}"><datalist id="msCarL">${cars.map(x => `<option value="${esc(x)}">`).join('')}</datalist></div>
+      <div class="field"><label>${t('فني التركيب (اختياري)')}</label><input class="inp" id="msTech" list="msTechL" maxlength="80" value="${esc(m0?.tech || '')}" placeholder="${t('اكتب الاسم')}"><datalist id="msTechL">${[...new Set(missions().map(x => x.tech).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('')}</datalist></div>
+      <div class="field"><label>${t('الاستشاري الزراعي (اختياري)')}</label><input class="inp" id="msCons" list="msConsL" maxlength="80" value="${esc(m0?.consultant || '')}" placeholder="${t('اكتب الاسم')}"><datalist id="msConsL">${[...new Set(missions().map(x => x.consultant).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('')}</datalist></div>
       <div class="field"><label>${t('عداد السيارة عند التحرك (اختياري)')}</label><input class="inp" type="number" min="0" id="msK0" value="${esc(m0?.kmStart || '')}"></div></div>
     ${m0 ? '' : `<small class="muted">${t('بعد الحفظ تُضاف مهام المأمورية، ويمكن إضافة مهام أخرى أثناء الطريق')}</small>`}`,
     footer: `<button class="btn primary" id="msSv">${t('حفظ')}</button><button class="btn" id="msNo">${t('رجوع')}</button>` });
@@ -16483,13 +16536,13 @@ function openMissionForm(id, onDone) {
   $('#msLd', md.el).onchange = e => { comp = comp.filter(x => x !== e.target.value); $('#msCp', md.el).innerHTML = compChips(e.target.value); bindComp(); };
   $('#msNo', md.el).onclick = md.close;
   $('#msSv', md.el).onclick = () => {
-    const v = { userId: $('#msLd', md.el).value, companions: comp.filter(x => x !== $('#msLd', md.el).value), date: $('#msD', md.el).value, start: $('#msS', md.el).value, driver: $('#msDr', md.el).value.trim(), car: $('#msCar', md.el).value.trim(), kmStart: $('#msK0', md.el).value };
+    const v = { userId: $('#msLd', md.el).value, companions: comp.filter(x => x !== $('#msLd', md.el).value), date: $('#msD', md.el).value, start: $('#msS', md.el).value, driver: $('#msDr', md.el).value.trim(), car: $('#msCar', md.el).value.trim(), tech: $('#msTech', md.el).value.trim(), consultant: $('#msCons', md.el).value.trim(), kmStart: $('#msK0', md.el).value };
     if (!v.date || !v.start) { toast(t('اكتب التاريخ ووقت التحرك'), 'err'); return; }
     let m = m0;
     const names = ids => ids.map(userName).join('، ');
     if (m) {
       const oldCrew = missionCrew(m);
-      const ch = [['القائم بالمأمورية', userName(m.userId), userName(v.userId)], ['المرافقون', names(m.companions || []), names(v.companions)], ['التاريخ', m.date, v.date], ['وقت التحرك', m.start, v.start], ['اسم السائق', m.driver, v.driver], ['نوع السيارة', m.car, v.car], ['عداد التحرك', m.kmStart, v.kmStart]].filter(x => String(x[1] || '') !== String(x[2] || ''));
+      const ch = [['القائم بالمأمورية', userName(m.userId), userName(v.userId)], ['المرافقون', names(m.companions || []), names(v.companions)], ['التاريخ', m.date, v.date], ['وقت التحرك', m.start, v.start], ['اسم السائق', m.driver, v.driver], ['نوع السيارة', m.car, v.car], ['فني التركيب', m.tech, v.tech], ['الاستشاري الزراعي', m.consultant, v.consultant], ['عداد التحرك', m.kmStart, v.kmStart]].filter(x => String(x[1] || '') !== String(x[2] || ''));
       if (!ch.length) { md.close(); return; }
       m.createdBy = missionCreator(m);
       Object.assign(m, v);
@@ -16528,12 +16581,12 @@ function openMission(id, onDone) {
   };
   const tasks = m.tasks || [], prim = tasks.filter(k => MISSION_TASKS[k.type]?.cat === 'primary'), extra = tasks.filter(k => MISSION_TASKS[k.type]?.cat !== 'primary');
   const md = openModal({ title: `${t('مأمورية')} ${fmtDate(m.date)} · ${userName(m.userId)}`, wide: true, onClose: onDone,
-    body: `<div class="kv">${kv('الحالة', missionPill(m))}${kv('القائم بالمأمورية', `<b>${esc(userName(m.userId))}</b>`)}${(m.companions || []).length ? kv('المرافقون', esc(m.companions.map(userName).join('، '))) : ''}${missionCreator(m) !== m.userId ? kv('أسندها', esc(userName(missionCreator(m)))) : ''}${kv('وقت التحرك', esc(m.start || '—'))}${kv('اسم السائق', esc(m.driver || '—'))}${kv('نوع السيارة', esc(m.car || '—'))}${m.kmStart ? kv('عداد التحرك', esc(m.kmStart)) : ''}${m.status === 'closed' ? `${kv('الوصول إلى الشركة', esc(m.back || '—'))}${kv('عداد الوصول', esc(m.kmEnd || '—'))}${missionKm(m) ? kv('المسافة', `${missionKm(m)} ${t('كم')}`) : ''}` : ''}</div>
+    body: `<div class="kv">${kv('الحالة', missionPill(m))}${kv('القائم بالمأمورية', `<b>${esc(userName(m.userId))}</b>`)}${(m.companions || []).length ? kv('المرافقون', esc(m.companions.map(userName).join('، '))) : ''}${missionCreator(m) !== m.userId ? kv('أسندها', esc(userName(missionCreator(m)))) : ''}${kv('وقت التحرك', esc(m.start || '—'))}${kv('اسم السائق', esc(m.driver || '—'))}${kv('نوع السيارة', esc(m.car || '—'))}${m.tech ? kv('فني التركيب', esc(m.tech)) : ''}${m.consultant ? kv('الاستشاري الزراعي', esc(m.consultant)) : ''}${m.kmStart ? kv('عداد التحرك', esc(m.kmStart)) : ''}${m.status === 'closed' ? `${kv('الوصول إلى الشركة', esc(m.back || '—'))}${kv('عداد الوصول', esc(m.kmEnd || '—'))}${missionKm(m) ? kv('المسافة', `${missionKm(m)} ${t('كم')}`) : ''}` : ''}</div>
       ${m.endNote ? `<div class="ms-note mt">${esc(m.endNote)}</div>` : ''}
       <div class="section-bar">${t('المهام الأولية')} (${prim.length})</div>${prim.map(taskRow).join('') || `<div class="muted">—</div>`}
       <div class="section-bar">${t('المهام الإضافية')} (${extra.length})</div>${extra.map(taskRow).join('') || `<div class="muted">—</div>`}
       ${(m.log || []).length ? `<details class="mt"><summary>${t('سجل المأمورية')} (${m.log.length})</summary><div class="muted">${m.log.map(l => `${fmtDT(l.at)} · ${esc(userName(l.by))}: ${esc(l.text)}`).join('<br>')}</div></details>` : ''}`,
-    footer: `${ed ? `${m.status !== 'closed' ? `<button class="btn primary" id="mAdd">＋ ${t('مهمة')}</button><button class="btn" id="mEnd">🏁 ${t('إنهاء المأمورية')}</button>` : ''}<button class="btn" id="mEdit">${t('تعديل البيانات')}</button>` : ''}<button class="btn" id="mWa">💬 ${t('واتساب')}</button><button class="btn" id="mDoc">⬇ ${t('وورد')}</button>` });
+    footer: `${ed ? `<button class="btn primary" id="mAdd">＋ ${t('مهمة')}</button>${m.status !== 'closed' ? `<button class="btn" id="mEnd">🏁 ${t('إنهاء المأمورية')}</button>` : ''}<button class="btn" id="mEdit">${t('تعديل البيانات')}</button>` : ''}<button class="btn" id="mWa">💬 ${t('واتساب')}</button><button class="btn" id="mDoc">⬇ ${t('وورد')}</button>` });
   $('#mWa', md.el).onclick = () => { shareWhatsAppText(missionText(m)); audit('export', 'mission', m.id, 'أرسل مأمورية {d} واتساب', { d: fmtDate(m.date) }); };
   $('#mDoc', md.el).onclick = () => missionDocx(m);
   const byId = kid => tasks.find(k => k.id === kid);
@@ -16684,7 +16737,7 @@ function closeMission(m, onDone) {
 
 // بيانات مأمورية واحدة كرسالة واتساب: البيانات الأساسية وكل مهمة بعميلها وحالتها وملاحظتها
 function missionText(m) {
-  const head = [`*${t('مأمورية')} ${fmtDate(m.date)}* · ${userName(m.userId)}`, (m.companions || []).length ? `${t('المرافقون')}: ${m.companions.map(userName).join('، ')}` : '', missionCreator(m) !== m.userId ? `${t('أسندها')}: ${userName(missionCreator(m))}` : '', `${t('وقت التحرك')}: ${m.start || '—'}`, m.driver ? `${t('اسم السائق')}: ${m.driver}` : '', m.car ? `${t('نوع السيارة')}: ${m.car}` : '',
+  const head = [`*${t('مأمورية')} ${fmtDate(m.date)}* · ${userName(m.userId)}`, (m.companions || []).length ? `${t('المرافقون')}: ${m.companions.map(userName).join('، ')}` : '', missionCreator(m) !== m.userId ? `${t('أسندها')}: ${userName(missionCreator(m))}` : '', `${t('وقت التحرك')}: ${m.start || '—'}`, m.driver ? `${t('اسم السائق')}: ${m.driver}` : '', m.car ? `${t('نوع السيارة')}: ${m.car}` : '', m.tech ? `${t('فني التركيب')}: ${m.tech}` : '', m.consultant ? `${t('الاستشاري الزراعي')}: ${m.consultant}` : '',
     m.status === 'closed' ? `${t('الوصول إلى الشركة')}: ${m.back || '—'}${missionKm(m) ? ` · ${t('المسافة')}: ${missionKm(m)} ${t('كم')}` : ''}` : `${t('الحالة')}: ${t('جارية')}`].filter(Boolean);
   const tasks = (m.tasks || []).map((k, i) => { const c = custById(k.customerId), o = k.orderId ? DB.orders.find(x => x.id === k.orderId) : null;
     return [`${i + 1}. ${missionTaskName(k)}${k.unplanned ? ` (${t('غير مخططة')})` : ''} · ${k.done ? `✅ ${t('تم التنفيذ')}` : `⏳ ${t('لم تُنفذ')}`}${k.amount != null ? ` · ${t('المحصَّل')}: ${money(k.amount)}` : ''}`, c ? `   ${t('العميل')}: ${c.name} (${c.code || ''}) · ${custLocation(c)}` : '', o ? `   ${t('الطلبية')}: ${o.no}` : '', k.note ? `   ${t('ملاحظة')}: ${k.note}` : ''].filter(Boolean).join('\n'); });
@@ -16693,7 +16746,7 @@ function missionText(m) {
 async function missionDocx(m) {
   const rows = (m.tasks || []).map(k => { const c = custById(k.customerId), o = k.orderId ? DB.orders.find(x => x.id === k.orderId) : null; return [missionTaskName(k) + (k.unplanned ? ` (${t('غير مخططة')})` : '') + (k.amount != null ? ` · ${money(k.amount)}` : ''), c ? `${c.name} · ${custLocation(c)}` : '', o?.no || (k.linkId ? t(MISSION_LINKS[k.linkKind]) : ''), t(k.done ? 'تم التنفيذ' : 'لم تُنفذ'), k.note || '']; });
   const sections = [
-    { heading: t('بيانات المأمورية'), table: { head: [t('البيان'), t('القيمة')], rows: [[t('القائم بالمأمورية'), userName(m.userId)], [t('المرافقون'), (m.companions || []).map(userName).join('، ')], [t('أسندها'), missionCreator(m) !== m.userId ? userName(missionCreator(m)) : ''], [t('التاريخ'), fmtDate(m.date)], [t('وقت التحرك'), m.start || ''], [t('اسم السائق'), m.driver || ''], [t('نوع السيارة'), m.car || ''], [t('عداد التحرك'), m.kmStart || ''], [t('الوصول إلى الشركة'), m.back || ''], [t('عداد الوصول'), m.kmEnd || ''], [t('المسافة'), missionKm(m) ? `${missionKm(m)} ${t('كم')}` : ''], [t('الحالة'), t(m.status === 'closed' ? 'انتهت' : 'جارية')]].filter(r => r[1] !== '') } },
+    { heading: t('بيانات المأمورية'), table: { head: [t('البيان'), t('القيمة')], rows: [[t('القائم بالمأمورية'), userName(m.userId)], [t('المرافقون'), (m.companions || []).map(userName).join('، ')], [t('أسندها'), missionCreator(m) !== m.userId ? userName(missionCreator(m)) : ''], [t('التاريخ'), fmtDate(m.date)], [t('وقت التحرك'), m.start || ''], [t('اسم السائق'), m.driver || ''], [t('نوع السيارة'), m.car || ''], [t('فني التركيب'), m.tech || ''], [t('الاستشاري الزراعي'), m.consultant || ''], [t('عداد التحرك'), m.kmStart || ''], [t('الوصول إلى الشركة'), m.back || ''], [t('عداد الوصول'), m.kmEnd || ''], [t('المسافة'), missionKm(m) ? `${missionKm(m)} ${t('كم')}` : ''], [t('الحالة'), t(m.status === 'closed' ? 'انتهت' : 'جارية')]].filter(r => r[1] !== '') } },
     { heading: `${t('المهام')} (${(m.tasks || []).filter(k => k.done).length}/${(m.tasks || []).length})`, table: { head: [t('المهمة'), t('العميل'), t('مرتبط بـ'), t('الحالة'), t('ملاحظة')], rows } },
     ...(m.endNote ? [{ heading: t('ملاحظة ختامية'), text: m.endNote }] : []),
   ];
