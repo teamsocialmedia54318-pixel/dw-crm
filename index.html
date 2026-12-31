@@ -2001,6 +2001,7 @@ Object.assign(EN, {
   // المأموريات والصلاحيات الجديدة
   'عرض حضور كل الموظفين وتقاريرهم (دون اعتماد أو تصحيح)': 'View all staff attendance and reports (no approval or correction)', 'تقرير الحضور': 'Attendance report', 'أو يوم معين': 'or a specific day', 'الشهر كله': 'whole month',
   'ملخص الحضور': 'Attendance summary', 'أيام الحضور: {a} · ساعات العمل: {b} · أذونات: {c} · أيام إجازة: {d}': 'Days present: {a} · Work hours: {b} · Permissions: {c} · Leave days: {d}', 'تقرير الحضور والانصراف': 'Attendance report', 'تقرير وورد للحضور: {s} {m}': 'Attendance Word report: {s} {m}',
+  'العميل المرشِّح': 'Referring customer', 'اختياري: ابحث باسم العميل الذي رشّح المنتج أو رقمه أو كوده': 'Optional: search for the customer who referred the product by name, phone or code', 'رشّحه': 'Referred by', 'يمكن اختيار أكثر من نوع': 'you can choose more than one',
   'فني التركيب (اختياري)': 'Installation technician (optional)', 'الاستشاري الزراعي (اختياري)': 'Agricultural consultant (optional)', 'فني التركيب': 'Installation technician', 'اكتب الاسم': 'Type the name', 'الاستشاري الزراعي': 'Agricultural consultant',
   'القائم بالمأمورية': 'Mission lead', 'المرافقون (اختياري)': 'Companions (optional)', 'المرافقون': 'Companions', 'أسندتها': 'assigned by me', 'أسندها': 'Assigned by',
   'اسمك يظهر تلقائيًا، ويمكن إسناد المأمورية لزميل فيصله إشعار': 'Your name is filled in automatically; you can assign the mission to a colleague, who gets a notification', 'أُسندت إلى {u}': 'assigned to {u}',
@@ -2750,7 +2751,7 @@ const curLabel = o => t(o.currency === 'USD' ? 'دولار' : 'ج.م');
 
 const FIELD_LABELS = {
   payPlan: 'جدول الأقساط', followupTime: 'وقت المتابعة', landTypes: 'نوع الأرض', soilTextures: 'قوام التربة', cropDetails: 'تفاصيل المحاصيل', effortKind: 'نوع المهمة التسويقية', chequeBank: 'بنك الشيك',
-  name: 'الاسم', mapLink: 'موقع المزرعة', category: 'تصنيف العميل',buyerClass: 'تصنيف العميل المشتري', viaDistributorId: 'عن طريق الوكيل أو الموزع', exhibition: 'اسم المعرض', phone1: 'رقم الهاتف 1', phone2: 'رقم الهاتف 2', phone3: 'رقم الهاتف 3', phone4: 'رقم الهاتف 4', address: 'العنوان', govCode: 'كود المحافظة', subCode: 'كود المنطقة الفرعية', country: 'الدولة', area: 'المساحة', irrigation: 'نوع الري', crops: 'نوع المحصول', salinity: 'درجة ملوحة المياه', soilSalinity: 'درجة ملوحة التربة', farmState: 'حالة المزرعة', waterSource: 'مصدر المياه', deviceType: 'نوع الجهاز المطلوب', deviceSize: 'مقاس الجهاز المطلوب', source: 'مصدر المعرفة', rating: 'تقييم العميل', contactDate: 'تاريخ الاتصال', followupDate: 'تاريخ المتابعة', ownerId: 'رجل البيع', payType: 'حالة الشراء', deposit: 'قيمة المقدم', payDate: 'تاريخ السداد', domainId: 'المجال', assistantIds: 'الزملاء المساعدون', asNextDate: 'موعد متابعة ما بعد البيع', asLastDate: 'آخر متابعة بعد البيع', purchased: 'عميل مشترٍ', purchaseDate: 'تاريخ الشراء', waters: 'مصادر المياه ودرجة ملوحتها', devices: 'الأجهزة المطلوبة', email1: 'البريد الإلكتروني 1', email2: 'البريد الإلكتروني 2',
+  name: 'الاسم', mapLink: 'موقع المزرعة', category: 'تصنيف العميل',buyerClass: 'تصنيف العميل المشتري', viaDistributorId: 'عن طريق الوكيل أو الموزع', exhibition: 'اسم المعرض', phone1: 'رقم الهاتف 1', phone2: 'رقم الهاتف 2', phone3: 'رقم الهاتف 3', phone4: 'رقم الهاتف 4', address: 'العنوان', govCode: 'كود المحافظة', subCode: 'كود المنطقة الفرعية', country: 'الدولة', area: 'المساحة', irrigation: 'نوع الري', referrerId: 'العميل المرشِّح', crops: 'نوع المحصول', salinity: 'درجة ملوحة المياه', soilSalinity: 'درجة ملوحة التربة', farmState: 'حالة المزرعة', waterSource: 'مصدر المياه', deviceType: 'نوع الجهاز المطلوب', deviceSize: 'مقاس الجهاز المطلوب', source: 'مصدر المعرفة', rating: 'تقييم العميل', contactDate: 'تاريخ الاتصال', followupDate: 'تاريخ المتابعة', ownerId: 'رجل البيع', payType: 'حالة الشراء', deposit: 'قيمة المقدم', payDate: 'تاريخ السداد', domainId: 'المجال', assistantIds: 'الزملاء المساعدون', asNextDate: 'موعد متابعة ما بعد البيع', asLastDate: 'آخر متابعة بعد البيع', purchased: 'عميل مشترٍ', purchaseDate: 'تاريخ الشراء', waters: 'مصادر المياه ودرجة ملوحتها', devices: 'الأجهزة المطلوبة', email1: 'البريد الإلكتروني 1', email2: 'البريد الإلكتروني 2',
 };
 // البريد الإلكتروني للعميل اختياري (بريد واحد أو اثنان)، ويُقبل فقط بصيغة صحيحة
 const EMAIL_RX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -3807,6 +3808,7 @@ const fieldStr = (f, v) => {
   if (f === 'payPlan') return (v || []).map(p => `${fmtDate(p.due)}: ${money(p.amount)}`).join('، ');
   if (Array.isArray(v)) return v.join('، ');
   if (f === 'ownerId') return userName(v);
+  if (f === 'referrerId') return v ? (custById(v)?.name || '') : '';
   if (f === 'payType') return PAY_TYPES[v] || v || '';
   if (f === 'domainId') return DB.domains.find(d => d.id === v)?.name || '';
   if (f === 'viaDistributorId') return distName(v);
@@ -4396,7 +4398,7 @@ const BASE_COLUMNS = [
   ['regionCode', 'كود المنطقة', c => c.subCode || c.govCode || ''],
   ['address', 'العنوان', c => [custSubName(c), c.address].filter(Boolean).join(' - ')],
   ['area', 'المساحة', c => c.area === '' ? '' : +c.area],
-  ['irrigation', 'نوع الري', c => tv(c.irrigation)],
+  ['irrigation', 'نوع الري', c => irrigText(c.irrigation)],
   ['crops', 'نوع المحصول', c => (c.crops || []).map(tv).join(LANG === 'en' ? ', ' : '، ')],
   ['salinity', 'درجة ملوحة المياه', c => c.salinity],
   ['soilSalinity', 'درجة ملوحة التربة', c => c.soilSalinity || ''],
@@ -6152,7 +6154,7 @@ function viewCustomers(root, market) {
         return `<tr class="click ${seas ? 'season' : ''}" data-id="${c.id}">${bulkOk ? `<td class="sel-col" data-label=""><input type="checkbox" data-sel="${c.id}" ${sel.has(c.id) ? 'checked' : ''} aria-label="${t('تحديد')}"></td>` : ''}
         <td class="sticky-col card-title" data-label="">${esc(c.name)} ${c.rating === 'مميز' ? ratingPill(c.rating) : ''}${(c.files || []).length ? ` <span class="pill p-gray" title="${t('التحاليل')}">📎 ${c.files.length}</span>` : ''}</td><td data-label="${t('التصنيف')}">${c.category ? categoryPill(c.category) : ''}</td><td data-label="${t('رقم الهاتف 1')}">${phoneLink(c.phone1)}</td><td data-label="${t('رقم الهاتف 2')}">${phoneLink(c.phone2)}</td>
         <td class="wrap card-wide" data-label="${t('العنوان')}">${esc(custAddress(c))}</td>${market === 'egypt' ? `<td class="card-hide" data-label="${t('الكود')}"><span class="code-tag">${esc(c.subCode || c.govCode || '-')}</span></td>` : ''}
-        <td class="card-hide" data-label="${t('المساحة')}">${c.area === '' ? '' : `${esc(c.area)} ${t('فدان')}`}</td><td class="card-hide" data-label="${t('نوع الري')}">${esc(tv(c.irrigation))}</td><td class="card-wide" data-label="${t('نوع المحصول')}">${esc(c.crops.map(tv).join(LANG === 'en' ? ', ' : '، '))} ${seasonBadges(c, m)}</td><td class="num card-hide" data-label="${t('الملوحة')}">${custWaters(c).filter(w => w.salinity).map(w => esc(w.salinity)).join('<br>')}</td><td class="card-hide" data-label="${t('مصدر المياه')}">${esc(custWaters(c).map(w => tv(w.source)).filter(Boolean).join(' + '))}</td><td class="card-wide" data-label="${t('الجهاز المطلوب')}">${devicesHtml(c)}</td><td class="card-hide" data-label="${t('مصدر المعرفة')}">${esc(tv(c.source))}${c.viaDistributorId ? `<div class="muted">${esc(distName(c.viaDistributorId))}</div>` : ''}${c.exhibition ? `<div class="muted">${esc(c.exhibition)}</div>` : ''}</td>
+        <td class="card-hide" data-label="${t('المساحة')}">${c.area === '' ? '' : `${esc(c.area)} ${t('فدان')}`}</td><td class="card-hide" data-label="${t('نوع الري')}">${esc(irrigText(c.irrigation))}</td><td class="card-wide" data-label="${t('نوع المحصول')}">${esc(c.crops.map(tv).join(LANG === 'en' ? ', ' : '، '))} ${seasonBadges(c, m)}</td><td class="num card-hide" data-label="${t('الملوحة')}">${custWaters(c).filter(w => w.salinity).map(w => esc(w.salinity)).join('<br>')}</td><td class="card-hide" data-label="${t('مصدر المياه')}">${esc(custWaters(c).map(w => tv(w.source)).filter(Boolean).join(' + '))}</td><td class="card-wide" data-label="${t('الجهاز المطلوب')}">${devicesHtml(c)}</td><td class="card-hide" data-label="${t('مصدر المعرفة')}">${esc(tv(c.source))}${c.viaDistributorId ? `<div class="muted">${esc(distName(c.viaDistributorId))}</div>` : ''}${c.exhibition ? `<div class="muted">${esc(c.exhibition)}</div>` : ''}</td>
         <td data-label="${t('التقييم')}">${ratingPill(c.rating)}</td><td data-label="${t('المرحلة')}">${stagePill(c)}</td><td class="card-hide" data-label="${t('تاريخ الاتصال')}">${fmtDate(c.contactDate)}</td><td data-label="${t('تاريخ المتابعة')}">${followPill(c.followupDate)}</td>
         ${salesHiddenFor(c) ? '<td class="card-hide"></td><td class="card-hide"></td><td class="card-hide"></td>' : `<td class="card-hide" data-label="${t('الدفع')}">${payPill(c)}</td><td class="card-hide" data-label="${t('قيمة المقدم')}">${c.deposit ? money(c.deposit) : ''}</td><td class="card-hide" data-label="${t('تاريخ السداد')}">${fmtDate(c.payDate)}</td>`}${fields.map(f => `<td class="card-hide" data-label="${esc(label(f))}">${esc(c.custom?.[f.id] ?? '')}</td>`).join('')}${manyOwners ? `<td data-label="${t('رجل البيع')}">${esc(userName(c.ownerId))}</td>` : ''}</tr>`;
       }).join('')}</tbody></table>
@@ -6340,6 +6342,30 @@ function readVia(root, source) {
     return name ? { id: '', newName: name } : { error: t(source === 'وكيل' ? 'يرجى كتابة اسم الوكيل' : 'يرجى كتابة اسم الموزع') };
   }
   return sel.value ? { id: sel.value, newName: '' } : { error: t(source === 'وكيل' ? 'يرجى اختيار الوكيل' : 'يرجى اختيار الموزع') };
+}
+// مصدر المعرفة "ترشيح عميل": يُختار العميل الذي رشّح المنتج من عملاء النظام (يرى كل موظف العملاء المتاحين له فقط)
+const REFERRAL_SOURCE = 'ترشيح عميل';
+const isReferral = s => /ترشيح/.test(String(s || ''));
+const referrerField = (d, selfId = '') => { const r = d.referrerId ? custById(d.referrerId) : null; return `<div class="field" id="refWrap" ${isReferral(d.source) ? '' : 'hidden'}><label>${t('العميل المرشِّح')}</label><input type="hidden" data-f="referrerId" id="refId" value="${esc(r ? r.id : '')}"><div id="refShow">${r ? `<span class="pill p-blue">${esc(r.name)} · ${esc(r.code || '')}</span> <button type="button" class="btn sm" id="refX">×</button>` : ''}</div><div id="refBox" ${r ? 'hidden' : ''}>${customerSearchBox('refCs')}</div><small class="muted">${t('اختياري: ابحث باسم العميل الذي رشّح المنتج أو رقمه أو كوده')}</small></div>`; };
+function bindReferrer(root, selfId = '') {
+  const src = $('[data-f="source"]', root), wrap = $('#refWrap', root);
+  if (!src || !wrap) return;
+  src.addEventListener('change', () => { wrap.hidden = !isReferral(src.value); });
+  const pick = c => {
+    $('#refId', root).value = c ? c.id : '';
+    $('#refShow', root).innerHTML = c ? `<span class="pill p-blue">${esc(c.name)} · ${esc(c.code || '')}</span> <button type="button" class="btn sm" id="refX">×</button>` : '';
+    $('#refBox', root).hidden = !!c;
+    const x = $('#refX', root); if (x) x.onclick = () => pick(null);
+  };
+  const x = $('#refX', root); if (x) x.onclick = () => pick(null);
+  bindCustomerSearch(root, 'refCs', pick, c => c.id !== selfId);
+}
+// نوع الري: يمكن اختيار أكثر من نوع (تنقيط ورش مثلًا)، ويُحفظ نصًا مفصولًا بفواصل
+const irrigList = v => String(v || '').split(/\s*[،,]\s*/).filter(Boolean);
+const irrigText = v => irrigList(v).map(tv).join(LANG === 'en' ? ', ' : '، ');
+const irrigationField = d => { const sel = irrigList(d.irrigation), all = [...new Set([...(DB.lists.irrigation || []), ...sel])]; return `<div class="field"><label>${t('نوع الري')} <small class="muted">(${t('يمكن اختيار أكثر من نوع')})</small></label><div class="chips" id="irrChips">${all.map(x => `<button type="button" class="chip ${sel.includes(x) ? 'on' : ''}" data-irr="${esc(x)}">${esc(tv(x))}</button>`).join('')}</div><input type="hidden" data-f="irrigation" id="irrVal" value="${esc(sel.join('، '))}"></div>`; };
+function bindIrrigation(root) {
+  $$('[data-irr]', root).forEach(b => b.onclick = () => { b.classList.toggle('on'); $('#irrVal', root).value = $$('[data-irr].on', root).map(x => x.dataset.irr).join('، '); });
 }
 // مصدر المعرفة "معرض": يُكتب اسم المعرض (مع اقتراح أسماء المعارض المسجلة) لاستخراج عملاء كل معرض منفردين
 const EXHIBITION = 'معرض';
@@ -6654,13 +6680,13 @@ function openWizard(market = 'egypt', preset = {}, opts = {}) {
         ? `${locationFields('x', d)}<div class="field"><label>${t('العنوان بالتفصيل')}</label><input class="inp" data-f="address" value="${esc(d.address)}" placeholder="${t('القرية، الجمعية، علامة مميزة')}"></div>${mapField(d)}`
         : `<div class="field"><label>${t('الدولة')} <span class="req">*</span></label><select class="inp" data-f="country">${countryOptions(d.country)}</select></div><div class="field"><label>${t('العنوان')}</label><input class="inp" data-f="address" value="${esc(d.address)}"></div>${mapField(d)}`,
       () => `<div class="grid2"><div class="field"><label>${t('المساحة (فدان)')}</label><input class="inp" type="number" min="0" data-f="area" value="${esc(d.area)}"></div>
-        <div class="field"><label>${t('نوع الري')}</label><select class="inp" data-f="irrigation">${optsT(DB.lists.irrigation, d.irrigation, t('اختر'))}</select></div></div>
+        <div></div></div>${irrigationField(d)}
         ${waterFields(d)}${soilField(d)}${landFields(d)}
         <div class="field"><label>${t('نوع المحصول')} <small class="muted">(${t('اختياري إذا لم تتواصل مع العميل بعد')})</small></label>${cropPicker()}</div>${cropDetailsField(d)}
         ${farmStateField(d, 'w')}
         <div class="field"><label>${t('تحليل المياه أو التربة (اختياري)')}</label><div class="grid2">${fileKindSelect('wkind')}<input class="inp" type="file" id="wfile" accept="${FILE_ACCEPT}" multiple></div><div class="chips mt" id="wfiles"></div><small class="muted">${t('صورة أو ملف PDF، ويمكن إضافته لاحقًا من ملف العميل')}</small></div>
         <div class="grid2">${customFieldInputs('land', d)}</div>`,
-      () => `${deviceFields(d)}<div class="grid2"><div class="field"><label>${t('مصدر المعرفة')}</label><select class="inp" data-f="source">${optsT(DB.lists.source, d.source, t('اختر'))}</select></div>${viaField(d)}${exhibitionField(d)}${effortKindField(d)}${adPickField(d)}</div>
+      () => `${deviceFields(d)}<div class="grid2"><div class="field"><label>${t('مصدر المعرفة')}</label><select class="inp" data-f="source">${optsT(DB.lists.source, d.source, t('اختر'))}</select></div>${viaField(d)}${referrerField(d)}${exhibitionField(d)}${effortKindField(d)}${adPickField(d)}</div>
         <div class="field"><label>${t('تقييم العميل')} <span class="req">*</span></label><div class="chips" id="rate">${RATINGS.map(r => `<button type="button" class="chip ${d.rating === r ? 'on' : ''}" data-r="${r}">${tv(r)}</button>`).join('')}</div></div>
         <div class="grid2">${customFieldInputs('request', d)}</div>`,
       () => `<div class="grid2"><div class="field"><label>${t('تاريخ الاتصال')}</label><input class="inp" type="date" data-f="contactDate" value="${d.contactDate}"></div><div class="field"><label>${t('تاريخ المتابعة التالية')} <span class="req">*</span></label><input class="inp" type="date" data-f="followupDate" min="${today()}" value="${d.followupDate}"></div></div>
@@ -6689,6 +6715,7 @@ function openWizard(market = 'egypt', preset = {}, opts = {}) {
     if (step === 4) stopNoteMic = bindMic(box, { mic: '#fmic', status: '#fms', input: '#fnote1' });
     if (step === 2) {
       stopNoteMic = bindMic(box, { mic: '#wfarmMic', status: '#wfarmSt', input: '#wfarmTxt' });
+      bindIrrigation(box);
       bindCropPicker(box, d);
       readLand = bindLandFields(box, d);
       bindWaters(box);
@@ -6709,6 +6736,7 @@ function openWizard(market = 'egypt', preset = {}, opts = {}) {
     if (step === 3) {
       bindDevice(box, d);
       bindVia(box);
+      bindReferrer(box);
       bindAdPick(box);
       $$('#rate .chip', box).forEach(b => b.onclick = () => { d.rating = b.dataset.r; $$('#rate .chip', box).forEach(x => x.classList.toggle('on', x === b)); });
     }
@@ -6721,6 +6749,7 @@ function openWizard(market = 'egypt', preset = {}, opts = {}) {
     const { firstNote, ...data } = d;
     if (data.market === 'intl') { data.govCode = ''; data.subCode = ''; } else data.country = '';
     Object.assign(data, watersFields(data.waters), devicesFields(data.devices));
+    if (!isReferral(data.source)) data.referrerId = '';
     data.viaDistributorId = viaId(via, data.source);
     data.exhibition = data.source === EXHIBITION ? String(data.exhibition || '').trim() : '';
     data.effortKind = data.source === EFFORT_SOURCE ? String(data.effortKind || '').trim() : '';
@@ -6978,12 +7007,12 @@ function openCustomer(id, tab = 'journey') {
         ${c.social ? kv(t('جاء من السوشيال'), `${esc(t(SOCIAL_CHANNELS[c.social.channel] || 'ماسنجر'))}${c.social.adTitle ? ` · ${t('إعلان')}: <b>${esc(c.social.adTitle)}</b>` : ` · ${t('رسالة مباشرة')}`}${c.social.convId && canSocial() ? ` · <a href="#/social/${encodeURIComponent(c.social.convId)}">${t('فتح المحادثة')}</a>` : ''}${c.social.by ? `<div class="muted">${esc(t('حوّله {u} إلى رجل البيع {r} بتاريخ {d}', { u: userName(c.social.by), r: userName(c.social.toRep || c.ownerId), d: fmtDT(c.social.at) }))}</div>` : ''}`) : ''}
         ${kv(t('العنوان'), esc(custAddress(c)))}${kv(t('موقع المزرعة'), mapLinkHtml(c.mapLink))}${kv(t('كود المنطقة'), c.subCode || c.govCode ? `<span class="code-tag">${esc(c.subCode || c.govCode)}</span>` : '')}
         ${activeDomains().length > 1 ? kv(t('المجال'), esc(label(DB.domains.find(x => x.id === c.domainId)))) : ''}${kv(t('المرحلة'), stagePill(c))}
-        ${kv(t('المساحة'), c.area === '' ? '' : `${esc(c.area)} ${t('فدان')}`)}${kv(t('نوع الري'), esc(tv(c.irrigation)))}
+        ${kv(t('المساحة'), c.area === '' ? '' : `${esc(c.area)} ${t('فدان')}`)}${kv(t('نوع الري'), esc(irrigText(c.irrigation)))}
         ${kv(t('نوع المحصول'), esc(c.crops.map(tv).join(LANG === 'en' ? ', ' : '، ')))}${kv(t('مصادر المياه ودرجة ملوحتها'), watersHtml(c))}
         ${kv(t('درجة ملوحة التربة'), c.soilSalinity ? `<span dir="ltr">${esc(c.soilSalinity)}</span>` : '')}${kv(t('حالة المزرعة'), c.farmState ? esc(c.farmState).replace(/\n/g, '<br>') : '')}
         ${kv(t('نوع الأرض'), esc((c.landTypes || []).map(tv).join('، ')))}${kv(t('قوام التربة'), esc((c.soilTextures || []).map(tv).join('، ')))}${(c.cropDetails || []).length ? kv(t('تفاصيل المحاصيل'), esc(fieldStr('cropDetails', c.cropDetails))) : ''}
         ${kv(t('الأجهزة المطلوبة'), devicesHtml(c))}
-        ${kv(t('مصدر المعرفة'), esc(tv(c.source)) + (c.exhibition ? ` · ${esc(c.exhibition)}` : '') + (c.effortKind ? ` · ${esc(tv(c.effortKind))}` : '') + (c.effortId && efforts().some(e => e.id === c.effortId) ? ` · <a href="#/efforts/${encodeURIComponent(c.effortId)}">🚜 ${esc(efforts().find(e => e.id === c.effortId).title)}</a>` : ''))}
+        ${kv(t('مصدر المعرفة'), esc(tv(c.source)) + (c.referrerId && custById(c.referrerId) ? ` · ${t('رشّحه')}: ${customerVisible(custById(c.referrerId)) ? `<a href="#/customer/${encodeURIComponent(c.referrerId)}">${esc(custById(c.referrerId).name)}</a>` : esc(custById(c.referrerId).name)}` : '') + (c.exhibition ? ` · ${esc(c.exhibition)}` : '') + (c.effortKind ? ` · ${esc(tv(c.effortKind))}` : '') + (c.effortId && efforts().some(e => e.id === c.effortId) ? ` · <a href="#/efforts/${encodeURIComponent(c.effortId)}">🚜 ${esc(efforts().find(e => e.id === c.effortId).title)}</a>` : ''))}
         ${kv(t('مجموعة الرفع'), esc(c.importTag || ''))}${(c.legacyCodes || []).length ? kv(t('أكواد البيع السابقة'), esc(c.legacyCodes.join('، '))) : ''}${c.guarantee?.type ? kv(t('ضمان التقسيط'), esc(guaranteeText(c.guarantee))) : ''}${kv(t('تقييم العميل'), ratingPill(c.rating))}${kv(t('تاريخ الاتصال'), fmtDate(c.contactDate))}
         ${kv(t('تاريخ المتابعة'), followPill(c.followupDate))}${salesHiddenFor(c) ? '' : kv(t('حالة الشراء'), payPill(c))}
         ${kv(t('قيمة المقدم'), c.deposit ? money(c.deposit) : '')}${kv(t('تاريخ السداد'), fmtDate(c.payDate))}
@@ -7088,13 +7117,14 @@ function openEditCustomer(id, onDone) {
       ${c.market === 'egypt' ? locationFields('e', d) : `<div class="field"><label>${t('الدولة')}</label><select class="inp" data-f="country">${countryOptions(c.country)}</select></div>`}
       <div class="field"><label>${t('العنوان')}</label><input class="inp" data-f="address" value="${esc(c.address)}"></div>
       ${mapField(c)}
-      <div class="grid3"><div class="field"><label>${t('المساحة (فدان)')}</label><input class="inp" type="number" data-f="area" value="${esc(c.area)}"></div><div class="field"><label>${t('نوع الري')}</label><select class="inp" data-f="irrigation">${optsT(DB.lists.irrigation, c.irrigation, t('اختر'))}</select></div><div></div></div>
+      <div class="grid3"><div class="field"><label>${t('المساحة (فدان)')}</label><input class="inp" type="number" data-f="area" value="${esc(c.area)}"></div><div></div><div></div></div>${irrigationField(c)}
       ${waterFields(c)}${soilField(c)}${landFields(c)}
       <div class="field"><label>${t('نوع المحصول')}</label>${cropPicker()}</div>${cropDetailsField(c)}
       ${farmStateField(c, 'e')}
       ${deviceFields(c)}
       <div class="grid3"><div class="field"><label>${t('مصدر المعرفة')}</label><select class="inp" data-f="source">${optsT(DB.lists.source, c.source, t('اختر'))}</select></div><div class="field"><label>${t('التقييم')}</label><select class="inp" data-f="rating">${optsT(RATINGS, c.rating)}</select></div><div class="field"><label>${t('تاريخ المتابعة')}</label><input class="inp" type="date" data-f="followupDate" value="${c.followupDate}" ${callGate(c) ? `disabled title="${esc(callGateText(callGate(c)))}"` : ''}></div></div>
       ${viaField(d)}
+      ${referrerField(c, c.id)}
       ${exhibitionField(c)}
       ${effortKindField(c)}
       ${adPickField(c)}
@@ -7112,6 +7142,8 @@ function openEditCustomer(id, onDone) {
   bindWaters(m.el);
   bindCategory(m.el, d);
   bindVia(m.el);
+  bindReferrer(m.el, c.id);
+  bindIrrigation(m.el);
   bindAdPick(m.el);
   const stopFarmMic = bindMic(m.el, { mic: '#efarmMic', status: '#efarmSt', input: '#efarmTxt' });
   const plan = realOrders.length ? { read: () => ({ list: null }) } : bindCustPlan(m.el, c);
@@ -7126,6 +7158,7 @@ function openEditCustomer(id, onDone) {
     if (via.error) { toast(via.error, 'err'); return; }
     if (exhibitionError(patch.source, patch.exhibition)) { toast(exhibitionError(patch.source, patch.exhibition), 'err'); return; }
     patch.exhibition = patch.source === EXHIBITION ? patch.exhibition : '';
+    if (!isReferral(patch.source)) patch.referrerId = '';
     patch.effortKind = patch.source === EFFORT_SOURCE ? (patch.effortKind || '') : '';
     Object.assign(patch, readLand());
     if (c.market === 'egypt') { patch.govCode = $('#egov', m.el).value; patch.subCode = $('#esub', m.el).value; }
@@ -8770,7 +8803,7 @@ function orderSheetRaw(o) {
     customer: [['اسم العميل', c.name], ['رقم التليفون', intlPhoneText(c.phone1)], ['عنوان المزرعة', custAddress(c)], ['كود المنطقة', c.subCode || c.govCode || (c.market === 'intl' ? c.country : '')], ['مصدر معرفة العميل', tv(c.source)]],
     money: [['الجهاز المطلوب', o.items.map(i => `${deviceName(i.type, i.size)}${+i.qty > 1 ? ` × ${i.qty}` : ''}`).join(' + ')], ...(orderExtras(o).length ? [['مصاريف إضافية', `${extrasText(o)} (${money(extrasTotal(o))} ${cur})`]] : []), ['قيمة الجهاز بالسعر الرسمي', `${money(official)} ${cur}`], ['قيمة الخصم الممنوح', `${money(discount)} ${cur}`], ['نسبة الخصم', `${pct}% ${t('تقريبًا')}`], ...(orderTax(o) ? [['الضريبة', `${taxText(o)}: ${money(orderTax(o))} ${cur}`]] : []), ['المبلغ المطلوب', `${money(o.total)} ${cur}`], ['العمولة واسم الموزع', dist ? `${o.commissionPct ? `${o.commissionPct}% - ` : ''}${dist.name}` : o.commissionPct ? `${o.commissionPct}% (${t('بدون موزع')})` : '—'], ['طريقة السداد', pay], ...(o.guarantee?.type ? [['ضمان التقسيط', guaranteeText(o.guarantee)]] : [])],
     ship: [...(deliveryText(o) ? [['طريقة التسليم', deliveryText(o)]] : []), ['اسم المستلم للجهاز', o.receiver?.name || c.name], ['رقم تليفون المستلم', intlPhoneText(o.receiver?.phone || c.phone1)], ['عنوان التسليم', o.receiver?.address || custAddress(c)]],
-    tech: [['درجة ملوحة المياه', c.salinity || '—'], ['درجة ملوحة التربة', c.soilSalinity || '—'], ['نوع الزراعة وحالتها', [crops, c.farmState].filter(Boolean).join(' - ') || '—'], ['المساحة', c.area ? `${c.area} ${t('فدان')}` : '—'], ['نوع الري', tv(c.irrigation) || '—']],
+    tech: [['درجة ملوحة المياه', c.salinity || '—'], ['درجة ملوحة التربة', c.soilSalinity || '—'], ['نوع الزراعة وحالتها', [crops, c.farmState].filter(Boolean).join(' - ') || '—'], ['المساحة', c.area ? `${c.area} ${t('فدان')}` : '—'], ['نوع الري', irrigText(c.irrigation) || '—']],
     notes: [o.notes, share].filter(Boolean).join(' · '),
   };
 }
@@ -9796,7 +9829,7 @@ async function exportCustomerDossier(c) {
   const info = [
     ['كود العميل (ID)', c.code], ['اسم العميل', c.name], ['أرقام التليفون', custPhones(c).join(' / ')], ['البريد الإلكتروني', [c.email1, c.email2].filter(Boolean).join(' / ')],
     ['المحافظة أو الدولة', custLocation(c)], ['العنوان', custAddress(c)], ['موقع المزرعة', c.mapLink || ''], ['كود المنطقة', c.subCode || c.govCode || ''],
-    ['المساحة', c.area ? `${c.area} ${t('فدان')}` : ''], ['نوع الري', tv(c.irrigation)], ['المحصول', (c.crops || []).map(tv).join('، ')],
+    ['المساحة', c.area ? `${c.area} ${t('فدان')}` : ''], ['نوع الري', irrigText(c.irrigation)], ['المحصول', (c.crops || []).map(tv).join('، ')],
     ['درجة ملوحة المياه', custSalinity(c)], ['درجة ملوحة التربة', c.soilSalinity], ['حالة المزرعة', c.farmState], ['الأجهزة المطلوبة', devicesText(c)],
     ['مصدر المعرفة', tv(c.source)], ['تقييم العميل', tv(c.rating)], ['تصنيف العميل', tv(c.category)], ['المرحلة', stage ? label(stage) : ''],
     ['رجل البيع', userName(c.ownerId)], ['يتابعه أيضًا', (c.assistantIds || []).map(userName).join('، ')], ['تاريخ الاتصال', fmtDate(c.contactDate)], ['تاريخ المتابعة القادمة', fmtDate(c.followupDate)],
