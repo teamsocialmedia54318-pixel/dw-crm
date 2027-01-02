@@ -176,6 +176,12 @@ textarea.inp { resize: vertical; min-height: 80px; }
 .modal-x { border: 0; background: none; font-size: 22px; cursor: pointer; color: var(--muted); line-height: 1; }
 .modal-b { padding: 16px 18px; }
 .modal-f { padding: 11px 18px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-start; flex-wrap: wrap; }
+/* أزرار النافذة في مجموعات مرتبة (عنوان صغير ثم الأزرار)، ومجموعة الإلغاء والحذف منفصلة في الأسفل */
+.foot-groups { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.foot-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.foot-lbl { min-width: 84px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.foot-danger { border-top: 1px dashed var(--border); padding-top: 8px; }
+@media (max-width: 640px) { .foot-lbl { width: 100%; min-width: 0; } }
 .drawer-back { position: fixed; inset: 0; background: rgba(10,21,66,.4); z-index: 90; }
 .drawer { position: fixed; top: 0; bottom: 0; inset-inline-end: 0; width: min(700px, 100%); background: var(--bg); z-index: 91; overflow-y: auto; box-shadow: 8px 0 40px rgba(5,15,50,.3); }
 .drawer-h { background: var(--navy); color: #fff; padding: 14px 18px; position: sticky; top: 0; z-index: 3; }
@@ -2001,6 +2007,7 @@ Object.assign(EN, {
   // المأموريات والصلاحيات الجديدة
   'عرض حضور كل الموظفين وتقاريرهم (دون اعتماد أو تصحيح)': 'View all staff attendance and reports (no approval or correction)', 'تقرير الحضور': 'Attendance report', 'أو يوم معين': 'or a specific day', 'الشهر كله': 'whole month',
   'ملخص الحضور': 'Attendance summary', 'أيام الحضور: {a} · ساعات العمل: {b} · أذونات: {c} · أيام إجازة: {d}': 'Days present: {a} · Work hours: {b} · Permissions: {c} · Leave days: {d}', 'تقرير الحضور والانصراف': 'Attendance report', 'تقرير وورد للحضور: {s} {m}': 'Attendance Word report: {s} {m}',
+  'إضافة مهمة': 'Add task', 'المهام ({n})': 'Tasks ({n})', 'في الموقع': 'On site', 'إدارة المهمة': 'Manage task', 'إلغاء وحذف': 'Cancel & delete', 'نوع المهمة': 'Task type', 'عملاء هذه المهمة، أو ابحث عن عميل آخر': "This task's customers, or search for another customer", 'حفظ ومتابعة التفاصيل': 'Save and continue to details', 'بعد الحفظ تُفتح التفاصيل بالترتيب:': 'After saving, the details open in order:', 'اختر نوع المهمة': 'Choose the task type', 'أُضيفت المهمة': 'Task added',
   'العميل المرشِّح': 'Referring customer', 'اختياري: ابحث باسم العميل الذي رشّح المنتج أو رقمه أو كوده': 'Optional: search for the customer who referred the product by name, phone or code', 'رشّحه': 'Referred by', 'يمكن اختيار أكثر من نوع': 'you can choose more than one',
   'فني التركيب (اختياري)': 'Installation technician (optional)', 'الاستشاري الزراعي (اختياري)': 'Agricultural consultant (optional)', 'فني التركيب': 'Installation technician', 'اكتب الاسم': 'Type the name', 'الاستشاري الزراعي': 'Agricultural consultant',
   'القائم بالمأمورية': 'Mission lead', 'المرافقون (اختياري)': 'Companions (optional)', 'المرافقون': 'Companions', 'أسندتها': 'assigned by me', 'أسندها': 'Assigned by',
@@ -15761,10 +15768,19 @@ function openEffort(id, onDone) {
       <h4 class="mt">${t('الحضور في الموقع')}</h4>${(e.checkins || []).length ? `<ul class="timeline">${e.checkins.map(x => `<li><div class="when">${fmtDT(x.at)}</div><b>${esc(userName(x.userId))}</b> ${t('وصل للموقع')}${x.lat ? ` · <a href="https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lng}" target="_blank" rel="noopener noreferrer">📍 ${t('مكان التسجيل')}</a>` : ''}</li>`).join('')}</ul>` : `<div class="muted">${t('لم يسجل أحد وصوله بعد')}</div>`}
       <h4 class="mt">${t('عملاء جدد من المهمة ({n})', { n: leads.length })}</h4>${leads.length ? `<div class="tbl-wrap"><table class="tbl">${tHead}<tbody>${leads.map(c => custRow(c, svOf(c) ? `<span class="pill p-blue">📋 ${svOf(c)}</span>` : '')).join('')}</tbody></table></div>` : `<div class="muted">${t('لم يُسجَّل عملاء جدد بعد')}</div>`}
       ${visited.filter(c => !(e.targetIds || []).includes(c.id)).length ? `<h4 class="mt">${t('عملاء مسجلون تمت زيارتهم ({n})', { n: visited.filter(c => !(e.targetIds || []).includes(c.id)).length })}</h4><div class="tbl-wrap"><table class="tbl">${tHead}<tbody>${visited.filter(c => !(e.targetIds || []).includes(c.id)).map(c => custRow(c, svOf(c) ? `<span class="pill p-blue">📋 ${svOf(c)}</span>` : '')).join('')}</tbody></table></div>` : ''}
+      ${(e.tasks || []).length ? `<h4 class="mt">${t('المهام ({n})', { n: e.tasks.length })}</h4><ul class="timeline">${e.tasks.map(k => { const c = custById(k.customerId), o = k.orderId ? DB.orders.find(x => x.id === k.orderId) : null; return `<li><div class="when">${fmtDT(k.at)} · ${esc(userName(k.by))}</div><span class="pill p-blue">${esc(t(EFFORT_TASKS[k.type]?.l || k.type))}</span>${c ? ` <b>${customerVisible(c) ? `<a href="#/customer/${encodeURIComponent(c.id)}">${esc(c.name)}</a>` : esc(c.name)}</b>` : ''}${o ? ` · ${t('طلبية')} ${esc(o.no)}` : ''}${k.linkId ? ` · <span class="pill p-green">✓ ${t(EFFORT_TASK_LINKS[k.linkKind] || '')}</span>` : ''}${k.note ? `<div class="muted">${esc(k.note)}</div>` : ''}</li>`; }).join('')}</ul>` : ''}
       ${e.result ? `<h4 class="mt">${t('النتيجة')}</h4><p>${esc(e.result)}</p>` : ''}
       ${(e.history || []).length ? `<details class="mt"><summary><b>${t('سجل تعديلات المهمة ({n})', { n: e.history.length })}</b></summary>${e.history.slice().reverse().map(h => `<div class="card soft mt"><div class="muted">${fmtDT(h.at)} · ${esc(userName(h.by))}</div>${h.changes.map(c => `<div>• <b>${esc(t(c.field))}</b>: <s class="muted">${esc(c.from || '—')}</s> ← ${esc(c.to || '—')}</div>`).join('')}</div>`).join('')}</details>` : ''}
       <div class="chips mt">${reportButtons('efr')}</div>`,
-    footer: `${work && e.status === 'planned' ? `<button class="btn" id="efIn">📍 ${t('وصلت للموقع')}</button><button class="btn primary" id="efLead">＋ ${t('تسجيل عميل')}</button><button class="btn" id="efSv">📋 ${t('استمارة معاينة')}</button>` : ''}${work && e.status === 'planned' ? `<button class="btn" id="efPost">⏭ ${t('تأجيل')}</button>` : ''}${plan && e.status === 'planned' ? `<button class="btn" id="efDone">✓ ${t('إنهاء المهمة')}</button><button class="btn" id="efEd">${t('تعديل')}</button>` : ''}${canManageEffort() && e.status === 'planned' ? `<button class="btn danger" id="efCancel">${t('إلغاء المهمة')}</button>` : ''}${canManageEffort() ? `<button class="btn danger" id="efDel">🗑 ${t('حذف نهائي')}</button>` : ''}`,
+    footer: (() => {
+      // الأزرار في ثلاث مجموعات: العمل في الموقع، وإدارة المهمة، والإلغاء والحذف
+      const row = (label, html, cls = '') => html ? `<div class="foot-row ${cls}"><span class="foot-lbl">${t(label)}</span>${html}</div>` : '';
+      const field = `${work && e.status === 'planned' ? `<button class="btn" id="efIn">📍 ${t('وصلت للموقع')}</button><button class="btn primary" id="efLead">＋ ${t('تسجيل عميل')}</button><button class="btn" id="efSv">📋 ${t('استمارة معاينة')}</button>` : ''}${work && e.status !== 'cancelled' ? `<button class="btn primary" id="efTask">＋ ${t('إضافة مهمة')}</button>` : ''}`;
+      const manage = `${work && e.status === 'planned' ? `<button class="btn" id="efPost">⏭ ${t('تأجيل')}</button>` : ''}${plan && e.status === 'planned' ? `<button class="btn" id="efDone">✓ ${t('إنهاء المهمة')}</button><button class="btn" id="efEd">${t('تعديل')}</button>` : ''}`;
+      const danger = `${canManageEffort() && e.status === 'planned' ? `<button class="btn danger" id="efCancel">${t('إلغاء المهمة')}</button>` : ''}${canManageEffort() ? `<button class="btn danger" id="efDel">🗑 ${t('حذف نهائي')}</button>` : ''}`;
+      const all = row('في الموقع', field) + row('إدارة المهمة', manage) + row('إلغاء وحذف', danger, 'foot-danger');
+      return all ? `<div class="foot-groups">${all}</div>` : '';
+    })(),
     onClose: onDone,
   });
   rememberPlace('eff:' + e.id, () => openEffort(e.id, onDone), m.el);
@@ -15807,6 +15823,7 @@ function openEffort(id, onDone) {
   });
   on('#efCancel', () => confirmBox(t('إلغاء المهمة'), t('ستُلغى المهمة "{n}". العملاء المسجلون منها يبقون كما هم.', { n: esc(e.title) }), () => { e.status = 'cancelled'; e.history = [...(e.history || []), { at: nowStamp(), by: ME.id, changes: [{ field: 'الحالة', from: EFFORT_STATUS.planned, to: EFFORT_STATUS.cancelled }] }]; audit('edit', 'effort', e.id, 'إلغاء مهمة تسويقية: {n}', { n: e.title }); effortNotify(e, t('أُلغيت المهمة التسويقية "{n}"', { n: e.title })); saveDB(); reopen(); }, t('إلغاء المهمة')));
   on('#efPost', () => openEffortPostpone(e, reopen));
+  on('#efTask', () => openEffortTask(e, m, () => openEffort(e.id, onDone)));
   on('#efDel', () => confirmBox(t('حذف المهمة نهائيًا'), t('ستُحذف المهمة "{n}" وسجلها من النظام نهائيًا ولا يمكن إعادتها. العملاء المسجلون منها والمعاينات يبقون كما هم.', { n: esc(e.title) }), () => {
     DB.efforts = efforts().filter(x => x.id !== e.id);
     audit('delete', 'effort', e.id, 'حذف مهمة تسويقية نهائيًا: {n}', { n: e.title });
@@ -15815,6 +15832,97 @@ function openEffort(id, onDone) {
     m.close();
     toast(t('حُذفت المهمة'), 'ok');
   }, t('حذف نهائي')));
+}
+// ------- إضافة مهمة من المهمة التسويقية -------
+// يُختار العميل ونوع المهمة (يمكن اختيار أكثر من نوع معًا): توريد، تركيب، دعم فني، معاينة، مهمة تسويقية.
+// التوريد تُربط فيه طلبية العميل (اختياري)، وباقي الأنواع يُفتح نموذج قسمها واحدًا بعد الآخر فيُحفظ هناك ويُربط بالمهمة
+const EFFORT_TASKS = {
+  supply: { l: 'توريد' },
+  install: { l: 'تركيب', form: 'ticket', tt: /تركيب/ },
+  support: { l: 'دعم فني', form: 'ticket', tt: /دعم|زيارة/ },
+  survey: { l: 'معاينة', form: 'survey' },
+  marketing: { l: 'مهمة تسويقية', form: 'effort' },
+};
+const EFFORT_TASK_LINKS = { ticket: 'طلب الدعم', survey: 'استمارة المعاينة', effort: 'المهمة التسويقية' };
+function openEffortTask(e, parent, reopen) {
+  const sel = new Set(); let cust = null;
+  const near = [...new Set([...(e.leadIds || []), ...(e.visitedIds || []), ...(e.targetIds || [])])].map(custById).filter(c => c && !c.archived && customerVisible(c));
+  const md = openModal({
+    title: t('إضافة مهمة'),
+    body: `<div class="field"><label>${t('نوع المهمة')} <span class="req">*</span> <small class="muted">(${t('يمكن اختيار أكثر من نوع')})</small></label><div class="chips">${Object.entries(EFFORT_TASKS).map(([k, v]) => `<button type="button" class="chip" data-et="${k}">${t(v.l)}</button>`).join('')}</div></div>
+      <div class="field"><label>${t('العميل')} <span class="req" id="etCReq">*</span></label><div id="etCust"></div>${near.length ? `<div class="chips mt" id="etNear">${near.map(c => `<button type="button" class="chip" data-en="${c.id}">${esc(c.name)}</button>`).join('')}</div><small class="muted">${t('عملاء هذه المهمة، أو ابحث عن عميل آخر')}</small>` : ''}${customerSearchBox('etCs')}</div>
+      <div class="field" id="etOrdF" hidden><label>${t('الطلبية (اختياري)')}</label><select class="inp" id="etOrd"></select></div>
+      <div class="field"><label>${t('ملاحظة')}</label><div class="mic-box mic-inline"><button type="button" class="mic" id="etNoteMic" aria-label="${t('تسجيل صوتي')}">🎙</button><div class="mic-status" id="etNoteSt"></div></div><textarea class="inp" id="etNote" rows="2"></textarea></div>
+      <div class="card soft mt" id="etSteps" hidden></div>`,
+    footer: `<button class="btn primary" id="etSv">${t('حفظ ومتابعة التفاصيل')}</button><button class="btn" id="etNo">${t('رجوع')}</button>`,
+    onClose: () => stopMic && stopMic(),
+  });
+  const stopMic = bindMic(md.el, { mic: '#etNoteMic', status: '#etNoteSt', input: '#etNote' });
+  const sync = () => {
+    $$('[data-et]', md.el).forEach(b => b.classList.toggle('on', sel.has(b.dataset.et)));
+    $$('[data-en]', md.el).forEach(b => b.classList.toggle('on', cust && b.dataset.en === cust.id));
+    const needC = [...sel].some(k => k !== 'marketing');
+    $('#etCReq', md.el).hidden = !needC;
+    $('#etCust', md.el).innerHTML = cust ? `<span class="pill p-blue">${esc(cust.name)} · ${esc(cust.code || '')}</span> <button type="button" class="btn sm" id="etCx">×</button>` : '';
+    const cx = $('#etCx', md.el); if (cx) cx.onclick = () => { cust = null; sync(); };
+    const ords = cust ? DB.orders.filter(o => o.customerId === cust.id) : [];
+    $('#etOrdF', md.el).hidden = !(sel.has('supply') && ords.length);
+    $('#etOrd', md.el).innerHTML = `<option value="">${t('بدون')}</option>${ords.map(o => `<option value="${o.id}">${esc(o.no)} · ${fmtDate(o.date)} · ${t(ORDER_STATUS[o.status] || o.status)}</option>`).join('')}`;
+    const forms = [...sel].filter(k => EFFORT_TASKS[k].form);
+    $('#etSteps', md.el).hidden = !forms.length;
+    $('#etSteps', md.el).innerHTML = forms.length ? `<b>${t('بعد الحفظ تُفتح التفاصيل بالترتيب:')}</b><ol>${forms.map(k => `<li>${t(EFFORT_TASKS[k].l)}: ${t(EFFORT_TASKS[k].form === 'ticket' ? 'طلب دعم جديد' : EFFORT_TASKS[k].form === 'survey' ? 'استمارة المعاينة' : 'مهمة تسويقية جديدة')}</li>`).join('')}</ol>` : '';
+  };
+  $$('[data-et]', md.el).forEach(b => b.onclick = () => { const k = b.dataset.et; sel.has(k) ? sel.delete(k) : sel.add(k); sync(); });
+  $$('[data-en]', md.el).forEach(b => b.onclick = () => { cust = custById(b.dataset.en); sync(); });
+  bindCustomerSearch(md.el, 'etCs', c => { cust = c; sync(); });
+  sync();
+  $('#etNo', md.el).onclick = md.close;
+  $('#etSv', md.el).onclick = () => {
+    if (!sel.size) { toast(t('اختر نوع المهمة'), 'err'); return; }
+    const types = Object.keys(EFFORT_TASKS).filter(k => sel.has(k));
+    if (types.some(k => k !== 'marketing') && !cust) { toast(t('اختر العميل'), 'err'); return; }
+    if (types.some(k => EFFORT_TASKS[k].form === 'ticket') && cust.market !== 'egypt') { toast(t('الدعم الفني متاح لعملاء مصر فقط'), 'err'); return; }
+    const note = $('#etNote', md.el).value.trim(), at = nowStamp();
+    const items = types.map(type => ({ id: uid(), type, customerId: cust?.id || '', orderId: type === 'supply' ? $('#etOrd', md.el).value : '', note, by: ME.id, at }));
+    e.tasks = [...(e.tasks || []), ...items];
+    const names = types.map(k => t(EFFORT_TASKS[k].l)).join('، ');
+    e.history = [...(e.history || []), { at, by: ME.id, changes: [{ field: 'إضافة مهمة', from: '', to: names + (cust ? ` · ${cust.name}` : '') }] }];
+    audit('update', cust ? 'customer' : 'effort', cust ? cust.id : e.id, 'مهمة تسويقية {e}: {n}{c}', { e: e.title, n: names, c: cust ? ` · ${cust.name}` : '' });
+    saveDB();
+    md.close(); parent.close();
+    toast(t('أُضيفت المهمة'), 'ok');
+    effortTaskChain(e, items.filter(k => EFFORT_TASKS[k.type].form), reopen);
+  };
+}
+// يفتح نماذج المهام واحدًا بعد الآخر: الخطوة تنتهي عند إغلاق كل النوافذ (حفظ أو رجوع)، ثم تُفتح التالية، وفي النهاية تعود المهمة
+function effortTaskChain(e, items, done) {
+  if (!items.length) { done(); return; }
+  const [k, ...rest] = items, tp = EFFORT_TASKS[k.type];
+  const coll = tp.form === 'ticket' ? () => DB.tickets || [] : tp.form === 'survey' ? surveys : efforts;
+  const before = new Set(coll().map(x => x.id));
+  const root = $('#modal-root');
+  let fired = false;
+  const next = () => {
+    if (fired) return; fired = true; obs.disconnect();
+    const nw = coll().filter(x => !before.has(x.id));
+    if (nw.length && !k.linkId) {
+      const ee = efforts().find(x => x.id === e.id), kk = ee && (ee.tasks || []).find(x => x.id === k.id);
+      if (kk) { Object.assign(kk, { linkKind: tp.form, linkId: nw[nw.length - 1].id }); saveDB(); }
+    }
+    setTimeout(() => effortTaskChain(e, rest, done), 0);
+  };
+  const obs = new MutationObserver(() => { if (!root.children.length) next(); });
+  if (tp.form === 'ticket') {
+    openTicketForm(k.customerId, () => {});
+    const s = [...document.querySelectorAll('.modal #tt')].pop();
+    const opt = s && [...s.options].find(o => tp.tt.test(o.value));
+    if (opt) { s.value = opt.value; s.dispatchEvent(new Event('change')); }
+    const desc = [...document.querySelectorAll('.modal #td')].pop();
+    if (desc && k.note && !desc.value) desc.value = k.note;
+  } else if (tp.form === 'survey') openSurveyForm(k.customerId, { effortId: e.id, onDone: () => {} });
+  else openEffortForm(null, () => {}, today());
+  if (!root.children.length) { next(); return; }
+  obs.observe(root, { childList: true });
 }
 // إشعار باقي المسؤولين عن المهمة ومن أعدها بأي تأجيل أو إلغاء
 function effortNotify(e, text) {
