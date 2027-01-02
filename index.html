@@ -181,6 +181,10 @@ textarea.inp { resize: vertical; min-height: 80px; }
 .foot-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .foot-lbl { min-width: 84px; font-size: 12px; font-weight: 700; color: var(--muted); }
 .foot-danger { border-top: 1px dashed var(--border); padding-top: 8px; }
+/* عنوان قسم مهام المأمورية وزر «إضافة مهمة» بجانبه */
+.section-bar.ms-sec { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.section-bar.ms-sec small { color: #cfe3f5; font-weight: 400; }
+.section-bar.ms-sec .btn { background: var(--cyan-bar); border-color: var(--cyan-bar); color: #fff; }
 @media (max-width: 640px) { .foot-lbl { width: 100%; min-width: 0; } }
 .drawer-back { position: fixed; inset: 0; background: rgba(10,21,66,.4); z-index: 90; }
 .drawer { position: fixed; top: 0; bottom: 0; inset-inline-end: 0; width: min(700px, 100%); background: var(--bg); z-index: 91; overflow-y: auto; box-shadow: 8px 0 40px rgba(5,15,50,.3); }
@@ -2007,6 +2011,7 @@ Object.assign(EN, {
   // المأموريات والصلاحيات الجديدة
   'عرض حضور كل الموظفين وتقاريرهم (دون اعتماد أو تصحيح)': 'View all staff attendance and reports (no approval or correction)', 'تقرير الحضور': 'Attendance report', 'أو يوم معين': 'or a specific day', 'الشهر كله': 'whole month',
   'ملخص الحضور': 'Attendance summary', 'أيام الحضور: {a} · ساعات العمل: {b} · أذونات: {c} · أيام إجازة: {d}': 'Days present: {a} · Work hours: {b} · Permissions: {c} · Leave days: {d}', 'تقرير الحضور والانصراف': 'Attendance report', 'تقرير وورد للحضور: {s} {m}': 'Attendance Word report: {s} {m}',
+  'إضافة مهمة أولية': 'Add primary task', 'إضافة مهمة إضافية': 'Add extra task', 'حفظ وإضافة لعميل آخر': 'Save and add for another customer', 'لم تُضف مهام أولية بعد': 'No primary tasks added yet', 'لم تُضف مهام إضافية بعد': 'No extra tasks added yet', 'توريد، تركيب، صيانة، دعم فني، معاينة، تحصيل': 'Supply, installation, maintenance, support, survey, collection', 'مهمة تسويقية أو مهمة باسم تكتبه': 'Marketing task or a task you name',
   'إضافة مهمة': 'Add task', 'المهام ({n})': 'Tasks ({n})', 'في الموقع': 'On site', 'إدارة المهمة': 'Manage task', 'إلغاء وحذف': 'Cancel & delete', 'نوع المهمة': 'Task type', 'عملاء هذه المهمة، أو ابحث عن عميل آخر': "This task's customers, or search for another customer", 'حفظ ومتابعة التفاصيل': 'Save and continue to details', 'بعد الحفظ تُفتح التفاصيل بالترتيب:': 'After saving, the details open in order:', 'اختر نوع المهمة': 'Choose the task type', 'أُضيفت المهمة': 'Task added',
   'العميل المرشِّح': 'Referring customer', 'اختياري: ابحث باسم العميل الذي رشّح المنتج أو رقمه أو كوده': 'Optional: search for the customer who referred the product by name, phone or code', 'رشّحه': 'Referred by', 'يمكن اختيار أكثر من نوع': 'you can choose more than one',
   'فني التركيب (اختياري)': 'Installation technician (optional)', 'الاستشاري الزراعي (اختياري)': 'Agricultural consultant (optional)', 'فني التركيب': 'Installation technician', 'اكتب الاسم': 'Type the name', 'الاستشاري الزراعي': 'Agricultural consultant',
@@ -16724,14 +16729,15 @@ function openMission(id, onDone) {
   const md = openModal({ title: `${t('مأمورية')} ${fmtDate(m.date)} · ${userName(m.userId)}`, wide: true, onClose: onDone,
     body: `<div class="kv">${kv('الحالة', missionPill(m))}${kv('القائم بالمأمورية', `<b>${esc(userName(m.userId))}</b>`)}${(m.companions || []).length ? kv('المرافقون', esc(m.companions.map(userName).join('، '))) : ''}${missionCreator(m) !== m.userId ? kv('أسندها', esc(userName(missionCreator(m)))) : ''}${kv('وقت التحرك', esc(m.start || '—'))}${kv('اسم السائق', esc(m.driver || '—'))}${kv('نوع السيارة', esc(m.car || '—'))}${m.tech ? kv('فني التركيب', esc(m.tech)) : ''}${m.consultant ? kv('الاستشاري الزراعي', esc(m.consultant)) : ''}${m.kmStart ? kv('عداد التحرك', esc(m.kmStart)) : ''}${m.status === 'closed' ? `${kv('الوصول إلى الشركة', esc(m.back || '—'))}${kv('عداد الوصول', esc(m.kmEnd || '—'))}${missionKm(m) ? kv('المسافة', `${missionKm(m)} ${t('كم')}`) : ''}` : ''}</div>
       ${m.endNote ? `<div class="ms-note mt">${esc(m.endNote)}</div>` : ''}
-      <div class="section-bar">${t('المهام الأولية')} (${prim.length})</div>${prim.map(taskRow).join('') || `<div class="muted">—</div>`}
-      <div class="section-bar">${t('المهام الإضافية')} (${extra.length})</div>${extra.map(taskRow).join('') || `<div class="muted">—</div>`}
+      <div class="section-bar ms-sec"><span>${t('المهام الأولية')} (${prim.length}) <small class="muted">${t('توريد، تركيب، صيانة، دعم فني، معاينة، تحصيل')}</small></span>${ed ? `<button type="button" class="btn sm primary" data-madd="primary">＋ ${t('إضافة مهمة')}</button>` : ''}</div>${prim.map(taskRow).join('') || `<div class="muted">${t('لم تُضف مهام أولية بعد')}</div>`}
+      <div class="section-bar ms-sec"><span>${t('المهام الإضافية')} (${extra.length}) <small class="muted">${t('مهمة تسويقية أو مهمة باسم تكتبه')}</small></span>${ed ? `<button type="button" class="btn sm primary" data-madd="extra">＋ ${t('إضافة مهمة')}</button>` : ''}</div>${extra.map(taskRow).join('') || `<div class="muted">${t('لم تُضف مهام إضافية بعد')}</div>`}
       ${(m.log || []).length ? `<details class="mt"><summary>${t('سجل المأمورية')} (${m.log.length})</summary><div class="muted">${m.log.map(l => `${fmtDT(l.at)} · ${esc(userName(l.by))}: ${esc(l.text)}`).join('<br>')}</div></details>` : ''}`,
     footer: `${ed ? `<button class="btn primary" id="mAdd">＋ ${t('مهمة')}</button>${m.status !== 'closed' ? `<button class="btn" id="mEnd">🏁 ${t('إنهاء المأمورية')}</button>` : ''}<button class="btn" id="mEdit">${t('تعديل البيانات')}</button>` : ''}<button class="btn" id="mWa">💬 ${t('واتساب')}</button><button class="btn" id="mDoc">⬇ ${t('وورد')}</button>` });
   $('#mWa', md.el).onclick = () => { shareWhatsAppText(missionText(m)); audit('export', 'mission', m.id, 'أرسل مأمورية {d} واتساب', { d: fmtDate(m.date) }); };
   $('#mDoc', md.el).onclick = () => missionDocx(m);
   const byId = kid => tasks.find(k => k.id === kid);
   $('#mAdd', md.el) && ($('#mAdd', md.el).onclick = () => { md.close(); openMissionTask(m, () => openMission(id, onDone)); });
+  $$('[data-madd]', md.el).forEach(b => b.onclick = () => { md.close(); openMissionTask(m, () => openMission(id, onDone), b.dataset.madd); });
   $('#mEnd', md.el) && ($('#mEnd', md.el).onclick = () => { md.close(); closeMission(m, () => openMission(id, onDone)); });
   $('#mEdit', md.el) && ($('#mEdit', md.el).onclick = () => { md.close(); openMissionForm(m.id, () => openMission(id, onDone)); });
   $$('[data-mcust]', md.el).forEach(b => b.onclick = () => { md.close(); openCustomer(b.dataset.mcust); });
@@ -16748,49 +16754,70 @@ function openMission(id, onDone) {
 }
 
 // مهمة جديدة: النوع، والعميل (إلزامي للمهام الأولية)، والطلبية للتوريد، والاسم للمهمة الأخرى، والملاحظة بالكتابة أو الميكروفون
-function openMissionTask(m, onDone) {
-  let type = 'supply', cust = null;
+// cat: 'primary' أو 'extra' من زر «إضافة مهمة» في قسمها (بدونه تظهر الفئتان). يمكن اختيار أكثر من نوع معًا،
+// فتُسجَّل مهمة لكل نوع، وتُفتح نماذج الأقسام واحدًا بعد الآخر. «حفظ وإضافة لعميل آخر» يعيد فتح النموذج لعميل جديد
+function openMissionTask(m, onDone, cat = '') {
+  const sel = new Set(); let cust = null;
   const late = Date.now() - new Date(m.createdAt).getTime() > 15 * 60000;
-  const chips = cat => Object.entries(MISSION_TASKS).filter(([, v]) => v.cat === cat).map(([k, v]) => `<button type="button" class="chip ${k === type ? 'on' : ''}" data-mt="${k}">${t(v.l)}</button>`).join('');
-  const md = openModal({ title: t('مهمة جديدة في المأمورية'), body: `<div class="field"><label>${t('مهام أولية')}</label><div class="chips">${chips('primary')}</div></div>
-      <div class="field"><label>${t('مهام إضافية')}</label><div class="chips">${chips('extra')}</div></div>
+  const chips = c => Object.entries(MISSION_TASKS).filter(([, v]) => v.cat === c).map(([k, v]) => `<button type="button" class="chip" data-mt="${k}">${t(v.l)}</button>`).join('');
+  const md = openModal({ title: t(cat === 'primary' ? 'إضافة مهمة أولية' : cat === 'extra' ? 'إضافة مهمة إضافية' : 'مهمة جديدة في المأمورية'), body: `${cat !== 'extra' ? `<div class="field"><label>${t('مهام أولية')} <small class="muted">(${t('يمكن اختيار أكثر من نوع')})</small></label><div class="chips">${chips('primary')}</div></div>` : ''}
+      ${cat !== 'primary' ? `<div class="field"><label>${t('مهام إضافية')}</label><div class="chips">${chips('extra')}</div></div>` : ''}
       <div class="field" id="mtNameF" hidden><label id="mtNameL">${t('اسم المهمة')}</label><input class="inp" id="mtName" maxlength="120"></div>
       <div class="field"><label>${t('العميل')} <span class="req" id="mtCReq">*</span></label><div id="mtCust"></div>${customerSearchBox('mtCs')}</div>
       <div class="field" id="mtOrdF" hidden><label>${t('الطلبية (اختياري)')}</label><select class="inp" id="mtOrd"></select><small class="muted">${t('تُربط الطلبية بالمأمورية دون تغيير حالتها')}</small></div>
       ${micField('mtNote', 'ملاحظة')}
       <label class="chk"><input type="checkbox" id="mtUn" ${late ? 'checked' : ''}> ${t('مهمة غير مخططة (أُضيفت أثناء المأمورية)')}</label>
       <div class="muted mt" id="mtHint"></div>`,
-    footer: `<button class="btn primary" id="mtSv">${t('حفظ')}</button><button class="btn" id="mtNo">${t('رجوع')}</button>`, onClose: () => stopMic && stopMic() });
+    footer: `<button class="btn primary" id="mtSv">${t('حفظ')}</button><button class="btn" id="mtAg">＋ ${t('حفظ وإضافة لعميل آخر')}</button><button class="btn" id="mtNo">${t('رجوع')}</button>`, onClose: () => stopMic && stopMic() });
   const stopMic = bindMic(md.el, { mic: '#mtNoteMic', status: '#mtNoteSt', input: '#mtNote' });
+  const types = () => Object.keys(MISSION_TASKS).filter(k => sel.has(k));
   const sync = () => {
-    const tp = MISSION_TASKS[type];
-    $$('[data-mt]', md.el).forEach(b => b.classList.toggle('on', b.dataset.mt === type));
-    $('#mtNameF', md.el).hidden = !(type === 'custom' || type === 'marketing');
-    $('#mtNameL', md.el).textContent = t(type === 'custom' ? 'اسم المهمة' : 'اسم المهمة التسويقية (اختياري)');
-    $('#mtCReq', md.el).hidden = tp.cat !== 'primary';
+    $$('[data-mt]', md.el).forEach(b => b.classList.toggle('on', sel.has(b.dataset.mt)));
+    $('#mtNameF', md.el).hidden = !(sel.has('custom') || sel.has('marketing'));
+    $('#mtNameL', md.el).textContent = t(sel.has('custom') ? 'اسم المهمة' : 'اسم المهمة التسويقية (اختياري)');
+    $('#mtCReq', md.el).hidden = !types().some(k => MISSION_TASKS[k].cat === 'primary');
     $('#mtCust', md.el).innerHTML = cust ? `<span class="pill p-blue">${esc(cust.name)} · ${esc(cust.code || '')}</span> <button type="button" class="btn sm" id="mtCx">×</button>` : '';
     const cx = $('#mtCx', md.el); if (cx) cx.onclick = () => { cust = null; sync(); };
     const ords = cust ? DB.orders.filter(o => o.customerId === cust.id) : [];
-    $('#mtOrdF', md.el).hidden = !((type === 'supply' || type === 'collect') && ords.length);
+    const ordT = types().filter(k => k === 'supply' || k === 'collect');
+    $('#mtOrdF', md.el).hidden = !(ordT.length && ords.length);
     $('#mtOrd', md.el).innerHTML = `<option value="">${t('بدون')}</option>${ords.map(o => `<option value="${o.id}">${esc(o.no)} · ${fmtDate(o.date)} · ${t(ORDER_STATUS[o.status] || o.status)}</option>`).join('')}`;
-    $('#mtHint', md.el).textContent = tp.form ? t('بعد الحفظ يُفتح نموذج «{f}» ليُسجَّل في قسمه ويُربط بالمأمورية', { f: t(tp.form === 'ticket' ? 'طلب دعم جديد' : tp.form === 'survey' ? 'استمارة المعاينة' : 'مهمة تسويقية جديدة') }) : '';
+    const forms = types().filter(k => MISSION_TASKS[k].form);
+    $('#mtHint', md.el).innerHTML = forms.length ? `<b>${t('بعد الحفظ تُفتح التفاصيل بالترتيب:')}</b><ol>${forms.map(k => `<li>${t(MISSION_TASKS[k].l)}: ${t(MISSION_TASKS[k].form === 'ticket' ? 'طلب دعم جديد' : MISSION_TASKS[k].form === 'survey' ? 'استمارة المعاينة' : 'مهمة تسويقية جديدة')}</li>`).join('')}</ol>` : '';
   };
-  $$('[data-mt]', md.el).forEach(b => b.onclick = () => { type = b.dataset.mt; sync(); });
+  $$('[data-mt]', md.el).forEach(b => b.onclick = () => { const k = b.dataset.mt; sel.has(k) ? sel.delete(k) : sel.add(k); sync(); });
   bindCustomerSearch(md.el, 'mtCs', c => { cust = c; sync(); });
   sync();
   $('#mtNo', md.el).onclick = md.close;
-  $('#mtSv', md.el).onclick = () => {
-    const tp = MISSION_TASKS[type], name = $('#mtName', md.el).value.trim();
-    if (tp.cat === 'primary' && !cust) { toast(t('اختر العميل'), 'err'); return; }
-    if (type === 'custom' && !name) { toast(t('اكتب اسم المهمة'), 'err'); return; }
-    if (tp.form === 'ticket' && cust.market !== 'egypt') { toast(t('الدعم الفني متاح لعملاء مصر فقط'), 'err'); return; }
-    const k = { id: uid(), type, ...(name ? { name } : {}), customerId: cust?.id || '', orderId: type === 'supply' || type === 'collect' ? $('#mtOrd', md.el).value : '', note: $('#mtNote', md.el).value.trim(), unplanned: $('#mtUn', md.el).checked, done: false, at: nowStamp() };
-    m.tasks = [...(m.tasks || []), k];
-    missionLog(m, t('أضاف مهمة: {n}{c}{u}', { n: missionTaskName(k), c: cust ? ` · ${cust.name}` : '', u: k.unplanned ? ` (${t('غير مخططة')})` : '' }));
-    audit('update', cust ? 'customer' : 'mission', cust ? cust.id : m.id, 'مأمورية {d}: {n}{c}', { d: fmtDate(m.date), n: missionTaskName(k), c: cust ? ` · ${cust.name}` : '' });
+  const save = again => {
+    const list = types(), name = $('#mtName', md.el).value.trim();
+    if (!list.length) { toast(t('اختر نوع المهمة'), 'err'); return; }
+    if (list.some(k => MISSION_TASKS[k].cat === 'primary') && !cust) { toast(t('اختر العميل'), 'err'); return; }
+    if (list.includes('custom') && !name) { toast(t('اكتب اسم المهمة'), 'err'); return; }
+    if (list.some(k => MISSION_TASKS[k].form === 'ticket') && (!cust || cust.market !== 'egypt')) { toast(t('الدعم الفني متاح لعملاء مصر فقط'), 'err'); return; }
+    const note = $('#mtNote', md.el).value.trim(), un = $('#mtUn', md.el).checked, at = nowStamp(), ord = $('#mtOrd', md.el).value;
+    const ks = list.map(type => ({ id: uid(), type, ...(name && (type === 'custom' || type === 'marketing') ? { name } : {}), customerId: cust?.id || '', orderId: type === 'supply' || type === 'collect' ? ord : '', note, unplanned: un, done: false, at }));
+    m.tasks = [...(m.tasks || []), ...ks];
+    const names = ks.map(missionTaskName).join('، ');
+    missionLog(m, t('أضاف مهمة: {n}{c}{u}', { n: names, c: cust ? ` · ${cust.name}` : '', u: un ? ` (${t('غير مخططة')})` : '' }));
+    audit('update', cust ? 'customer' : 'mission', cust ? cust.id : m.id, 'مأمورية {d}: {n}{c}', { d: fmtDate(m.date), n: names, c: cust ? ` · ${cust.name}` : '' });
+    saveDB();
     md.close();
-    if (tp.form) openTaskForm(m, k, onDone); else onDone && onDone();
+    toast(t('أُضيفت المهمة'), 'ok');
+    missionTaskChain(m, ks.filter(k => MISSION_TASKS[k.type].form), again ? () => openMissionTask(m, onDone, cat) : () => onDone && onDone());
   };
+  $('#mtSv', md.el).onclick = () => save(false);
+  $('#mtAg', md.el).onclick = () => save(true);
+}
+// نماذج المهام واحدًا بعد الآخر: الخطوة تنتهي عند إغلاق كل النوافذ (بالحفظ أو الرجوع)، ويُربط ما سُجِّل فيها بالمهمة
+function missionTaskChain(m, ks, done) {
+  if (!ks.length) { done(); return; }
+  const [k, ...rest] = ks, root = $('#modal-root');
+  let fired = false;
+  const obs = new MutationObserver(() => { if (!root.children.length && !fired) { fired = true; obs.disconnect(); setTimeout(() => missionTaskChain(m, rest, done), 0); } });
+  openTaskForm(m, k, () => {});
+  if (!root.children.length) { fired = true; missionTaskChain(m, rest, done); return; }
+  obs.observe(root, { childList: true });
 }
 
 // يفتح نموذج القسم الخاص بالمهمة، ويربط ما يُسجَّل فيه بالمهمة (أحدث سجل جديد في القسم)
